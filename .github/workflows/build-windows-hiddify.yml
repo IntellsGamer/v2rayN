@@ -1,10 +1,10 @@
-name: build Windows with Hiddify core
+name: build with Hiddify core
 
 on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to publish v2rayN-windows-64.zip to (leave blank to build only)'
+        description: 'Release tag to publish packages to (leave blank to build only)'
         required: false
         type: string
 
@@ -40,7 +40,7 @@ jobs:
           go-version-file: hiddify-sing-box/go.mod
           cache-dependency-path: hiddify-sing-box/go.sum
 
-      - name: Build core for Windows and Linux
+      - name: Build core for all package targets
         working-directory: hiddify-sing-box
         env:
           CGO_ENABLED: '0'
@@ -49,9 +49,17 @@ jobs:
           set -euo pipefail
           go version
           LDFLAGS="-X 'github.com/sagernet/sing-box/constant.Version=${SING_BOX_VERSION}' $(cat release/LDFLAGS) -s -w -buildid="
-          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -tags "$SING_BOX_TAGS" -o ../sing-box.exe ./cmd/sing-box
-          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -tags "$SING_BOX_TAGS" -o ../sing-box ./cmd/sing-box
-          ls -la ../sing-box.exe ../sing-box
+          build_core() {
+            echo "== $1/$2 -> $3"
+            GOOS="$1" GOARCH="$2" go build -trimpath -ldflags "$LDFLAGS" -tags "$SING_BOX_TAGS" -o "../$3" ./cmd/sing-box
+          }
+          build_core windows amd64 sing-box.exe
+          build_core linux amd64 sing-box
+          mkdir -p ../core-linux-arm64 ../core-macos-64 ../core-macos-arm64
+          build_core linux arm64 core-linux-arm64/sing-box
+          build_core darwin amd64 core-macos-64/sing-box
+          build_core darwin arm64 core-macos-arm64/sing-box
+          ls -la ../sing-box.exe ../sing-box ../core-*/sing-box
 
       - name: Upload Windows core
         uses: actions/upload-artifact@v7
@@ -66,6 +74,30 @@ jobs:
         with:
           name: hiddify-core-linux
           path: sing-box
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload Linux arm64 core
+        uses: actions/upload-artifact@v7
+        with:
+          name: hiddify-core-linux-arm64
+          path: core-linux-arm64/sing-box
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload macOS x64 core
+        uses: actions/upload-artifact@v7
+        with:
+          name: hiddify-core-macos-64
+          path: core-macos-64/sing-box
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload macOS arm64 core
+        uses: actions/upload-artifact@v7
+        with:
+          name: hiddify-core-macos-arm64
+          path: core-macos-arm64/sing-box
           if-no-files-found: error
           compression-level: 0
 
@@ -227,3 +259,117 @@ jobs:
           fi
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             v2rayN-windows-64.zip "sing-box-${SING_BOX_VERSION}-windows-amd64.zip"
+
+  app-unix:
+    name: build v2rayN ${{ matrix.target }} ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux, arch: x64, rid: linux-x64, runner: ubuntu-24.04 }
+          - { target: linux, arch: arm64, rid: linux-arm64, runner: ubuntu-24.04 }
+          - { target: macos, arch: x64, rid: osx-x64, runner: macos-latest }
+          - { target: macos, arch: arm64, rid: osx-arm64, runner: macos-latest }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build AmazTool and v2rayN Desktop
+        shell: bash
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+          DOTNET_NOLOGO: '1'
+          RID: ${{ matrix.rid }}
+        run: |
+          set -euo pipefail
+          OUTPUT="$GITHUB_WORKSPACE/app-output"
+          echo "OUTPUT=$OUTPUT" >> "$GITHUB_ENV"
+          cd v2rayN
+          dotnet publish ./AmazTool/AmazTool.csproj -c Release -r "$RID" -p:SelfContained=true -p:PublishTrimmed=true -p:IsAot=false -o "$OUTPUT"
+          dotnet publish ./v2rayN.Desktop/v2rayN.Desktop.csproj -c Release -r "$RID" -p:SelfContained=true -p:IsAot=false -o "$OUTPUT"
+          find "$OUTPUT" -type f \( -name '*.pdb' -o -name '*.dbg' -o -name '*.sym' \) -delete
+          find "$OUTPUT" -name '*.dSYM' -exec rm -rf {} + || true
+          ls -la "$OUTPUT" | head -30
+
+      - name: Upload app
+        uses: actions/upload-artifact@v7
+        with:
+          name: v2rayN-app-${{ matrix.target }}-${{ matrix.arch }}
+          path: ${{ env.OUTPUT }}
+          if-no-files-found: error
+
+  package-unix:
+    name: package v2rayN-${{ matrix.target }}-${{ matrix.arch }}.zip
+    needs: [core, check, app-unix]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux, arch: x64, pkg: linux-64, core: hiddify-core-linux }
+          - { target: linux, arch: arm64, pkg: linux-arm64, core: hiddify-core-linux-arm64 }
+          - { target: macos, arch: x64, pkg: macos-64, core: hiddify-core-macos-64 }
+          - { target: macos, arch: arm64, pkg: macos-arm64, core: hiddify-core-macos-arm64 }
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download app
+        uses: actions/download-artifact@v8
+        with:
+          name: v2rayN-app-${{ matrix.target }}-${{ matrix.arch }}
+          path: app-output
+
+      - name: Download core
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.core }}
+          path: core-output
+
+      - name: Assemble package with upstream layout
+        env:
+          PKG: ${{ matrix.pkg }}
+        run: |
+          set -euo pipefail
+          wget -nv -O core-bin.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-${PKG}.zip"
+          unzip -q core-bin.zip
+          test -f "v2rayN-${PKG}/bin/sing_box/sing-box"
+          cp core-output/sing-box "v2rayN-${PKG}/bin/sing_box/sing-box"
+          chmod +x "v2rayN-${PKG}/bin/sing_box/sing-box"
+          cp -a app-output/. "v2rayN-${PKG}/"
+          test -f "v2rayN-${PKG}/v2rayN"
+          chmod +x "v2rayN-${PKG}/v2rayN"
+          test -f "v2rayN-${PKG}/bin/xray/xray"
+          test -f "v2rayN-${PKG}/bin/mihomo/mihomo"
+          zip -qr "v2rayN-${PKG}.zip" "v2rayN-${PKG}"
+          sha256sum "v2rayN-${PKG}.zip"
+          unzip -l "v2rayN-${PKG}.zip" | head -40
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: v2rayN-${{ matrix.pkg }}
+          path: v2rayN-${{ matrix.pkg }}.zip
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Publish release asset
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          PKG: ${{ matrix.pkg }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Packages with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity). Same layout and naming as upstream; replace the program files and keep existing configs." || true
+          fi
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber "v2rayN-${PKG}.zip"
