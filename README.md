@@ -1,17 +1,76 @@
 # v2rayN
 
-### A GUI client for Windows, Linux and macOS. Support [Xray](https://github.com/XTLS/Xray-core) and [sing-box](https://github.com/SagerNet/sing-box) and [others](https://github.com/2dust/v2rayN/wiki/List-of-supported-cores)
+### A GUI client for Windows, Linux and macOS. Support [Xray](https://github.com/XTLS/Xray-core) and [sing-box](https://github.com/SagerNet/sing-box) and others
 
-[![CodeFactor](https://www.codefactor.io/repository/github/2dust/v2rayn/badge)](https://www.codefactor.io/repository/github/2dust/v2rayn)
-[![Release](https://img.shields.io/github/v/release/2dust/v2rayN?logo=github&label=Release)](https://github.com/2dust/v2rayN/releases)
-[![Downloads](https://img.shields.io/github/downloads/2dust/v2rayN/latest/total?logo=github&label=Downloads)](https://github.com/2dust/v2rayN/releases)
-[![Telegram](https://img.shields.io/badge/Telegram-Chat-26A5E4?logo=telegram)](https://t.me/v2rayn)
- 
-[![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=windows)](https://github.com/2dust/v2rayN) 
-[![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=000)](https://github.com/2dust/v2rayN) 
-[![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple)](https://github.com/2dust/v2rayN) 
-[![GPG Signed](https://img.shields.io/badge/GPG-signed-4B32C3?logo=gnuprivacyguard)](https://github.com/2dust/v2rayN)
+[![Release](https://img.shields.io/github/v/release/IntellsGamer/v2rayN?logo=github&label=Release)](https://github.com/IntellsGamer/v2rayN/releases)
+[![Downloads](https://img.shields.io/github/downloads/IntellsGamer/v2rayN/latest/total?logo=github&label=Downloads)](https://github.com/IntellsGamer/v2rayN/releases)
 
+[![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=windows)](https://github.com/IntellsGamer/v2rayN)
+[![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=000)](https://github.com/IntellsGamer/v2rayN)
+[![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple)](https://github.com/IntellsGamer/v2rayN)
+
+---
+
+## About this fork
+
+This fork keeps everything v2rayN is known for, the profile manager, routing
+rules, DNS control, subscriptions, speed tests and per-protocol core selection,
+and wires in the [Hiddify sing-box core](https://github.com/hiddify/hiddify-sing-box)
+so the protocols Hiddify supports but stock v2rayN does not work as first-class
+profiles here too.
+
+**Naming is unchanged on purpose.** Same `v2rayN.exe`, same folder layout, same
+config and profile storage. Extract a release over an existing v2rayN install
+(keep your existing config folder) and all profiles and settings carry over.
+
+### Added protocols
+
+| Protocol | Share link | Notes |
+| --- | --- | --- |
+| Snell | `snell://` | Version 4 (obfs http/tls) and version 6 (mode, userkey, reuse) |
+| Mieru | `mierus://` / `mieru://` | TCP/UDP, port ranges, multiplexing, handshake mode |
+| Sudoku | `sudoku://` | AEAD method, table type, padding range |
+| TrustTunnel | `trusttunnel://` | QUIC mode and congestion control |
+| SSH | `ssh://` | Password or private-key auth, host key pinning |
+| ShadowQUIC | `sq://` / `shadowquic://` | SNI server name, congestion control |
+| Juicity | `juicity://` | Congestion control, pinned certificate chain hash |
+
+Every added protocol works everywhere the built-in ones do:
+
+- **Configuration menu**: Add Snell / Mieru / Sudoku / TrustTunnel / SSH /
+  ShadowQUIC / Juicity entries with full editor fields
+- **Import**: Ctrl+V clipboard import, QR scan, and subscription updates all
+  recognize the new share links instead of dropping them
+- **Export**: share-link generation for every added protocol
+- **Routing and DNS**: profiles run through the same routing rules, DNS
+  settings, mux/fragment options and speed tests as any other profile
+
+### Bundled core
+
+Releases bundle the Hiddify sing-box core (built from source in CI) in the
+usual sing-box slot, `bin/sing_box/sing-box.exe`, alongside the stock Xray and
+mihomo cores. Existing TUIC, AnyTLS and Naive profiles keep working on it.
+
+Two safeguards keep the fork intact after install:
+
+- Sing-box core updates are locked at the bundled version, so a stock sing-box
+  build cannot replace the Hiddify core and break the added protocols.
+- App updates point at this repository, so an update cannot replace this build
+  with the stock upstream build.
+
+The standalone core is also published with each release
+(`sing-box-<version>-windows-amd64.zip`) for manual use in other clients.
+For a normal install only `v2rayN-windows-64.zip` is needed; it already
+contains everything.
+
+### Maintenance
+
+The fork tracks upstream v2rayN and the Hiddify core. When either changes, the
+fork is adapted and rebuilt, and a new release is published here. The Windows
+build workflow (`build-windows-hiddify.yml`) compiles the core from source,
+verifies generated configs for every added protocol against that exact core,
+runs the test suite, and packages `v2rayN-windows-64.zip` in the upstream
+layout.
 
 ---
 
@@ -21,11 +80,14 @@ Download the latest release here:
 
 在这里下载最新版本：
 
-[https://github.com/2dust/v2rayN/releases](https://github.com/2dust/v2rayN/releases)
+[https://github.com/IntellsGamer/v2rayN/releases](https://github.com/IntellsGamer/v2rayN/releases)
 
+For Windows x64, download `v2rayN-windows-64.zip`, extract it over your
+existing v2rayN folder, and keep your existing config folder so profiles and
+settings are preserved.
 
 > [!TIP]
-> v2rayN is the desktop version. For the mobile version, please visit the v2rayNG \
+> v2rayN is the desktop version. For the mobile version, please visit v2rayNG \
 > v2rayN 是电脑版，手机版请访问 v2rayNG
 >
 > https://github.com/2dust/v2rayNG
@@ -34,11 +96,11 @@ Download the latest release here:
 
 ## Documentation / 使用文档
 
-Read the Wiki for usage guides and configuration details.
-
-请阅读 Wiki 获取使用说明和配置教程。
-
-[https://github.com/2dust/v2rayN/wiki](https://github.com/2dust/v2rayN/wiki)
+General usage is unchanged from upstream v2rayN; see the
+[upstream wiki](https://github.com/2dust/v2rayN/wiki) for usage guides and
+configuration details. Fork-specific changes are described above, and issues
+with this fork belong in
+[this repository's issue tracker](https://github.com/IntellsGamer/v2rayN/issues).
 
 ---
 
@@ -50,31 +112,14 @@ Read the Wiki for usage guides and configuration details.
 | Linux | ✅ | - | ✅ |
 | macOS | ✅ | - | ✅ |
 
-Minimum OS requirements: [Release files introduction](https://github.com/2dust/v2rayN/wiki/Release-files-introduction) / 最低系统要求：[发布文件介绍](https://github.com/2dust/v2rayN/wiki/Release-files-introduction)
+Prebuilt fork releases currently ship the Windows x64 package. The added
+protocols and editor UI are in the shared codebase, so other platforms build
+from source the same way upstream does.
 
 ---
 
-## GPG Verification / GPG 签名校验
+## Credits
 
-Release files are signed with GPG to verify authenticity and integrity, helping prevent mirror, ISP, or CDN hijacking.
-
-发布文件已使用 GPG 签名，可用于校验文件真实性与完整性，预防镜像站、运营商或 CDN 劫持。
-
-### Fingerprint / 公钥指纹
-
-```text
-7694 5E9F 3E9A 168F 8070 F195 805D 661C
-134D FAF6 8903 C199 463C 31E5 AE90 3AE0
-```
-
----
-
-## Community / 社区
-
-Telegram Group / Telegram 群组：
-
-[https://t.me/v2rayN](https://t.me/v2rayN)
-
-Telegram Channel / Telegram 频道：
-
-[https://t.me/github_2dust](https://t.me/github_2dust)
+Fork of [v2rayN](https://github.com/2dust/v2rayN) by 2dust, with the
+[Hiddify sing-box core](https://github.com/hiddify/hiddify-sing-box) bundled.
+Licensed under GPL-3.0, same as upstream.
