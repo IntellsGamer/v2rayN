@@ -1,11 +1,13 @@
 # v2rayN
 
-### A GUI client for Windows. Support [Xray](https://github.com/XTLS/Xray-core) and [sing-box](https://github.com/SagerNet/sing-box) and others
+### A GUI client for Windows, Linux and macOS. Support [Xray](https://github.com/XTLS/Xray-core) and [sing-box](https://github.com/SagerNet/sing-box) and others
 
 [![Release](https://img.shields.io/github/v/release/IntellsGamer/v2rayN?logo=github&label=Release)](https://github.com/IntellsGamer/v2rayN/releases)
 [![Downloads](https://img.shields.io/github/downloads/IntellsGamer/v2rayN/latest/total?logo=github&label=Downloads)](https://github.com/IntellsGamer/v2rayN/releases)
 
-[![Windows](https://img.shields.io/badge/Windows-x64-0078D6?logo=windows)](https://github.com/IntellsGamer/v2rayN/releases)
+[![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=windows)](https://github.com/IntellsGamer/v2rayN/releases)
+[![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=000)](https://github.com/IntellsGamer/v2rayN/releases)
+[![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple)](https://github.com/IntellsGamer/v2rayN/releases)
 
 ---
 
@@ -56,19 +58,19 @@ Two safeguards keep the fork intact after install:
 - App updates point at this repository, so an update cannot replace this build
   with the stock upstream build.
 
-The standalone core is also published with each release
+The standalone Windows core is also published with each release
 (`sing-box-<version>-windows-amd64.zip`) for manual use in other clients.
-For a normal install only `v2rayN-windows-64.zip` is needed; it already
-contains everything.
+For a normal install only your platform's `v2rayN-<platform>.zip` package
+is needed; it already contains everything.
 
 ### Maintenance
 
 The fork tracks upstream v2rayN and the Hiddify core. When either changes, the
-fork is adapted and rebuilt, and a new release is published here. The Windows
-build workflow (`build-windows-hiddify.yml`) compiles the core from source,
-verifies generated configs for every added protocol against that exact core,
-runs the test suite, and packages `v2rayN-windows-64.zip` in the upstream
-layout.
+fork is adapted and rebuilt, and a new release is published here. The build
+workflow (`build-windows-hiddify.yml`) compiles the core from source for
+every package target, verifies generated configs for every added protocol
+against that exact core, runs the test suite, and packages Windows, Linux
+and macOS zips in the upstream layout.
 
 ---
 
@@ -80,9 +82,10 @@ Download the latest release here:
 
 [https://github.com/IntellsGamer/v2rayN/releases](https://github.com/IntellsGamer/v2rayN/releases)
 
-For Windows x64, download `v2rayN-windows-64.zip`, extract it over your
-existing v2rayN folder, and keep your existing config folder so profiles and
-settings are preserved.
+Download the package for your platform (`v2rayN-windows-64.zip`,
+`v2rayN-linux-64.zip`, `v2rayN-linux-arm64.zip`, `v2rayN-macos-64.zip` or
+`v2rayN-macos-arm64.zip`), extract it over your existing v2rayN folder, and
+keep your existing config folder so profiles and settings are preserved.
 
 > [!TIP]
 > v2rayN is the desktop version. For the mobile version, please visit v2rayNG \
@@ -104,18 +107,16 @@ with this fork belong in
 
 ## Supported Platforms / 支持平台
 
-| Platform / 平台 | Package |
-| --- | --- |
-| Windows x64 | ✅ `v2rayN-windows-64.zip` |
-| Windows x86 / arm64 | - |
-| Linux | - |
-| macOS | - |
+| Platform / 平台 | x64 | arm64 |
+| --- | --- | --- |
+| Windows | ✅ `v2rayN-windows-64.zip` | - |
+| Linux | ✅ `v2rayN-linux-64.zip` | ✅ `v2rayN-linux-arm64.zip` |
+| macOS | ✅ `v2rayN-macos-64.zip` | ✅ `v2rayN-macos-arm64.zip` |
 
-Fork releases currently ship **Windows x64 only**. That is the platform the
-build workflow packages and verifies, including the bundled Hiddify core.
-The added protocols and editor UI live in the shared codebase (the Desktop
-UI included), so other platforms can build from source, but there are no
-prebuilt fork packages or bundled cores for them yet.
+Every package bundles the Hiddify sing-box core for its platform in the
+usual sing-box slot, alongside Xray and mihomo, in the upstream layout.
+macOS packages are unsigned, so Gatekeeper may require right-click → Open
+on first launch.
 
 ---
 
