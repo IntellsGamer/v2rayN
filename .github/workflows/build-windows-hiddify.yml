@@ -93,7 +93,10 @@ jobs:
           {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"snell","tag":"proxy","server":"127.0.0.1","server_port":443,"version":4,"psk":"test-psk","obfs_mode":"http","obfs_host":"example.com"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
           EOF
           cat > check/mieru.json <<'EOF'
-          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"mieru","tag":"proxy","server":"127.0.0.1","server_port":8964,"username":"user","password":"pass","network":["tcp"],"portBindings":[{"protocol":"TCP","portRange":"8964-8970"}],"multiplexing":"MULTIPLEXING_LOW","handshake_mode":"HANDSHAKE_STANDARD"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"mieru","tag":"proxy","server":"127.0.0.1","username":"user","password":"pass","network":["tcp"],"portBindings":[{"protocol":"TCP","portRange":"8964-8970"}],"multiplexing":"MULTIPLEXING_LOW","handshake_mode":"HANDSHAKE_STANDARD"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/mieru-single.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"mieru","tag":"proxy","server":"127.0.0.1","server_port":8964,"username":"user","password":"pass","network":["tcp"],"portBindings":[{"protocol":"TCP","port":8964}],"multiplexing":"MULTIPLEXING_LOW","handshake_mode":"HANDSHAKE_STANDARD"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
           EOF
           cat > check/sudoku.json <<'EOF'
           {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"sudoku","tag":"proxy","server":"127.0.0.1","server_port":443,"key":"test-key"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}

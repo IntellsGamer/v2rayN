@@ -101,6 +101,8 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
         var binding = ((outbound["portBindings"] as JsonArray)![0] as JsonObject)!;
         await binding["protocol"]!.GetValue<string>().Should().BeEqualTo("TCP");
         await binding["portRange"]!.GetValue<string>().Should().BeEqualTo("8964-8970");
+        // With a port range the core rejects a separate server_port.
+        await (outbound["server_port"] == null).Should().BeTrue();
         await outbound["multiplexing"]!.GetValue<string>().Should().BeEqualTo("MULTIPLEXING_LOW");
         await outbound["handshake_mode"]!.GetValue<string>().Should().BeEqualTo("HANDSHAKE_STANDARD");
         await (outbound["tls"] == null).Should().BeTrue();

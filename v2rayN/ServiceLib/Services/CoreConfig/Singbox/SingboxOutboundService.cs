@@ -375,14 +375,30 @@ public partial class CoreConfigSingboxService
                         {
                             outbound.network = new JsonArray(JsonValue.Create(mieruProtocol.ToLowerInvariant()));
                         }
+                        // The core requires exactly one port binding: with a
+                        // port range it must be the only port definition (no
+                        // server_port), otherwise the binding port must equal
+                        // server_port.
                         if (!protocolExtra.MieruPortRange.IsNullOrEmpty())
                         {
+                            outbound.server_port = null;
                             outbound.portBindings =
                             [
                                 new MieruPortBinding4Sbox
                                 {
                                     protocol = mieruProtocol ?? "TCP",
                                     portRange = protocolExtra.MieruPortRange.TrimEx(),
+                                }
+                            ];
+                        }
+                        else
+                        {
+                            outbound.portBindings =
+                            [
+                                new MieruPortBinding4Sbox
+                                {
+                                    protocol = mieruProtocol ?? "TCP",
+                                    port = _node.Port,
                                 }
                             ];
                         }
