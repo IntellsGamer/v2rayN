@@ -268,8 +268,10 @@ jobs:
         include:
           - { target: linux, arch: x64, rid: linux-x64, runner: ubuntu-24.04 }
           - { target: linux, arch: arm64, rid: linux-arm64, runner: ubuntu-24.04 }
-          - { target: macos, arch: x64, rid: osx-x64, runner: macos-latest }
-          - { target: macos, arch: arm64, rid: osx-arm64, runner: macos-latest }
+          # macOS packages cross-publish from Linux; no macOS runner needed
+          # for a self-contained non-AOT publish, and the packages are unsigned.
+          - { target: macos, arch: x64, rid: osx-x64, runner: ubuntu-24.04 }
+          - { target: macos, arch: arm64, rid: osx-arm64, runner: ubuntu-24.04 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
