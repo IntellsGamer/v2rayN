@@ -238,6 +238,10 @@ public class Global
 
     public const string SOCKS4Protocol = "socks4://";
 
+    public const string MieruProtocolShare = "mieru://";
+
+    public const string ShadowQuicProtocolShare = "shadowquic://";
+
     public static readonly Dictionary<EConfigType, string> ProtocolShares = new()
     {
         { EConfigType.VMess, "vmess://" },
@@ -249,7 +253,14 @@ public class Global
         { EConfigType.TUIC, "tuic://" },
         { EConfigType.WireGuard, "wireguard://" },
         { EConfigType.Anytls, "anytls://" },
-        { EConfigType.Naive, "naive://" }
+        { EConfigType.Naive, "naive://" },
+        { EConfigType.Snell, "snell://" },
+        { EConfigType.Mieru, "mierus://" },
+        { EConfigType.Sudoku, "sudoku://" },
+        { EConfigType.TrustTunnel, "trusttunnel://" },
+        { EConfigType.SSH, "ssh://" },
+        { EConfigType.ShadowQUIC, "sq://" },
+        { EConfigType.Juicity, "juicity://" }
     };
 
     public static readonly Dictionary<EConfigType, string> ProtocolTypes = new()
@@ -266,6 +277,13 @@ public class Global
         { EConfigType.Anytls, "anytls" },
         { EConfigType.Naive, "naive" },
         { EConfigType.MASQUE, "masque" },
+        { EConfigType.Snell, "snell" },
+        { EConfigType.Mieru, "mieru" },
+        { EConfigType.Sudoku, "sudoku" },
+        { EConfigType.TrustTunnel, "trusttunnel" },
+        { EConfigType.SSH, "ssh" },
+        { EConfigType.ShadowQUIC, "shadowquic" },
+        { EConfigType.Juicity, "juicity" },
     };
 
     public static readonly List<string> VmessSecurities =
@@ -391,6 +409,13 @@ public class Global
         EConfigType.TUIC,
         EConfigType.Anytls,
         EConfigType.Naive,
+        EConfigType.Snell,
+        EConfigType.Mieru,
+        EConfigType.Sudoku,
+        EConfigType.TrustTunnel,
+        EConfigType.SSH,
+        EConfigType.ShadowQUIC,
+        EConfigType.Juicity,
         EConfigType.WireGuard,
         EConfigType.MASQUE,
         EConfigType.SOCKS,
@@ -681,6 +706,28 @@ public class Global
         "reno"
     ];
 
+    public static readonly List<int> SnellVersions =
+    [
+        4,
+        6
+    ];
+
+    // Version 4 only.
+    public static readonly List<string> SnellObfsModes =
+    [
+        "none",
+        "http",
+        "tls"
+    ];
+
+    // Version 6 only.
+    public static readonly List<string> SnellModes =
+    [
+        "default",
+        "unshaped",
+        "unsafe-raw"
+    ];
+
     public static readonly List<string> allowSelectType =
     [
         "selector",
@@ -723,7 +770,7 @@ public class Global
         { ECoreType.overtls, "ShadowsocksR-Live/overtls" },
         { ECoreType.shadowquic, "spongebob888/shadowquic" },
         { ECoreType.mieru, "enfein/mieru" },
-        { ECoreType.v2rayN, "2dust/v2rayN" },
+        { ECoreType.v2rayN, "IntellsGamer/v2rayN" },
     };
 
     public static readonly List<string> OtherGeoUrls =

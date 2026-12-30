@@ -754,6 +754,467 @@
                     </Grid>
 
                     <Grid
+                        x:Name="gridSnell"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbPsk}" />
+                        <TextBox
+                            x:Name="txtId15"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSnellVersion}" />
+                        <ComboBox
+                            x:Name="cmbSnellVersion15"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSnellObfsMode}" />
+                        <ComboBox
+                            x:Name="cmbSnellObfsMode15"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSnellObfsHost}" />
+                        <TextBox
+                            x:Name="txtSnellObfsHost15"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSnellUserKey}" />
+                        <TextBox
+                            x:Name="txtSnellUserKey15"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="5"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSnellReuse}" />
+                        <ToggleSwitch
+                            x:Name="togSnellReuse15"
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="6"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSnellMode}" />
+                        <ComboBox
+                            x:Name="cmbSnellMode15"
+                            Grid.Row="6"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridMieru"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbUsername}" />
+                        <TextBox
+                            x:Name="txtId16"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbId3}" />
+                        <TextBox
+                            x:Name="txtSecurity16"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbMieruProtocol}" />
+                        <ComboBox
+                            x:Name="cmbMieruProtocol16"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbMieruPortRange}" />
+                        <TextBox
+                            x:Name="txtMieruPortRange16"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbMieruMultiplexing}" />
+                        <TextBox
+                            x:Name="txtMieruMultiplexing16"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="5"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbMieruHandshakeMode}" />
+                        <TextBox
+                            x:Name="txtMieruHandshakeMode16"
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridSudoku"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSudokuKey}" />
+                        <TextBox
+                            x:Name="txtId17"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSudokuAeadMethod}" />
+                        <TextBox
+                            x:Name="txtSudokuAeadMethod17"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSudokuTableType}" />
+                        <TextBox
+                            x:Name="txtSudokuTableType17"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSudokuPaddingMin}" />
+                        <TextBox
+                            x:Name="txtSudokuPaddingMin17"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSudokuPaddingMax}" />
+                        <TextBox
+                            x:Name="txtSudokuPaddingMax17"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridTrustTunnel"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbUsername}" />
+                        <TextBox
+                            x:Name="txtId18"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbId3}" />
+                        <TextBox
+                            x:Name="txtSecurity18"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="QUIC" />
+                        <StackPanel
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <ToggleSwitch
+                                x:Name="togTrustTunnelQuic18"
+                                Margin="{StaticResource Margin4}"
+                                HorizontalAlignment="Left" />
+                            <ComboBox
+                                x:Name="cmbCongestionControl18"
+                                Width="220"
+                                Margin="{StaticResource Margin4}"
+                                IsEditable="True"
+                                PlaceholderText="{x:Static resx:ResUI.TbHeaderType8}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridSsh"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbUsername}" />
+                        <TextBox
+                            x:Name="txtId19"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbId3}" />
+                        <TextBox
+                            x:Name="txtSecurity19"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Margin="4,11,4,4"
+                            VerticalAlignment="Top"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbPrivateKey}" />
+                        <TextBox
+                            x:Name="txtSshPrivateKey19"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            AcceptsReturn="True"
+                            Classes="TextArea"
+                            TextWrapping="NoWrap" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSshHostKey}" />
+                        <TextBox
+                            x:Name="txtSshHostKey19"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridShadowQuic"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbUsername}" />
+                        <TextBox
+                            x:Name="txtId20"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbId3}" />
+                        <TextBox
+                            x:Name="txtSecurity20"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbSNI}" />
+                        <TextBox
+                            x:Name="txtSni20"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbHeaderType8}" />
+                        <ComboBox
+                            x:Name="cmbCongestionControl20"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridJuicity"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbId}" />
+                        <TextBox
+                            x:Name="txtId21"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbId3}" />
+                        <TextBox
+                            x:Name="txtSecurity21"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbHeaderType8}" />
+                        <ComboBox
+                            x:Name="cmbCongestionControl21"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbJuicityPinnedCertSha}" />
+                        <TextBox
+                            x:Name="txtJuicityPinnedCertSha21"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+                    </Grid>
+
+                    <Grid
                         x:Name="gridMux"
                         Grid.Row="3"
                         ColumnDefinitions="220,*">

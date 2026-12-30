@@ -193,7 +193,7 @@ public partial class CoreConfigSingboxService
                     }
                 case EConfigType.SOCKS:
                     {
-                        outbound.version = "5";
+                        outbound.version = JsonValue.Create("5");
                         if (_node.Username.IsNotEmpty()
                             && _node.Password.IsNotEmpty())
                         {
@@ -343,6 +343,109 @@ public partial class CoreConfigSingboxService
                         outbound.udp_over_tcp = protocolExtra.Uot == true ? true : null;
                         break;
                     }
+                case EConfigType.Snell:
+                    {
+                        var snellVersion = protocolExtra.SnellVersion ?? 4;
+                        outbound.version = JsonValue.Create(snellVersion);
+                        outbound.psk = _node.Password;
+                        outbound.userkey = protocolExtra.SnellUserKey.NullIfEmpty();
+                        outbound.reuse = protocolExtra.SnellReuse;
+                        if (snellVersion == 4)
+                        {
+                            var obfsMode = protocolExtra.SnellObfsMode.NullIfEmpty();
+                            if (obfsMode != null && obfsMode != Global.None)
+                            {
+                                outbound.obfs_mode = obfsMode;
+                                outbound.obfs_host = protocolExtra.SnellObfsHost.NullIfEmpty()
+                                    ?? _node.Sni.NullIfEmpty();
+                            }
+                        }
+                        else if (snellVersion == 6)
+                        {
+                            outbound.mode = protocolExtra.SnellMode.NullIfEmpty();
+                        }
+                        break;
+                    }
+                case EConfigType.Mieru:
+                    {
+                        outbound.username = _node.Username;
+                        outbound.password = _node.Password;
+                        var mieruProtocol = protocolExtra.MieruProtocol.NullIfEmpty();
+                        if (mieruProtocol != null)
+                        {
+                            outbound.network = new JsonArray(JsonValue.Create(mieruProtocol.ToLowerInvariant()));
+                        }
+                        if (!protocolExtra.MieruPortRange.IsNullOrEmpty())
+                        {
+                            outbound.portBindings =
+                            [
+                                new MieruPortBinding4Sbox
+                                {
+                                    protocol = mieruProtocol ?? "TCP",
+                                    portRange = protocolExtra.MieruPortRange.TrimEx(),
+                                }
+                            ];
+                        }
+                        outbound.multiplexing = protocolExtra.MieruMultiplexing.NullIfEmpty();
+                        outbound.handshake_mode = protocolExtra.MieruHandshakeMode.NullIfEmpty();
+                        break;
+                    }
+                case EConfigType.Sudoku:
+                    {
+                        outbound.key = _node.Password;
+                        outbound.aead_method = protocolExtra.SudokuAeadMethod.NullIfEmpty();
+                        outbound.table_type = protocolExtra.SudokuTableType.NullIfEmpty();
+                        outbound.padding_min = protocolExtra.SudokuPaddingMin;
+                        outbound.padding_max = protocolExtra.SudokuPaddingMax;
+                        break;
+                    }
+                case EConfigType.TrustTunnel:
+                    {
+                        outbound.username = _node.Username;
+                        outbound.password = _node.Password;
+                        outbound.quic = protocolExtra.TrustTunnelQuic;
+                        outbound.quic_congestion_control = protocolExtra.CongestionControl.NullIfEmpty();
+                        break;
+                    }
+                case EConfigType.SSH:
+                    {
+                        outbound.user = _node.Username;
+                        outbound.password = _node.Password.NullIfEmpty();
+                        if (!protocolExtra.SshPrivateKey.IsNullOrEmpty())
+                        {
+                            outbound.private_key = protocolExtra.SshPrivateKey
+                                .Replace("\r\n", "\n")
+                                .Split('\n')
+                                .Select(line => line.TrimEnd('\r'))
+                                .SkipWhile(line => line.IsNullOrEmpty())
+                                .Reverse()
+                                .SkipWhile(line => line.IsNullOrEmpty())
+                                .Reverse()
+                                .ToList();
+                        }
+                        if (!protocolExtra.SshHostKey.IsNullOrEmpty())
+                        {
+                            outbound.host_key = [protocolExtra.SshHostKey.TrimEx()];
+                        }
+                        break;
+                    }
+                case EConfigType.ShadowQUIC:
+                    {
+                        outbound.username = _node.Username;
+                        outbound.password = _node.Password;
+                        outbound.server_name = _node.Sni.NullIfEmpty();
+                        outbound.alpn = _node.GetAlpn();
+                        outbound.congestion_control = protocolExtra.CongestionControl.NullIfEmpty();
+                        break;
+                    }
+                case EConfigType.Juicity:
+                    {
+                        outbound.uuid = _node.Username;
+                        outbound.password = _node.Password;
+                        outbound.congestion_control = protocolExtra.CongestionControl.NullIfEmpty();
+                        outbound.pinned_certchain_sha256 = protocolExtra.JuicityPinnedCertSha.NullIfEmpty();
+                        break;
+                    }
             }
 
             FillOutboundTls(outbound);
@@ -460,7 +563,11 @@ public partial class CoreConfigSingboxService
             {
                 return;
             }
-            if (_node.ConfigType is EConfigType.Shadowsocks or EConfigType.SOCKS or EConfigType.WireGuard)
+            // These protocols have no TLS object in the outbound; shadowquic
+            // carries its server name in the outbound server_name field instead.
+            if (_node.ConfigType is EConfigType.Shadowsocks or EConfigType.SOCKS or EConfigType.WireGuard
+                or EConfigType.Snell or EConfigType.Mieru or EConfigType.Sudoku
+                or EConfigType.SSH or EConfigType.ShadowQUIC)
             {
                 return;
             }
@@ -489,8 +596,10 @@ public partial class CoreConfigSingboxService
                 insecure = _node.GetAllowInsecure(),
                 alpn = _node.GetAlpn(),
             };
-            // sing-box rejects fragment on naive outbounds.
-            if (_config.CoreBasicItem.EnableFragment == true && _node.ConfigType != EConfigType.Naive)
+            // sing-box rejects fragment on naive outbounds; QUIC-based
+            // trusttunnel/juicity TLS has no ClientHello to fragment either.
+            if (_config.CoreBasicItem.EnableFragment == true
+                && _node.ConfigType is not (EConfigType.Naive or EConfigType.TrustTunnel or EConfigType.Juicity))
             {
                 tls.fragment = new()
                 {

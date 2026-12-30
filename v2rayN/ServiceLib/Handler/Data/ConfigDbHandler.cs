@@ -72,6 +72,13 @@ public static class ConfigDbHandler
             EConfigType.WireGuard => await AddWireguardServer(item),
             EConfigType.Anytls => await AddAnytlsServer(item),
             EConfigType.Naive => await AddNaiveServer(item),
+            EConfigType.Snell => await AddSnellServer(item),
+            EConfigType.Mieru => await AddMieruServer(item),
+            EConfigType.Sudoku => await AddSudokuServer(item),
+            EConfigType.TrustTunnel => await AddTrustTunnelServer(item),
+            EConfigType.SSH => await AddSshServer(item),
+            EConfigType.ShadowQUIC => await AddShadowQuicServer(item),
+            EConfigType.Juicity => await AddJuicityServer(item),
             EConfigType.MASQUE => await AddMasqueServer(item),
             _ => -1,
         };
@@ -759,6 +766,248 @@ public static class ConfigDbHandler
             profileItem.StreamSecurity = Global.StreamSecurity;
         }
         if (profileItem.Password.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a Snell server. The password field holds the pre-shared key.
+    /// </summary>
+    public static async Task<int> AddSnellServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.Snell;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+        profileItem.Sni = profileItem.Sni.TrimEx();
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        var version = protocolExtra.SnellVersion ?? 4;
+        if (!Global.SnellVersions.Contains(version))
+        {
+            return -1;
+        }
+        var obfsMode = protocolExtra.SnellObfsMode?.TrimEx().NullIfEmpty();
+        if (obfsMode != null && !Global.SnellObfsModes.Contains(obfsMode))
+        {
+            return -1;
+        }
+        var mode = protocolExtra.SnellMode?.TrimEx().NullIfEmpty();
+        if (mode != null && !Global.SnellModes.Contains(mode))
+        {
+            return -1;
+        }
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            SnellVersion = version,
+            SnellObfsMode = obfsMode,
+            SnellObfsHost = protocolExtra.SnellObfsHost?.TrimEx().NullIfEmpty(),
+            SnellUserKey = protocolExtra.SnellUserKey?.TrimEx().NullIfEmpty(),
+            SnellMode = mode,
+        });
+
+        if (profileItem.Password.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a Mieru server
+    /// </summary>
+    public static async Task<int> AddMieruServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.Mieru;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = profileItem.Username.TrimEx();
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            MieruProtocol = protocolExtra.MieruProtocol?.TrimEx().ToUpperInvariant().NullIfEmpty(),
+            MieruPortRange = protocolExtra.MieruPortRange?.TrimEx().NullIfEmpty(),
+            MieruMultiplexing = protocolExtra.MieruMultiplexing?.TrimEx().NullIfEmpty(),
+            MieruHandshakeMode = protocolExtra.MieruHandshakeMode?.TrimEx().NullIfEmpty(),
+        });
+
+        if (profileItem.Username.IsNullOrEmpty() || profileItem.Password.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a Sudoku server. The password field holds the key.
+    /// </summary>
+    public static async Task<int> AddSudokuServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.Sudoku;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        if (protocolExtra.SudokuPaddingMin < 0 || protocolExtra.SudokuPaddingMax < 0
+            || (protocolExtra.SudokuPaddingMin != null && protocolExtra.SudokuPaddingMax != null
+                && protocolExtra.SudokuPaddingMin > protocolExtra.SudokuPaddingMax))
+        {
+            return -1;
+        }
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            SudokuAeadMethod = protocolExtra.SudokuAeadMethod?.TrimEx().NullIfEmpty(),
+            SudokuTableType = protocolExtra.SudokuTableType?.TrimEx().NullIfEmpty(),
+        });
+
+        if (profileItem.Password.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a TrustTunnel server
+    /// </summary>
+    public static async Task<int> AddTrustTunnelServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.TrustTunnel;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = profileItem.Username.TrimEx();
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = Global.StreamSecurity;
+        profileItem.Sni = profileItem.Sni.TrimEx();
+        profileItem.Alpn = profileItem.Alpn.TrimEx();
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            CongestionControl = protocolExtra.CongestionControl?.TrimEx().NullIfEmpty(),
+        });
+
+        if (profileItem.Username.IsNullOrEmpty() || profileItem.Password.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit an SSH server. Either a password or a private key is required.
+    /// </summary>
+    public static async Task<int> AddSshServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.SSH;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = profileItem.Username.TrimEx();
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            SshPrivateKey = protocolExtra.SshPrivateKey?.TrimEx().NullIfEmpty(),
+            SshHostKey = protocolExtra.SshHostKey?.TrimEx().NullIfEmpty(),
+        });
+
+        if (profileItem.Username.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        if (profileItem.Password.IsNullOrEmpty()
+            && profileItem.GetProtocolExtra().SshPrivateKey.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a ShadowQUIC server. The SNI is the outbound server name;
+    /// there is no TLS object, so stream security stays empty.
+    /// </summary>
+    public static async Task<int> AddShadowQuicServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.ShadowQUIC;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = profileItem.Username.TrimEx();
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+        profileItem.Sni = profileItem.Sni.TrimEx();
+        profileItem.Alpn = profileItem.Alpn.TrimEx();
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            CongestionControl = protocolExtra.CongestionControl?.TrimEx().NullIfEmpty(),
+        });
+
+        if (profileItem.Username.IsNullOrEmpty() || profileItem.Password.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a Juicity server. The username field holds the UUID.
+    /// </summary>
+    public static async Task<int> AddJuicityServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.Juicity;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = profileItem.Username.TrimEx();
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = Global.StreamSecurity;
+        profileItem.Sni = profileItem.Sni.TrimEx();
+        profileItem.Alpn = profileItem.Alpn.TrimEx();
+        if (profileItem.Alpn.IsNullOrEmpty())
+        {
+            profileItem.Alpn = "h3";
+        }
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            CongestionControl = protocolExtra.CongestionControl?.TrimEx().NullIfEmpty(),
+            JuicityPinnedCertSha = protocolExtra.JuicityPinnedCertSha?.TrimEx().NullIfEmpty(),
+        });
+
+        if (profileItem.Username.IsNullOrEmpty() || profileItem.Password.IsNullOrEmpty())
         {
             return -1;
         }
@@ -1506,6 +1755,13 @@ public static class ConfigDbHandler
                 EConfigType.WireGuard => await AddWireguardServer(profileItem, false),
                 EConfigType.Anytls => await AddAnytlsServer(profileItem, false),
                 EConfigType.Naive => await AddNaiveServer(profileItem, false),
+                EConfigType.Snell => await AddSnellServer(profileItem, false),
+                EConfigType.Mieru => await AddMieruServer(profileItem, false),
+                EConfigType.Sudoku => await AddSudokuServer(profileItem, false),
+                EConfigType.TrustTunnel => await AddTrustTunnelServer(profileItem, false),
+                EConfigType.SSH => await AddSshServer(profileItem, false),
+                EConfigType.ShadowQUIC => await AddShadowQuicServer(profileItem, false),
+                EConfigType.Juicity => await AddJuicityServer(profileItem, false),
                 EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                 _ => -1,
             };
@@ -1536,9 +1792,12 @@ public static class ConfigDbHandler
         var transport = profileItem.GetTransportExtra();
         var network = profileItem.GetNetwork();
         // These protocols always use TLS; their StreamSecurity is only defaulted later, when the server is added.
+        // ShadowQUIC has no TLS object but uses the SNI as its server name,
+        // so it keeps the domain the same way.
         var useTls = !string.IsNullOrEmpty(profileItem.StreamSecurity)
             || profileItem.ConfigType is EConfigType.Trojan or EConfigType.Hysteria2 or EConfigType.TUIC
-                or EConfigType.Anytls or EConfigType.Naive or EConfigType.MASQUE;
+                or EConfigType.Anytls or EConfigType.Naive or EConfigType.MASQUE
+                or EConfigType.TrustTunnel or EConfigType.Juicity or EConfigType.ShadowQUIC;
         if (useTls && profileItem.Sni.IsNullOrEmpty())
         {
             profileItem.Sni = domain;
@@ -1860,6 +2119,13 @@ public static class ConfigDbHandler
                     EConfigType.WireGuard => await AddWireguardServer(profileItem, false),
                     EConfigType.Anytls => await AddAnytlsServer(profileItem, false),
                     EConfigType.Naive => await AddNaiveServer(profileItem, false),
+                    EConfigType.Snell => await AddSnellServer(profileItem, false),
+                    EConfigType.Mieru => await AddMieruServer(profileItem, false),
+                    EConfigType.Sudoku => await AddSudokuServer(profileItem, false),
+                    EConfigType.TrustTunnel => await AddTrustTunnelServer(profileItem, false),
+                    EConfigType.SSH => await AddSshServer(profileItem, false),
+                    EConfigType.ShadowQUIC => await AddShadowQuicServer(profileItem, false),
+                    EConfigType.Juicity => await AddJuicityServer(profileItem, false),
                     EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                     EConfigType.PolicyGroup or EConfigType.ProxyChain => await AddServerCommon(profileItem, false),
                     EConfigType.Outbound => await AddCustomOutboundServer(profileItem, true, false),

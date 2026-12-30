@@ -137,6 +137,34 @@
                                     x:Name="menuAddNaiveServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddNaiveServer}" />
+                                <MenuItem
+                                    x:Name="menuAddSnellServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddSnellServer}" />
+                                <MenuItem
+                                    x:Name="menuAddMieruServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddMieruServer}" />
+                                <MenuItem
+                                    x:Name="menuAddSudokuServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddSudokuServer}" />
+                                <MenuItem
+                                    x:Name="menuAddTrustTunnelServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddTrustTunnelServer}" />
+                                <MenuItem
+                                    x:Name="menuAddSshServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddSshServer}" />
+                                <MenuItem
+                                    x:Name="menuAddShadowQuicServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddShadowQuicServer}" />
+                                <MenuItem
+                                    x:Name="menuAddJuicityServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddJuicityServer}" />
                             </MenuItem>
                         </Menu>
                         <Separator />

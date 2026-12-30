@@ -53,6 +53,36 @@ public record ProtocolExtraItem
     public string? WarpPrivateKey { get; init; }
     public string? WarpAddress { get; init; }
 
+    // snell
+    public int? SnellVersion { get; init; }
+    public string? SnellObfsMode { get; init; }
+    public string? SnellObfsHost { get; init; }
+    public string? SnellUserKey { get; init; }
+    public bool? SnellReuse { get; init; }
+    public string? SnellMode { get; init; }
+
+    // mieru
+    public string? MieruProtocol { get; init; }
+    public string? MieruPortRange { get; init; }
+    public string? MieruMultiplexing { get; init; }
+    public string? MieruHandshakeMode { get; init; }
+
+    // sudoku
+    public string? SudokuAeadMethod { get; init; }
+    public string? SudokuTableType { get; init; }
+    public int? SudokuPaddingMin { get; init; }
+    public int? SudokuPaddingMax { get; init; }
+
+    // trusttunnel
+    public bool? TrustTunnelQuic { get; init; }
+
+    // ssh
+    public string? SshPrivateKey { get; init; }
+    public string? SshHostKey { get; init; }
+
+    // juicity
+    public string? JuicityPinnedCertSha { get; init; }
+
     // group profile
     public string? GroupType { get; init; }
     public string? ChildItems { get; init; }

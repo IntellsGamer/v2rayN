@@ -1,0 +1,225 @@
+name: build Windows with Hiddify core
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to publish v2rayN-windows-64.zip to (leave blank to build only)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  # hiddify-sing-box (sing-box fork) source revision bundled as the sing-box core.
+  HIDDIFY_SING_BOX_REF: fabfa4d37db2e5ff9075c3e7ba4f435263ea7ce9
+  SING_BOX_VERSION: 1.15.0
+  # Upstream default tags (release/DEFAULT_BUILD_TAGS*) plus the extra protocol
+  # tags. with_naive_outbound/with_purego keep the existing naive profiles working.
+  SING_BOX_TAGS: with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api,with_tailscale,with_cloudflared,with_naive_outbound,with_purego,with_usbip,with_openvpn,with_openconnect,with_ikev2,with_sstp,badlinkname,tfogo_checklinkname0,with_grpc,with_awg,with_embedded_tor,with_masque,with_sudoku,with_call,with_bond,with_kcp,with_xdrive
+
+jobs:
+  core:
+    name: build hiddify-sing-box core
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout hiddify-sing-box
+        uses: actions/checkout@v7
+        with:
+          repository: hiddify/hiddify-sing-box
+          ref: ${{ env.HIDDIFY_SING_BOX_REF }}
+          submodules: recursive
+          path: hiddify-sing-box
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: hiddify-sing-box/go.mod
+          cache-dependency-path: hiddify-sing-box/go.sum
+
+      - name: Build core for Windows and Linux
+        working-directory: hiddify-sing-box
+        env:
+          CGO_ENABLED: '0'
+          GOTOOLCHAIN: local
+        run: |
+          set -euo pipefail
+          go version
+          LDFLAGS="-X 'github.com/sagernet/sing-box/constant.Version=${SING_BOX_VERSION}' $(cat release/LDFLAGS) -s -w -buildid="
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -tags "$SING_BOX_TAGS" -o ../sing-box.exe ./cmd/sing-box
+          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -tags "$SING_BOX_TAGS" -o ../sing-box ./cmd/sing-box
+          ls -la ../sing-box.exe ../sing-box
+
+      - name: Upload Windows core
+        uses: actions/upload-artifact@v7
+        with:
+          name: hiddify-core-windows
+          path: sing-box.exe
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload Linux core
+        uses: actions/upload-artifact@v7
+        with:
+          name: hiddify-core-linux
+          path: sing-box
+          if-no-files-found: error
+          compression-level: 0
+
+  check:
+    name: check generated configs against core
+    needs: core
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download Linux core
+        uses: actions/download-artifact@v8
+        with:
+          name: hiddify-core-linux
+
+      - name: Verify core version and protocol configs
+        run: |
+          set -euo pipefail
+          chmod +x sing-box
+          ./sing-box version
+          mkdir -p check
+          cat > check/snell6.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"snell","tag":"proxy","server":"127.0.0.1","server_port":443,"version":6,"psk":"test-psk","reuse":true,"mode":"default"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/snell4.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"snell","tag":"proxy","server":"127.0.0.1","server_port":443,"version":4,"psk":"test-psk","obfs_mode":"http","obfs_host":"example.com"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/mieru.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"mieru","tag":"proxy","server":"127.0.0.1","server_port":8964,"username":"user","password":"pass","network":["tcp"],"portBindings":[{"protocol":"TCP","portRange":"8964-8970"}],"multiplexing":"MULTIPLEXING_LOW","handshake_mode":"HANDSHAKE_STANDARD"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/sudoku.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"sudoku","tag":"proxy","server":"127.0.0.1","server_port":443,"key":"test-key"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/trusttunnel.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"trusttunnel","tag":"proxy","server":"127.0.0.1","server_port":443,"username":"user","password":"pass","tls":{"enabled":true,"server_name":"example.com","insecure":true}},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/ssh.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"ssh","tag":"proxy","server":"127.0.0.1","server_port":22,"user":"user","password":"pass"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/shadowquic.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"shadowquic","tag":"proxy","server":"127.0.0.1","server_port":443,"username":"user","password":"pass","server_name":"example.com","congestion_control":"bbr"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/juicity.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"juicity","tag":"proxy","server":"127.0.0.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","password":"pass","congestion_control":"bbr","tls":{"enabled":true,"server_name":"example.com","insecure":true,"alpn":["h3"]}},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/regression.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"vless","tag":"proxy","server":"127.0.0.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","packet_encoding":"xudp","tls":{"enabled":true,"server_name":"example.com","insecure":true}},{"type":"tuic","tag":"tuic-out","server":"127.0.0.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","password":"pass","congestion_control":"bbr","tls":{"enabled":true,"server_name":"example.com","insecure":true,"alpn":["h3"]}},{"type":"anytls","tag":"anytls-out","server":"127.0.0.1","server_port":443,"password":"pass","tls":{"enabled":true,"server_name":"example.com","insecure":true}},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          for f in check/*.json; do
+            echo "== $f"
+            ./sing-box check -c "$f"
+          done
+          echo "all configs OK"
+
+  app:
+    name: build v2rayN Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build AmazTool and v2rayN WPF
+        shell: bash
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+          DOTNET_NOLOGO: '1'
+        run: |
+          set -euo pipefail
+          OUTPUT="${GITHUB_WORKSPACE//\\//}/app-output"
+          echo "OUTPUT=$OUTPUT" >> "$GITHUB_ENV"
+          cd v2rayN
+          dotnet publish ./AmazTool/AmazTool.csproj -c Release -r win-x64 -p:SelfContained=true -p:PublishTrimmed=true -p:EnableWindowsTargeting=true -p:IsAot=false -o "$OUTPUT"
+          dotnet publish ./v2rayN.Windows/v2rayN.Windows.csproj -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o "$OUTPUT"
+          find "$OUTPUT" -type f -name '*.pdb' -delete
+          ls -la "$OUTPUT" | head -30
+
+      - name: Run ServiceLib tests
+        shell: bash
+        working-directory: ./v2rayN
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+          DOTNET_NOLOGO: '1'
+        run: dotnet test ./ServiceLib.Tests/ServiceLib.Tests.csproj -c Release
+
+      - name: Upload app
+        uses: actions/upload-artifact@v7
+        with:
+          name: v2rayN-app-windows-x64
+          path: ${{ env.OUTPUT }}
+          if-no-files-found: error
+
+  package:
+    name: package v2rayN-windows-64.zip
+    needs: [core, check, app]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download app
+        uses: actions/download-artifact@v8
+        with:
+          name: v2rayN-app-windows-x64
+          path: app-output
+
+      - name: Download Windows core
+        uses: actions/download-artifact@v8
+        with:
+          name: hiddify-core-windows
+          path: core-output
+
+      - name: Assemble package with upstream layout
+        run: |
+          set -euo pipefail
+          wget -nv -O core-bin.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip"
+          unzip -q core-bin.zip
+          test -f v2rayN-windows-64/bin/sing_box/sing-box.exe
+          cp core-output/sing-box.exe v2rayN-windows-64/bin/sing_box/sing-box.exe
+          cp -a app-output/. v2rayN-windows-64/
+          test -f v2rayN-windows-64/v2rayN.exe
+          test -f v2rayN-windows-64/bin/xray/xray.exe
+          test -f v2rayN-windows-64/bin/mihomo/mihomo.exe
+          zip -qr v2rayN-windows-64.zip v2rayN-windows-64
+          mkdir -p sing-box-pkg
+          cp core-output/sing-box.exe sing-box-pkg/sing-box.exe
+          (cd sing-box-pkg && zip -qr "../sing-box-${SING_BOX_VERSION}-windows-amd64.zip" sing-box.exe)
+          sha256sum v2rayN-windows-64.zip "sing-box-${SING_BOX_VERSION}-windows-amd64.zip"
+          unzip -l v2rayN-windows-64.zip | head -40
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: v2rayN-windows-64
+          path: |
+            v2rayN-windows-64.zip
+            sing-box-${{ env.SING_BOX_VERSION }}-windows-amd64.zip
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Publish release assets
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Windows x64 package with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity). Same layout and naming as upstream; replace the program files and keep existing configs."
+          fi
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            v2rayN-windows-64.zip "sing-box-${SING_BOX_VERSION}-windows-amd64.zip"

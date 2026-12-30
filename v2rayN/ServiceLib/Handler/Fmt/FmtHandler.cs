@@ -20,6 +20,13 @@ public class FmtHandler
                 EConfigType.WireGuard => WireguardFmt.ToUri(item),
                 EConfigType.Anytls => AnytlsFmt.ToUri(item),
                 EConfigType.Naive => NaiveFmt.ToUri(item),
+                EConfigType.Snell => SnellFmt.ToUri(item),
+                EConfigType.Mieru => MieruFmt.ToUri(item),
+                EConfigType.Sudoku => SudokuFmt.ToUri(item),
+                EConfigType.TrustTunnel => TrustTunnelFmt.ToUri(item),
+                EConfigType.SSH => SshFmt.ToUri(item),
+                EConfigType.ShadowQUIC => ShadowQuicFmt.ToUri(item),
+                EConfigType.Juicity => JuicityFmt.ToUri(item),
                 _ => null,
             };
 
@@ -94,6 +101,36 @@ public class FmtHandler
                      || str.StartsWith(Global.NaiveQuicProtocolShare))
             {
                 return NaiveFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Snell]))
+            {
+                return SnellFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Mieru])
+                     || str.StartsWith(Global.MieruProtocolShare))
+            {
+                return MieruFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Sudoku]))
+            {
+                return SudokuFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.TrustTunnel]))
+            {
+                return TrustTunnelFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.SSH]))
+            {
+                return SshFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.ShadowQUIC])
+                     || str.StartsWith(Global.ShadowQuicProtocolShare))
+            {
+                return ShadowQuicFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Juicity]))
+            {
+                return JuicityFmt.Resolve(str, out msg);
             }
             else
             {

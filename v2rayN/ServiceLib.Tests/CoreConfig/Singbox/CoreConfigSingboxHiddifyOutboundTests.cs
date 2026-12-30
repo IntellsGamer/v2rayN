@@ -1,0 +1,217 @@
+namespace ServiceLib.Tests.CoreConfig.Singbox;
+
+public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTestsBase
+{
+    private static JsonObject GenerateProxyOutbound(ProfileItem node)
+    {
+        var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
+
+        var result = new CoreConfigSingboxService(context).GenerateClientConfigContent();
+        if (result.Success != true)
+        {
+            throw new InvalidOperationException(result.Msg ?? "config generation failed");
+        }
+        var root = JsonNode.Parse(result.Data!.ToString()) as JsonObject;
+        var outbound = (root!["outbounds"] as JsonArray)!
+            .OfType<JsonObject>()
+            .First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
+        return outbound;
+    }
+
+    private static ProfileItem CreateNode(EConfigType configType)
+    {
+        return new ProfileItem
+        {
+            IndexId = $"n-{configType}",
+            Remarks = configType.ToString(),
+            ConfigType = configType,
+            CoreType = ECoreType.sing_box,
+            Address = "example.com",
+            Port = 8443,
+            Username = "user",
+            Password = "pass",
+        };
+    }
+
+    [Test]
+    public async Task Generate_SnellVersion6_ShouldEmitIntegerVersionAndNoTls()
+    {
+        var node = CreateNode(EConfigType.Snell);
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SnellVersion = 6,
+            SnellMode = "unshaped",
+            SnellReuse = true,
+            SnellUserKey = "uk",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("snell");
+        await outbound["version"]!.GetValue<int>().Should().BeEqualTo(6);
+        await outbound["psk"]!.GetValue<string>().Should().BeEqualTo("pass");
+        await outbound["mode"]!.GetValue<string>().Should().BeEqualTo("unshaped");
+        await outbound["reuse"]!.GetValue<bool>().Should().BeTrue();
+        await outbound["userkey"]!.GetValue<string>().Should().BeEqualTo("uk");
+        await (outbound["tls"] == null).Should().BeTrue();
+        await (outbound["obfs_mode"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_SnellVersion4_ShouldEmitObfsAndNoMode()
+    {
+        var node = CreateNode(EConfigType.Snell);
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SnellVersion = 4,
+            SnellObfsMode = "tls",
+            SnellObfsHost = "cdn.example",
+            SnellMode = "default",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["version"]!.GetValue<int>().Should().BeEqualTo(4);
+        await outbound["obfs_mode"]!.GetValue<string>().Should().BeEqualTo("tls");
+        await outbound["obfs_host"]!.GetValue<string>().Should().BeEqualTo("cdn.example");
+        await (outbound["mode"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_Mieru_ShouldEmitNetworkListAndPortBindings()
+    {
+        var node = CreateNode(EConfigType.Mieru);
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            MieruProtocol = "TCP",
+            MieruPortRange = "8964-8970",
+            MieruMultiplexing = "MULTIPLEXING_LOW",
+            MieruHandshakeMode = "HANDSHAKE_STANDARD",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("mieru");
+        await outbound["username"]!.GetValue<string>().Should().BeEqualTo("user");
+        var network = (outbound["network"] as JsonArray)!;
+        await network.Count.Should().BeEqualTo(1);
+        await network[0]!.GetValue<string>().Should().BeEqualTo("tcp");
+        var binding = ((outbound["portBindings"] as JsonArray)![0] as JsonObject)!;
+        await binding["protocol"]!.GetValue<string>().Should().BeEqualTo("TCP");
+        await binding["portRange"]!.GetValue<string>().Should().BeEqualTo("8964-8970");
+        await outbound["multiplexing"]!.GetValue<string>().Should().BeEqualTo("MULTIPLEXING_LOW");
+        await outbound["handshake_mode"]!.GetValue<string>().Should().BeEqualTo("HANDSHAKE_STANDARD");
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_Sudoku_ShouldEmitKeyAndPadding()
+    {
+        var node = CreateNode(EConfigType.Sudoku);
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SudokuAeadMethod = "aes-128-gcm",
+            SudokuTableType = "prefer_ascii",
+            SudokuPaddingMin = 10,
+            SudokuPaddingMax = 100,
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("sudoku");
+        await outbound["key"]!.GetValue<string>().Should().BeEqualTo("pass");
+        await outbound["aead_method"]!.GetValue<string>().Should().BeEqualTo("aes-128-gcm");
+        await outbound["table_type"]!.GetValue<string>().Should().BeEqualTo("prefer_ascii");
+        await outbound["padding_min"]!.GetValue<int>().Should().BeEqualTo(10);
+        await outbound["padding_max"]!.GetValue<int>().Should().BeEqualTo(100);
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_TrustTunnel_ShouldEmitQuicAndTls()
+    {
+        var node = CreateNode(EConfigType.TrustTunnel);
+        node.StreamSecurity = Global.StreamSecurity;
+        node.Sni = "sni.example";
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            TrustTunnelQuic = true,
+            CongestionControl = "bbr",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("trusttunnel");
+        await outbound["quic"]!.GetValue<bool>().Should().BeTrue();
+        await outbound["quic_congestion_control"]!.GetValue<string>().Should().BeEqualTo("bbr");
+        var tls = (outbound["tls"] as JsonObject)!;
+        await tls["enabled"]!.GetValue<bool>().Should().BeTrue();
+        await tls["server_name"]!.GetValue<string>().Should().BeEqualTo("sni.example");
+    }
+
+    [Test]
+    public async Task Generate_Ssh_ShouldSplitPrivateKeyIntoLines()
+    {
+        var node = CreateNode(EConfigType.SSH);
+        node.Password = string.Empty;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SshPrivateKey = "-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n-----END OPENSSH PRIVATE KEY-----\n",
+            SshHostKey = "ssh-ed25519 AAAA",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("ssh");
+        await outbound["user"]!.GetValue<string>().Should().BeEqualTo("user");
+        await (outbound["password"] == null).Should().BeTrue();
+        var privateKey = (outbound["private_key"] as JsonArray)!;
+        await privateKey.Count.Should().BeEqualTo(3);
+        await privateKey[0]!.GetValue<string>().Should().BeEqualTo("-----BEGIN OPENSSH PRIVATE KEY-----");
+        var hostKey = (outbound["host_key"] as JsonArray)!;
+        await hostKey.Count.Should().BeEqualTo(1);
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_ShadowQuic_ShouldEmitServerNameAndNoTls()
+    {
+        var node = CreateNode(EConfigType.ShadowQUIC);
+        node.Sni = "sni.example";
+        node.SetProtocolExtra(new ProtocolExtraItem { CongestionControl = "cubic", });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("shadowquic");
+        await outbound["server_name"]!.GetValue<string>().Should().BeEqualTo("sni.example");
+        await outbound["congestion_control"]!.GetValue<string>().Should().BeEqualTo("cubic");
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_Juicity_ShouldEmitPinnedCertAndTlsAlpnH3()
+    {
+        var node = CreateNode(EConfigType.Juicity);
+        node.Username = "01234567-89ab-cdef-0123-456789abcdef";
+        node.StreamSecurity = Global.StreamSecurity;
+        node.Sni = "sni.example";
+        node.Alpn = "h3";
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            CongestionControl = "bbr",
+            JuicityPinnedCertSha = "abcd",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("juicity");
+        await outbound["uuid"]!.GetValue<string>().Should().BeEqualTo(node.Username);
+        await outbound["pinned_certchain_sha256"]!.GetValue<string>().Should().BeEqualTo("abcd");
+        var tls = (outbound["tls"] as JsonObject)!;
+        await tls["enabled"]!.GetValue<bool>().Should().BeTrue();
+        var alpn = (tls["alpn"] as JsonArray)!;
+        await alpn[0]!.GetValue<string>().Should().BeEqualTo("h3");
+    }
+}

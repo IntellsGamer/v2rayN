@@ -85,6 +85,60 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial bool NaiveQuic { get; set; }
 
     [Reactive]
+    public partial string SnellVersion { get; set; }
+
+    [Reactive]
+    public partial string SnellObfsMode { get; set; }
+
+    [Reactive]
+    public partial string SnellObfsHost { get; set; }
+
+    [Reactive]
+    public partial string SnellUserKey { get; set; }
+
+    [Reactive]
+    public partial bool SnellReuse { get; set; }
+
+    [Reactive]
+    public partial string SnellMode { get; set; }
+
+    [Reactive]
+    public partial string MieruProtocol { get; set; }
+
+    [Reactive]
+    public partial string MieruPortRange { get; set; }
+
+    [Reactive]
+    public partial string MieruMultiplexing { get; set; }
+
+    [Reactive]
+    public partial string MieruHandshakeMode { get; set; }
+
+    [Reactive]
+    public partial string SudokuAeadMethod { get; set; }
+
+    [Reactive]
+    public partial string SudokuTableType { get; set; }
+
+    [Reactive]
+    public partial int? SudokuPaddingMin { get; set; }
+
+    [Reactive]
+    public partial int? SudokuPaddingMax { get; set; }
+
+    [Reactive]
+    public partial bool TrustTunnelQuic { get; set; }
+
+    [Reactive]
+    public partial string SshPrivateKey { get; set; }
+
+    [Reactive]
+    public partial string SshHostKey { get; set; }
+
+    [Reactive]
+    public partial string JuicityPinnedCertSha { get; set; }
+
+    [Reactive]
     public partial string HttpHeadersJson { get; set; }
 
     [Reactive]
@@ -460,6 +514,24 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         CongestionControl = protocolExtra.CongestionControl ?? string.Empty;
         InsecureConcurrency = protocolExtra.InsecureConcurrency > 0 ? protocolExtra.InsecureConcurrency : null;
         NaiveQuic = protocolExtra.NaiveQuic ?? false;
+        SnellVersion = protocolExtra.SnellVersion?.ToString() ?? string.Empty;
+        SnellObfsMode = protocolExtra.SnellObfsMode ?? string.Empty;
+        SnellObfsHost = protocolExtra.SnellObfsHost ?? string.Empty;
+        SnellUserKey = protocolExtra.SnellUserKey ?? string.Empty;
+        SnellReuse = protocolExtra.SnellReuse ?? false;
+        SnellMode = protocolExtra.SnellMode ?? string.Empty;
+        MieruProtocol = protocolExtra.MieruProtocol ?? string.Empty;
+        MieruPortRange = protocolExtra.MieruPortRange ?? string.Empty;
+        MieruMultiplexing = protocolExtra.MieruMultiplexing ?? string.Empty;
+        MieruHandshakeMode = protocolExtra.MieruHandshakeMode ?? string.Empty;
+        SudokuAeadMethod = protocolExtra.SudokuAeadMethod ?? string.Empty;
+        SudokuTableType = protocolExtra.SudokuTableType ?? string.Empty;
+        SudokuPaddingMin = protocolExtra.SudokuPaddingMin > 0 ? protocolExtra.SudokuPaddingMin : null;
+        SudokuPaddingMax = protocolExtra.SudokuPaddingMax > 0 ? protocolExtra.SudokuPaddingMax : null;
+        TrustTunnelQuic = protocolExtra.TrustTunnelQuic ?? false;
+        SshPrivateKey = protocolExtra.SshPrivateKey ?? string.Empty;
+        SshHostKey = protocolExtra.SshHostKey ?? string.Empty;
+        JuicityPinnedCertSha = protocolExtra.JuicityPinnedCertSha ?? string.Empty;
         HttpHeadersJson = protocolExtra.HttpHeaders ?? string.Empty;
         Hy2RealmUrl = protocolExtra.Hy2RealmUrl ?? string.Empty;
         GeckoMinPacketSize = protocolExtra.GeckoMinPacketSize.ToInt();
@@ -561,7 +633,8 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         }
         if (SelectedSource.ConfigType is not EConfigType.SOCKS and not EConfigType.HTTP and not EConfigType.MASQUE)
         {
-            if (SelectedSource.Password.IsNullOrEmpty())
+            var sshKeyOnly = SelectedSource.ConfigType == EConfigType.SSH && SshPrivateKey.IsNotEmpty();
+            if (SelectedSource.Password.IsNullOrEmpty() && !sshKeyOnly)
             {
                 NoticeManager.Instance.Enqueue(ResUI.FillUUID);
                 return;
@@ -615,6 +688,24 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             CongestionControl = CongestionControl.NullIfEmpty(),
             InsecureConcurrency = InsecureConcurrency > 0 ? InsecureConcurrency : null,
             NaiveQuic = NaiveQuic ? true : null,
+            SnellVersion = int.TryParse(SnellVersion, out var snellVersion) && snellVersion > 0 ? snellVersion : null,
+            SnellObfsMode = SnellObfsMode.NullIfEmpty(),
+            SnellObfsHost = SnellObfsHost.NullIfEmpty(),
+            SnellUserKey = SnellUserKey.NullIfEmpty(),
+            SnellReuse = SnellReuse ? true : null,
+            SnellMode = SnellMode.NullIfEmpty(),
+            MieruProtocol = MieruProtocol.NullIfEmpty(),
+            MieruPortRange = MieruPortRange.NullIfEmpty(),
+            MieruMultiplexing = MieruMultiplexing.NullIfEmpty(),
+            MieruHandshakeMode = MieruHandshakeMode.NullIfEmpty(),
+            SudokuAeadMethod = SudokuAeadMethod.NullIfEmpty(),
+            SudokuTableType = SudokuTableType.NullIfEmpty(),
+            SudokuPaddingMin = SudokuPaddingMin > 0 ? SudokuPaddingMin : null,
+            SudokuPaddingMax = SudokuPaddingMax > 0 ? SudokuPaddingMax : null,
+            TrustTunnelQuic = TrustTunnelQuic ? true : null,
+            SshPrivateKey = SshPrivateKey.NullIfEmpty(),
+            SshHostKey = SshHostKey.NullIfEmpty(),
+            JuicityPinnedCertSha = JuicityPinnedCertSha.NullIfEmpty(),
             Hy2RealmUrl = realm?.ToUri().NullIfEmpty(),
             GeckoMinPacketSize = GeckoMinPacketSize > 0 ? GeckoMinPacketSize.ToString() : null,
             GeckoMaxPacketSize = GeckoMaxPacketSize > 0 ? GeckoMaxPacketSize.ToString() : null,

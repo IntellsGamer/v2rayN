@@ -905,7 +905,232 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("menuAddMasqueServer", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [Snell].
+        /// </summary>
+        public static string menuAddSnellServer {
+            get {
+                return ResourceManager.GetString("menuAddSnellServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [Mieru].
+        /// </summary>
+        public static string menuAddMieruServer {
+            get {
+                return ResourceManager.GetString("menuAddMieruServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [Sudoku].
+        /// </summary>
+        public static string menuAddSudokuServer {
+            get {
+                return ResourceManager.GetString("menuAddSudokuServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [TrustTunnel].
+        /// </summary>
+        public static string menuAddTrustTunnelServer {
+            get {
+                return ResourceManager.GetString("menuAddTrustTunnelServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [SSH].
+        /// </summary>
+        public static string menuAddSshServer {
+            get {
+                return ResourceManager.GetString("menuAddSshServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [ShadowQUIC].
+        /// </summary>
+        public static string menuAddShadowQuicServer {
+            get {
+                return ResourceManager.GetString("menuAddShadowQuicServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [Juicity].
+        /// </summary>
+        public static string menuAddJuicityServer {
+            get {
+                return ResourceManager.GetString("menuAddJuicityServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to PSK.
+        /// </summary>
+        public static string TbPsk {
+            get {
+                return ResourceManager.GetString("TbPsk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Version.
+        /// </summary>
+        public static string TbSnellVersion {
+            get {
+                return ResourceManager.GetString("TbSnellVersion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Obfs Mode.
+        /// </summary>
+        public static string TbSnellObfsMode {
+            get {
+                return ResourceManager.GetString("TbSnellObfsMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Obfs Host.
+        /// </summary>
+        public static string TbSnellObfsHost {
+            get {
+                return ResourceManager.GetString("TbSnellObfsHost", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to User Key.
+        /// </summary>
+        public static string TbSnellUserKey {
+            get {
+                return ResourceManager.GetString("TbSnellUserKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Reuse.
+        /// </summary>
+        public static string TbSnellReuse {
+            get {
+                return ResourceManager.GetString("TbSnellReuse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Mode.
+        /// </summary>
+        public static string TbSnellMode {
+            get {
+                return ResourceManager.GetString("TbSnellMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Protocol.
+        /// </summary>
+        public static string TbMieruProtocol {
+            get {
+                return ResourceManager.GetString("TbMieruProtocol", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Port Range.
+        /// </summary>
+        public static string TbMieruPortRange {
+            get {
+                return ResourceManager.GetString("TbMieruPortRange", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Multiplexing.
+        /// </summary>
+        public static string TbMieruMultiplexing {
+            get {
+                return ResourceManager.GetString("TbMieruMultiplexing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Handshake Mode.
+        /// </summary>
+        public static string TbMieruHandshakeMode {
+            get {
+                return ResourceManager.GetString("TbMieruHandshakeMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Key.
+        /// </summary>
+        public static string TbSudokuKey {
+            get {
+                return ResourceManager.GetString("TbSudokuKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to AEAD Method.
+        /// </summary>
+        public static string TbSudokuAeadMethod {
+            get {
+                return ResourceManager.GetString("TbSudokuAeadMethod", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Table Type.
+        /// </summary>
+        public static string TbSudokuTableType {
+            get {
+                return ResourceManager.GetString("TbSudokuTableType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Padding Min.
+        /// </summary>
+        public static string TbSudokuPaddingMin {
+            get {
+                return ResourceManager.GetString("TbSudokuPaddingMin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Padding Max.
+        /// </summary>
+        public static string TbSudokuPaddingMax {
+            get {
+                return ResourceManager.GetString("TbSudokuPaddingMax", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Host Key.
+        /// </summary>
+        public static string TbSshHostKey {
+            get {
+                return ResourceManager.GetString("TbSshHostKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Pinned Cert SHA256.
+        /// </summary>
+        public static string TbJuicityPinnedCertSha {
+            get {
+                return ResourceManager.GetString("TbJuicityPinnedCertSha", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 Add [NaïveProxy] 的本地化字符串。
         /// </summary>

@@ -148,6 +148,61 @@ public partial class AddServerWindow
                             this.Bind(ViewModel, vm => vm.WarpPrivateKey, v => v.txtWarpPrivateKey.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.WarpAddress, v => v.txtWarpAddress.Text).DisposeWith(currentTypeDisposables);
                             break;
+
+                        case EConfigType.Snell:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId15.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SnellVersion, v => v.cmbSnellVersion15.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SnellObfsMode, v => v.cmbSnellObfsMode15.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SnellObfsHost, v => v.txtSnellObfsHost15.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SnellUserKey, v => v.txtSnellUserKey15.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SnellReuse, v => v.togSnellReuse15.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SnellMode, v => v.cmbSnellMode15.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.Mieru:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtId16.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtSecurity16.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.MieruProtocol, v => v.cmbMieruProtocol16.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.MieruPortRange, v => v.txtMieruPortRange16.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.MieruMultiplexing, v => v.txtMieruMultiplexing16.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.MieruHandshakeMode, v => v.txtMieruHandshakeMode16.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.Sudoku:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId17.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SudokuAeadMethod, v => v.txtSudokuAeadMethod17.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SudokuTableType, v => v.txtSudokuTableType17.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SudokuPaddingMin, v => v.txtSudokuPaddingMin17.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SudokuPaddingMax, v => v.txtSudokuPaddingMax17.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.TrustTunnel:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtId18.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtSecurity18.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TrustTunnelQuic, v => v.togTrustTunnelQuic18.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CongestionControl, v => v.cmbCongestionControl18.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.SSH:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtId19.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtSecurity19.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SshPrivateKey, v => v.txtSshPrivateKey19.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SshHostKey, v => v.txtSshHostKey19.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.ShadowQUIC:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtId20.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtSecurity20.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Sni, v => v.txtSni20.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CongestionControl, v => v.cmbCongestionControl20.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.Juicity:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtId21.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtSecurity21.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CongestionControl, v => v.cmbCongestionControl21.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.JuicityPinnedCertSha, v => v.txtJuicityPinnedCertSha21.Text).DisposeWith(currentTypeDisposables);
+                            break;
                     }
                 })
                 .DisposeWith(disposables);
@@ -339,6 +394,99 @@ public partial class AddServerWindow
                 {
                     profileItem.StreamSecurity = lstStreamSecurity.First();
                 }
+                break;
+
+            case EConfigType.Snell:
+                gridSnell.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+
+                cmbSnellVersion15.ItemsSource = Global.SnellVersions.Select(v => v.ToString()).ToList();
+                cmbSnellObfsMode15.ItemsSource = Global.SnellObfsModes;
+                cmbSnellMode15.ItemsSource = Global.SnellModes;
+                break;
+
+            case EConfigType.Mieru:
+                gridMieru.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+
+                cmbMieruProtocol16.ItemsSource = new List<string> { "TCP", "UDP" };
+                break;
+
+            case EConfigType.Sudoku:
+                gridSudoku.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                break;
+
+            case EConfigType.TrustTunnel:
+                gridTrustTunnel.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                lstStreamSecurity.Remove(string.Empty);
+                if (string.IsNullOrEmpty(profileItem.StreamSecurity))
+                {
+                    profileItem.StreamSecurity = lstStreamSecurity.First();
+                }
+
+                cmbCongestionControl18.ItemsSource = Global.TuicCongestionControls;
+                break;
+
+            case EConfigType.SSH:
+                gridSsh.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                break;
+
+            case EConfigType.ShadowQUIC:
+                gridShadowQuic.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+
+                cmbCongestionControl20.ItemsSource = Global.TuicCongestionControls;
+                break;
+
+            case EConfigType.Juicity:
+                gridJuicity.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                lstStreamSecurity.Remove(string.Empty);
+                if (string.IsNullOrEmpty(profileItem.StreamSecurity))
+                {
+                    profileItem.StreamSecurity = lstStreamSecurity.First();
+                }
+
+                cmbCongestionControl21.ItemsSource = Global.TuicCongestionControls;
                 break;
         }
 

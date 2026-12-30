@@ -1911,6 +1911,81 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuAddMasqueServer" xml:space="preserve">
     <value>Add [MASQUE]</value>
   </data>
+  <data name="menuAddSnellServer" xml:space="preserve">
+    <value>Add [Snell]</value>
+  </data>
+  <data name="menuAddMieruServer" xml:space="preserve">
+    <value>Add [Mieru]</value>
+  </data>
+  <data name="menuAddSudokuServer" xml:space="preserve">
+    <value>Add [Sudoku]</value>
+  </data>
+  <data name="menuAddTrustTunnelServer" xml:space="preserve">
+    <value>Add [TrustTunnel]</value>
+  </data>
+  <data name="menuAddSshServer" xml:space="preserve">
+    <value>Add [SSH]</value>
+  </data>
+  <data name="menuAddShadowQuicServer" xml:space="preserve">
+    <value>Add [ShadowQUIC]</value>
+  </data>
+  <data name="menuAddJuicityServer" xml:space="preserve">
+    <value>Add [Juicity]</value>
+  </data>
+  <data name="TbPsk" xml:space="preserve">
+    <value>PSK</value>
+  </data>
+  <data name="TbSnellVersion" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="TbSnellObfsMode" xml:space="preserve">
+    <value>Obfs Mode</value>
+  </data>
+  <data name="TbSnellObfsHost" xml:space="preserve">
+    <value>Obfs Host</value>
+  </data>
+  <data name="TbSnellUserKey" xml:space="preserve">
+    <value>User Key</value>
+  </data>
+  <data name="TbSnellReuse" xml:space="preserve">
+    <value>Reuse</value>
+  </data>
+  <data name="TbSnellMode" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="TbMieruProtocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="TbMieruPortRange" xml:space="preserve">
+    <value>Port Range</value>
+  </data>
+  <data name="TbMieruMultiplexing" xml:space="preserve">
+    <value>Multiplexing</value>
+  </data>
+  <data name="TbMieruHandshakeMode" xml:space="preserve">
+    <value>Handshake Mode</value>
+  </data>
+  <data name="TbSudokuKey" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="TbSudokuAeadMethod" xml:space="preserve">
+    <value>AEAD Method</value>
+  </data>
+  <data name="TbSudokuTableType" xml:space="preserve">
+    <value>Table Type</value>
+  </data>
+  <data name="TbSudokuPaddingMin" xml:space="preserve">
+    <value>Padding Min</value>
+  </data>
+  <data name="TbSudokuPaddingMax" xml:space="preserve">
+    <value>Padding Max</value>
+  </data>
+  <data name="TbSshHostKey" xml:space="preserve">
+    <value>Host Key</value>
+  </data>
+  <data name="TbJuicityPinnedCertSha" xml:space="preserve">
+    <value>Pinned Cert SHA256</value>
+  </data>
   <data name="TbFakeIPv6" xml:space="preserve">
     <value>IPv6 FakeIP</value>
   </data>

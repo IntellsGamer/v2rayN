@@ -54,6 +54,13 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
             this.BindCommand(ViewModel, vm => vm.AddWireguardServerCmd, v => v.menuAddWireguardServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddAnytlsServerCmd, v => v.menuAddAnytlsServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddNaiveServerCmd, v => v.menuAddNaiveServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddSnellServerCmd, v => v.menuAddSnellServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddMieruServerCmd, v => v.menuAddMieruServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddSudokuServerCmd, v => v.menuAddSudokuServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddTrustTunnelServerCmd, v => v.menuAddTrustTunnelServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddSshServerCmd, v => v.menuAddSshServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddShadowQuicServerCmd, v => v.menuAddShadowQuicServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddJuicityServerCmd, v => v.menuAddJuicityServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddMasqueServerCmd, v => v.menuAddMasqueServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddCustomServerCmd, v => v.menuAddCustomServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddCustomOutboundServerCmd, v => v.menuAddCustomOutboundServer).DisposeWith(disposables);

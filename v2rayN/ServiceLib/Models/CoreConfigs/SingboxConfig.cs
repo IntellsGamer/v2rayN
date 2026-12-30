@@ -148,14 +148,63 @@ public class Outbound4Sbox : BaseServer4Sbox
     public string? congestion_control { get; set; }
     public bool? quic { get; set; }
     public string? quic_congestion_control { get; set; }
-    public string? version { get; set; }
-    public string? network { get; set; }
+
+    // "version" is a string for socks ("5") and an integer for snell (4 or 6);
+    // a single JsonNode property carries both shapes. Two CLR properties mapped
+    // to the same JSON name would break deserialize round-trips (DeepCopy).
+    public JsonNode? version { get; set; }
+
+    // "network" is a string for some outbounds and a list for mieru (["tcp"]).
+    public JsonNode? network { get; set; }
     public string? packet_encoding { get; set; }
     public string? plugin { get; set; }
     public string? plugin_opts { get; set; }
     public List<string>? outbounds { get; set; }
     public bool? interrupt_exist_connections { get; set; }
     public int? tolerance { get; set; }
+
+    // snell
+    public string? psk { get; set; }
+    public string? userkey { get; set; }
+    public bool? reuse { get; set; }
+    public string? obfs_mode { get; set; }
+    public string? obfs_host { get; set; }
+    public string? mode { get; set; }
+
+    // mieru
+    public List<MieruPortBinding4Sbox>? portBindings { get; set; }
+    public string? multiplexing { get; set; }
+    public string? handshake_mode { get; set; }
+
+    // sudoku
+    public string? key { get; set; }
+    public string? aead_method { get; set; }
+    public int? padding_min { get; set; }
+    public int? padding_max { get; set; }
+    public string? table_type { get; set; }
+
+    // trusttunnel
+    public JsonNode? health_check { get; set; }
+
+    // ssh
+    public string? user { get; set; }
+    public List<string>? private_key { get; set; }
+    public List<string>? host_key { get; set; }
+
+    // shadowquic / juicity
+    public string? server_name { get; set; }
+    public List<string>? alpn { get; set; }
+    public bool? udp_over_stream { get; set; }
+    public bool? zero_rtt_handshake { get; set; }
+    public string? pinned_certchain_sha256 { get; set; }
+    public JsonNode? underlay { get; set; }
+}
+
+public class MieruPortBinding4Sbox
+{
+    public string? protocol { get; set; }
+    public string? portRange { get; set; }
+    public int? port { get; set; }
 }
 
 public class Endpoints4Sbox : BaseServer4Sbox

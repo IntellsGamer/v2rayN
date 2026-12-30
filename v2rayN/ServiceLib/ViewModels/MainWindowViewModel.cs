@@ -33,6 +33,13 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> AddWireguardServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddAnytlsServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddNaiveServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddSnellServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddMieruServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddSudokuServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddTrustTunnelServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddSshServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddShadowQuicServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddJuicityServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddMasqueServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomOutboundServerCmd { get; }
@@ -142,6 +149,34 @@ public partial class MainWindowViewModel : MyReactiveObject
         AddNaiveServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AddServerAsync(EConfigType.Naive);
+        });
+        AddSnellServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.Snell);
+        });
+        AddMieruServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.Mieru);
+        });
+        AddSudokuServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.Sudoku);
+        });
+        AddTrustTunnelServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.TrustTunnel);
+        });
+        AddSshServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.SSH);
+        });
+        AddShadowQuicServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.ShadowQUIC);
+        });
+        AddJuicityServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.Juicity);
         });
         AddMasqueServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {

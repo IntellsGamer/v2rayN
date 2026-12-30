@@ -307,6 +307,91 @@ public class BaseFmt
         return fileName;
     }
 
+    /// <summary>
+    /// Split the raw userinfo on the first ':' before decoding, so a percent-encoded ':'
+    /// inside the username or password survives. A userinfo without ':' is the username
+    /// alone (password left empty, e.g. key-based auth).
+    /// </summary>
+    protected static void ParseUserInfo(Uri url, ProfileItem item)
+    {
+        var rawUserInfo = url.UserInfo;
+        if (rawUserInfo.Contains(':'))
+        {
+            var split = rawUserInfo.Split(':', 2);
+            item.Username = Utils.UrlDecode(split[0]);
+            item.Password = Utils.UrlDecode(split[1]);
+        }
+        else
+        {
+            item.Username = Utils.UrlDecode(rawUserInfo);
+            item.Password = string.Empty;
+        }
+    }
+
+    protected static string BuildUserInfo(ProfileItem item)
+    {
+        if (item.Password.IsNullOrEmpty())
+        {
+            return Utils.UrlEncode(item.Username ?? string.Empty);
+        }
+        return $"{Utils.UrlEncode(item.Username ?? string.Empty)}:{Utils.UrlEncode(item.Password)}";
+    }
+
+    protected static string GetRemark(ProfileItem item)
+    {
+        return item.Remarks.IsNotEmpty() ? "#" + Utils.UrlEncode(item.Remarks) : string.Empty;
+    }
+
+    /// <summary>
+    /// Add a query entry when the value is set; the value is percent-encoded here,
+    /// unlike the older helpers whose callers encode values themselves.
+    /// </summary>
+    protected static void AddQuery(Dictionary<string, string> dicQuery, string key, string? value)
+    {
+        if (value.IsNotEmpty())
+        {
+            dicQuery[key] = Utils.UrlEncode(value);
+        }
+    }
+
+    protected static string FirstQueryValue(NameValueCollection query, params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = GetQueryValue(query, key);
+            if (value.IsNotEmpty())
+            {
+                return value;
+            }
+        }
+        return string.Empty;
+    }
+
+    protected static bool? GetQueryBool(NameValueCollection query, params string[] keys)
+    {
+        var value = FirstQueryValue(query, keys);
+        return value.ToLowerInvariant() switch
+        {
+            "1" or "true" => true,
+            "0" or "false" => false,
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// Like <see cref="ToUri" /> but the userinfo is already percent-encoded
+    /// (see <see cref="BuildUserInfo" />) and an empty query omits the '?'.
+    /// </summary>
+    protected static string ToUriEncodedUserInfo(EConfigType eConfigType, string address, object port, string encodedUserInfo, Dictionary<string, string>? dicQuery, string? remark)
+    {
+        var query = dicQuery is { Count: > 0 }
+            ? ("?" + string.Join("&", dicQuery.Select(x => x.Key + "=" + x.Value).ToArray()))
+            : string.Empty;
+
+        var url = $"{encodedUserInfo}@{GetIpv6(address)}:{port}";
+        return $"{Global.ProtocolShares[eConfigType]}{url}{query}{remark}";
+    }
+
     protected static string ToUri(EConfigType eConfigType, string address, object port, string userInfo, Dictionary<string, string>? dicQuery, string? remark)
     {
         var query = dicQuery != null

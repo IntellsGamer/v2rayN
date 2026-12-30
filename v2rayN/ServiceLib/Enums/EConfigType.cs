@@ -16,6 +16,13 @@ public enum EConfigType
     Naive = 12,
     Outbound = 13,
     MASQUE = 14,
+    Snell = 15,
+    Mieru = 16,
+    Sudoku = 17,
+    TrustTunnel = 18,
+    SSH = 19,
+    ShadowQUIC = 20,
+    Juicity = 21,
     PolicyGroup = 101,
     ProxyChain = 102,
 }

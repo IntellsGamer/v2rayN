@@ -314,7 +314,9 @@ public sealed partial class CoreInfoManager
                     DownloadUrlLinuxLoong64 = urlSingbox + "/download/{0}/sing-box-{1}-linux-loong64.tar.gz",
                     DownloadUrlOSX64 = urlSingbox + "/download/{0}/sing-box-{1}-darwin-amd64.tar.gz",
                     DownloadUrlOSXArm64 = urlSingbox + "/download/{0}/sing-box-{1}-darwin-arm64.tar.gz",
-                    //LockedMaxVersion = new SemanticVersion(1, 15, int.MaxValue),
+                    // The bundled sing-box binary is a fork build with extra protocols;
+                    // lock updates at the bundled version so it is not replaced by a stock build.
+                    LockedMaxVersion = new SemanticVersion(1, 15, 0),
                     Match = "sing-box",
                     VersionArg = "version",
                 },

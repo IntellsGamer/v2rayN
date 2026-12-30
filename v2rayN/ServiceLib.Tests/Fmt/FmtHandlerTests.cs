@@ -19,6 +19,13 @@ public class FmtHandlerTests
         [EConfigType.WireGuard] = CreateWireguardProfile,
         [EConfigType.Anytls] = CreateAnytlsProfile,
         [EConfigType.Naive] = () => CreateNaiveProfile(false),
+        [EConfigType.Snell] = CreateSnellProfile,
+        [EConfigType.Mieru] = CreateMieruProfile,
+        [EConfigType.Sudoku] = CreateSudokuProfile,
+        [EConfigType.TrustTunnel] = CreateTrustTunnelProfile,
+        [EConfigType.SSH] = CreateSshProfile,
+        [EConfigType.ShadowQUIC] = CreateShadowQuicProfile,
+        [EConfigType.Juicity] = CreateJuicityProfile,
     };
 
     [Test]
@@ -231,6 +238,124 @@ public class FmtHandlerTests
         await resolved.GetProtocolExtra().InsecureConcurrency.Should()
             .BeEqualTo(source.GetProtocolExtra().InsecureConcurrency);
         await resolved.GetProtocolExtra().NaiveQuic.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Snell_ShouldRoundTripVersion6Fields()
+    {
+        var source = CreateSnellProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        await resolved.Sni.Should().BeEqualTo(source.Sni);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.SnellVersion.Should().BeEqualTo(sourceExtra.SnellVersion);
+        await extra.SnellMode.Should().BeEqualTo(sourceExtra.SnellMode);
+        await extra.SnellReuse.Should().BeEqualTo(sourceExtra.SnellReuse);
+        await extra.SnellUserKey.Should().BeEqualTo(sourceExtra.SnellUserKey);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Mieru_ShouldRoundTripFields()
+    {
+        var source = CreateMieruProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.MieruProtocol.Should().BeEqualTo(sourceExtra.MieruProtocol);
+        await extra.MieruPortRange.Should().BeEqualTo(sourceExtra.MieruPortRange);
+        await extra.MieruMultiplexing.Should().BeEqualTo(sourceExtra.MieruMultiplexing);
+        await extra.MieruHandshakeMode.Should().BeEqualTo(sourceExtra.MieruHandshakeMode);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Sudoku_ShouldRoundTripFields()
+    {
+        var source = CreateSudokuProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.SudokuAeadMethod.Should().BeEqualTo(sourceExtra.SudokuAeadMethod);
+        await extra.SudokuTableType.Should().BeEqualTo(sourceExtra.SudokuTableType);
+        await extra.SudokuPaddingMin.Should().BeEqualTo(sourceExtra.SudokuPaddingMin);
+        await extra.SudokuPaddingMax.Should().BeEqualTo(sourceExtra.SudokuPaddingMax);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_TrustTunnel_ShouldRoundTripFields()
+    {
+        var source = CreateTrustTunnelProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        await resolved.Sni.Should().BeEqualTo(source.Sni);
+        await resolved.StreamSecurity.Should().BeEqualTo(Global.StreamSecurity);
+        await resolved.GetAllowInsecure().Should().BeTrue();
+        var extra = resolved.GetProtocolExtra();
+        await extra.TrustTunnelQuic.Should().BeTrue();
+        await extra.CongestionControl.Should().BeEqualTo(source.GetProtocolExtra().CongestionControl);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Ssh_ShouldRoundTripCredentials()
+    {
+        var source = CreateSshProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_ShadowQuic_ShouldRoundTripFields()
+    {
+        var source = CreateShadowQuicProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        await resolved.Sni.Should().BeEqualTo(source.Sni);
+        await resolved.GetProtocolExtra().CongestionControl
+            .Should().BeEqualTo(source.GetProtocolExtra().CongestionControl);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Juicity_ShouldRoundTripFields()
+    {
+        var source = CreateJuicityProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        await resolved.Sni.Should().BeEqualTo(source.Sni);
+        await resolved.Alpn.Should().BeEqualTo("h3");
+        await resolved.StreamSecurity.Should().BeEqualTo(Global.StreamSecurity);
+        await resolved.GetAllowInsecure().Should().BeTrue();
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.CongestionControl.Should().BeEqualTo(sourceExtra.CongestionControl);
+        await extra.JuicityPinnedCertSha.Should().BeEqualTo(sourceExtra.JuicityPinnedCertSha);
     }
 
     [Test]
@@ -542,6 +667,154 @@ public class FmtHandlerTests
 
         item.SetProtocolExtra(new ProtocolExtraItem { NaiveQuic = quic, InsecureConcurrency = 4, });
         item.SetTransportExtra(new TransportExtraItem { RawHeaderType = Global.None, });
+
+        return item;
+    }
+
+    private static ProfileItem CreateSnellProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Snell,
+            Remarks = "snell demo",
+            Address = "snell.example",
+            Port = 8443,
+            Password = "snell-psk",
+            Sni = "sni.snell.example",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SnellVersion = 6,
+            SnellMode = "default",
+            SnellReuse = true,
+            SnellUserKey = "user-key",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateMieruProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Mieru,
+            Remarks = "mieru demo",
+            Address = "mieru.example",
+            Port = 8964,
+            Username = "mieru-user",
+            Password = "mieru-pass",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            MieruProtocol = "TCP",
+            MieruPortRange = "8964-8970",
+            MieruMultiplexing = "MULTIPLEXING_LOW",
+            MieruHandshakeMode = "HANDSHAKE_STANDARD",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateSudokuProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Sudoku,
+            Remarks = "sudoku demo",
+            Address = "sudoku.example",
+            Port = 8443,
+            Password = "sudoku-key",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SudokuAeadMethod = "aes-128-gcm",
+            SudokuTableType = "prefer_ascii",
+            SudokuPaddingMin = 10,
+            SudokuPaddingMax = 100,
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateTrustTunnelProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.TrustTunnel,
+            Remarks = "trusttunnel demo",
+            Address = "trusttunnel.example",
+            Port = 443,
+            Username = "tt-user",
+            Password = "tt-pass",
+            StreamSecurity = Global.StreamSecurity,
+            Sni = "sni.trusttunnel.example",
+            AllowInsecure = Global.StringTrue,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            TrustTunnelQuic = true,
+            CongestionControl = "bbr",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateSshProfile()
+    {
+        return new ProfileItem
+        {
+            ConfigType = EConfigType.SSH,
+            Remarks = "ssh demo",
+            Address = "ssh.example",
+            Port = 2222,
+            Username = "ssh-user",
+            Password = "ssh-pass",
+        };
+    }
+
+    private static ProfileItem CreateShadowQuicProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.ShadowQUIC,
+            Remarks = "shadowquic demo",
+            Address = "sq.example",
+            Port = 443,
+            Username = "sq-user",
+            Password = "sq-pass",
+            Sni = "sni.sq.example",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem { CongestionControl = "bbr", });
+
+        return item;
+    }
+
+    private static ProfileItem CreateJuicityProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Juicity,
+            Remarks = "juicity demo",
+            Address = "juicity.example",
+            Port = 443,
+            Username = "01234567-89ab-cdef-0123-456789abcdef",
+            Password = "juicity-pass",
+            StreamSecurity = Global.StreamSecurity,
+            Sni = "sni.juicity.example",
+            Alpn = "h3",
+            AllowInsecure = Global.StringTrue,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            CongestionControl = "bbr",
+            JuicityPinnedCertSha = "0123456789abcdef",
+        });
 
         return item;
     }
