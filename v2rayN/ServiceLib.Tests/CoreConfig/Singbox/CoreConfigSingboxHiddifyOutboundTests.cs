@@ -216,4 +216,40 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
         var alpn = (tls["alpn"] as JsonArray)!;
         await alpn[0]!.GetValue<string>().Should().BeEqualTo("h3");
     }
+
+    [Test]
+    [Arguments(EConfigType.Snell)]
+    [Arguments(EConfigType.Mieru)]
+    public async Task GenerateSpeedtestConfig_ShouldIncludeOutboundAndAllowTest(EConfigType configType)
+    {
+        var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+        var node = CreateNode(configType);
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SnellVersion = 6,
+            SnellMode = "default",
+            MieruProtocol = "TCP",
+        });
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
+        var testItem = new ServerTestItem
+        {
+            IndexId = node.IndexId,
+            Address = node.Address,
+            Port = node.Port,
+            ConfigType = node.ConfigType,
+            Profile = node,
+            CoreType = ECoreType.sing_box,
+        };
+
+        var result = new CoreConfigSingboxService(context).GenerateClientSpeedtestConfig([testItem]);
+
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        await testItem.AllowTest.Should().BeTrue();
+        var root = JsonNode.Parse(result.Data!.ToString()) as JsonObject;
+        var outbound = (root!["outbounds"] as JsonArray)!
+            .OfType<JsonObject>()
+            .FirstOrDefault(o => o["type"]?.GetValue<string>() == Global.ProtocolTypes[configType]);
+        await outbound.Should().NotBeNull();
+    }
 }

@@ -69,6 +69,7 @@ public sealed class AppManager
         }
 
         Logging.Setup();
+        TryImportExistingConfig();
         if (ConfigTextHandler.Init() != true)
         {
             return false;
@@ -92,6 +93,94 @@ public sealed class AppManager
         SQLiteHelper.Instance.CreateTable<ProfileGroupItem>();
 #pragma warning restore CS0618
         return true;
+    }
+
+    /// <summary>
+    /// First run in a fresh folder (for example a release extracted next to
+    /// the old install instead of over it) starts with an empty config store
+    /// and subscriptions appear lost. When this install has no config yet,
+    /// import the guiConfigs folder of a neighboring existing install:
+    /// parent/grandparent folders, sibling folders, and the per-user
+    /// LocalAppData store. Existing files are never overwritten.
+    /// </summary>
+    private static void TryImportExistingConfig()
+    {
+        try
+        {
+            var targetDir = Utils.GetConfigPath();
+            var candidates = new List<string>();
+            var startupPath = Utils.StartupPath();
+            var parent = Directory.GetParent(startupPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            for (var level = parent; level != null && candidates.Count < 4; level = level.Parent)
+            {
+                candidates.Add(Path.Combine(level.FullName, "guiConfigs"));
+                if (level == parent)
+                {
+                    foreach (var sibling in Directory.EnumerateDirectories(level.FullName))
+                    {
+                        candidates.Add(Path.Combine(sibling, "guiConfigs"));
+                    }
+                }
+            }
+            candidates.Add(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "v2rayN", "guiConfigs"));
+            candidates.Add(Path.Combine(Utils.GetBaseDirectory(), "guiConfigs"));
+
+            var importedFrom = ImportConfigFromCandidates(targetDir, candidates);
+            if (importedFrom != null)
+            {
+                Logging.SaveLog($"Imported existing config from {importedFrom}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog("TryImportExistingConfig", ex);
+        }
+    }
+
+    public static string? ImportConfigFromCandidates(string targetDir, IEnumerable<string> candidates)
+    {
+        // Only a fresh install imports; an existing config is never touched.
+        if (File.Exists(Path.Combine(targetDir, Global.ConfigFileName))
+            && File.Exists(Path.Combine(targetDir, "guiNDB.db")))
+        {
+            return null;
+        }
+
+        var targetFull = Path.GetFullPath(targetDir);
+        foreach (var candidate in candidates)
+        {
+            string candidateFull;
+            try
+            {
+                candidateFull = Path.GetFullPath(candidate);
+            }
+            catch
+            {
+                continue;
+            }
+            if (string.Equals(candidateFull, targetFull, StringComparison.OrdinalIgnoreCase)
+                || !File.Exists(Path.Combine(candidateFull, Global.ConfigFileName))
+                || !File.Exists(Path.Combine(candidateFull, "guiNDB.db")))
+            {
+                continue;
+            }
+
+            Directory.CreateDirectory(targetDir);
+            foreach (var sourceFile in Directory.EnumerateFiles(candidateFull, "*", SearchOption.AllDirectories))
+            {
+                var relative = Path.GetRelativePath(candidateFull, sourceFile);
+                var destFile = Path.Combine(targetDir, relative);
+                if (File.Exists(destFile))
+                {
+                    continue;
+                }
+                Directory.CreateDirectory(Path.GetDirectoryName(destFile)!);
+                File.Copy(sourceFile, destFile);
+            }
+            return candidateFull;
+        }
+        return null;
     }
 
     public bool InitComponents()
@@ -185,6 +274,14 @@ public sealed class AppManager
 
     public ECoreType GetCoreType(ProfileItem? profileItem, EConfigType eConfigType)
     {
+        // Protocols only the sing-box core implements must never resolve to
+        // Xray through a stale per-type default or profile value; that made
+        // real-ping batches run them on the wrong core and report -1.
+        if (Global.SingboxOnlyConfigType.Contains(eConfigType))
+        {
+            return ECoreType.sing_box;
+        }
+
         if (profileItem?.CoreType != null)
         {
             return (ECoreType)profileItem.CoreType;

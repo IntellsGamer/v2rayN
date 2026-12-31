@@ -498,6 +498,14 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             handler.ConnectTimeout = Global.LocalFetch;
             using var client = new HttpClient(handler, false);
             responseTime = await ConnectionHandler.GetRealPingTime(client, ct);
+            if (responseTime <= 0)
+            {
+                // Cold dial through a just-started test core can exceed the
+                // first attempt window (slow links, handshake-heavy
+                // protocols); one warm retry separates that from a dead node.
+                await Task.Delay(500, ct);
+                responseTime = await ConnectionHandler.GetRealPingTime(client, ct);
+            }
 
             ProfileExManager.Instance.SetTestDelay(it.IndexId, responseTime);
             await UpdateFunc(it.IndexId, responseTime.ToString());
