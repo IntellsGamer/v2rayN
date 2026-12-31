@@ -94,6 +94,8 @@ public static class ConfigDbHandler
             EConfigType.IKEv2 => await AddIkev2Server(item),
             EConfigType.SSTP => await AddSstpServer(item),
             EConfigType.Tailscale => await AddTailscaleServer(item),
+            EConfigType.Bond => await AddBondServer(item),
+            EConfigType.Call => await AddCallServer(item),
             EConfigType.MASQUE => await AddMasqueServer(item),
             _ => -1,
         };
@@ -1655,6 +1657,64 @@ public static class ConfigDbHandler
         return 0;
     }
 
+    /// <summary>
+    /// Add or edit a Bond server. The legs are one per line: a share
+    /// link of another profile, or the remarks of an existing
+    /// profile. Ratio and count lists are comma-joined numbers
+    /// parallel to the legs; empty ratios split evenly.
+    /// </summary>
+    public static async Task<int> AddBondServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeServerlessCommon(profileItem, EConfigType.Bond);
+        profileItem.Address = string.Empty;
+        profileItem.Port = 0;
+
+        var extra = profileItem.GetProtocolExtra();
+        var legs = BondFmt.SplitLegs(extra.BondLegs);
+        profileItem.SetProtocolExtra(extra with
+        {
+            BondLegs = legs.Count > 0 ? string.Join("\n", legs) : null,
+            BondDownloadRatios = BondFmt.NormalizeRatios(extra.BondDownloadRatios),
+            BondUploadRatios = BondFmt.NormalizeRatios(extra.BondUploadRatios),
+            BondCounts = BondFmt.NormalizeRatios(extra.BondCounts),
+        });
+
+        if (!profileItem.IsValid())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a Call server: a call tunnel outbound joining the
+    /// call in the join link on the given platform, as a guest.
+    /// </summary>
+    public static async Task<int> AddCallServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeServerlessCommon(profileItem, EConfigType.Call);
+        profileItem.Address = string.Empty;
+        profileItem.Port = 0;
+
+        var extra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(extra with
+        {
+            CallPlatform = CallFmt.NormalizePlatform(extra.CallPlatform),
+            CallJoinLink = extra.CallJoinLink?.TrimEx().NullIfEmpty(),
+            CallMode = CallFmt.NormalizeMode(extra.CallMode),
+            CallCookies = extra.CallCookies?.TrimEx().NullIfEmpty(),
+            CallCredentialsPath = extra.CallCredentialsPath?.TrimEx().NullIfEmpty(),
+        });
+
+        if (!profileItem.IsValid())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
     public static async Task<int> AddMasqueServer(ProfileItem profileItem, bool toFile = true)
     {
         profileItem.ConfigType = EConfigType.MASQUE;
@@ -2425,6 +2485,8 @@ public static class ConfigDbHandler
                 EConfigType.IKEv2 => await AddIkev2Server(profileItem, false),
                 EConfigType.SSTP => await AddSstpServer(profileItem, false),
                 EConfigType.Tailscale => await AddTailscaleServer(profileItem, false),
+                EConfigType.Bond => await AddBondServer(profileItem, false),
+                EConfigType.Call => await AddCallServer(profileItem, false),
                 EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                 _ => -1,
             };
@@ -2836,6 +2898,8 @@ public static class ConfigDbHandler
                     EConfigType.IKEv2 => await AddIkev2Server(profileItem, false),
                     EConfigType.SSTP => await AddSstpServer(profileItem, false),
                     EConfigType.Tailscale => await AddTailscaleServer(profileItem, false),
+                    EConfigType.Bond => await AddBondServer(profileItem, false),
+                    EConfigType.Call => await AddCallServer(profileItem, false),
                     EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                     EConfigType.PolicyGroup or EConfigType.ProxyChain => await AddServerCommon(profileItem, false),
                     EConfigType.Outbound => await AddCustomOutboundServer(profileItem, true, false),

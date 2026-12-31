@@ -159,7 +159,10 @@ public class Outbound4Sbox : BaseServer4Sbox
     public string? packet_encoding { get; set; }
     public string? plugin { get; set; }
     public string? plugin_opts { get; set; }
-    public List<string>? outbounds { get; set; }
+    // "outbounds" is a list of tags for selector/urltest and a list
+    // of leg objects for bond; a single JsonNode property carries
+    // both shapes, as with "version" above.
+    public JsonNode? outbounds { get; set; }
     public bool? interrupt_exist_connections { get; set; }
     public int? tolerance { get; set; }
 
@@ -248,6 +251,17 @@ public class Outbound4Sbox : BaseServer4Sbox
     public string? executable_path { get; set; }
     public List<string>? extra_args { get; set; }
     public Dictionary<string, string>? torrc { get; set; }
+
+    // call; no server fields, the platform and join link address
+    // the call. "mode" above is shared with snell. Cookies are a
+    // list of {name, value} objects.
+    public string? platform { get; set; }
+    public string? join_link { get; set; }
+    public JsonNode? cookies { get; set; }
+    public int? read_buffer { get; set; }
+    public int? max_buffered_amount { get; set; }
+    public long? memory_limit { get; set; }
+    public string? credentials_path { get; set; }
 }
 
 public class MieruPortBinding4Sbox

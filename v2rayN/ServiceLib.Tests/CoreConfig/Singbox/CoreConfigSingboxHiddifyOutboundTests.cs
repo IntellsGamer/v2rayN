@@ -590,6 +590,121 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     }
 
     [Test]
+    public async Task Generate_Bond_ShouldEmitInlineLegsWithRatios()
+    {
+        var node = CreateNode(EConfigType.Bond);
+        node.Address = string.Empty;
+        node.Port = 0;
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            BondLegs = "vless://11111111-2222-3333-4444-555555555555@a.example.com:443?security=tls#leg-a\n"
+                + "vless://11111111-2222-3333-4444-555555555555@b.example.com:8443?security=tls#leg-b",
+            BondDownloadRatios = "30,70",
+            BondUploadRatios = "60,40",
+            BondCounts = "1,1",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("bond");
+        await (outbound["server"] == null).Should().BeTrue();
+        await (outbound["server_port"] == null).Should().BeTrue();
+        await (outbound["tls"] == null).Should().BeTrue();
+        var legs = (outbound["outbounds"] as JsonArray)!.OfType<JsonObject>().ToList();
+        await legs.Count.Should().BeEqualTo(2);
+        await legs[0]["download_ratio"]!.GetValue<int>().Should().BeEqualTo(30);
+        await legs[0]["upload_ratio"]!.GetValue<int>().Should().BeEqualTo(60);
+        await legs[1]["download_ratio"]!.GetValue<int>().Should().BeEqualTo(70);
+        await legs[1]["upload_ratio"]!.GetValue<int>().Should().BeEqualTo(40);
+        await legs[0]["count"]!.GetValue<int>().Should().BeEqualTo(1);
+        var legA = legs[0]["outbound"] as JsonObject;
+        await legA!["type"]!.GetValue<string>().Should().BeEqualTo("vless");
+        await legA["server"]!.GetValue<string>().Should().BeEqualTo("a.example.com");
+        await legA["server_port"]!.GetValue<int>().Should().BeEqualTo(443);
+        var legB = legs[1]["outbound"] as JsonObject;
+        await legB!["server"]!.GetValue<string>().Should().BeEqualTo("b.example.com");
+        await legB["server_port"]!.GetValue<int>().Should().BeEqualTo(8443);
+    }
+
+    [Test]
+    public async Task Generate_Bond_ShouldResolveRemarkLegsAndSplitEvenly()
+    {
+        var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+        var node = CreateNode(EConfigType.Bond);
+        node.Address = string.Empty;
+        node.Port = 0;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            BondLegs = "leg profile\n"
+                + "vless://11111111-2222-3333-4444-555555555555@b.example.com:8443?security=tls#leg-b",
+        });
+        var legProfile = CreateNode(EConfigType.VLESS);
+        legProfile.IndexId = "n-leg";
+        legProfile.Remarks = "leg profile";
+        legProfile.Address = "a.example.com";
+        legProfile.Port = 443;
+        legProfile.Password = "11111111-2222-3333-4444-555555555555";
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
+        context.AllProxiesMap[legProfile.IndexId] = legProfile;
+
+        var result = new CoreConfigSingboxService(context).GenerateClientConfigContent();
+
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        var root = JsonNode.Parse(result.Data!.ToString()) as JsonObject;
+        var outbound = ((root!["outbounds"] as JsonArray)!)
+            .OfType<JsonObject>()
+            .First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
+        var legs = (outbound["outbounds"] as JsonArray)!.OfType<JsonObject>().ToList();
+        await legs.Count.Should().BeEqualTo(2);
+        await legs[0]["download_ratio"]!.GetValue<int>().Should().BeEqualTo(50);
+        await legs[1]["upload_ratio"]!.GetValue<int>().Should().BeEqualTo(50);
+        var legA = legs[0]["outbound"] as JsonObject;
+        await legA!["server"]!.GetValue<string>().Should().BeEqualTo("a.example.com");
+    }
+
+    [Test]
+    public async Task Generate_Call_ShouldEmitPlatformJoinLinkAndCookies()
+    {
+        var node = CreateNode(EConfigType.Call);
+        node.Address = string.Empty;
+        node.Port = 0;
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            CallPlatform = "wbstream",
+            CallJoinLink = "https://stream.wb.ru/room/abc123",
+            CallMode = "dc",
+            CallCookies = "a=1; b=2",
+            CallReadBuffer = 65536,
+            CallMaxBufferedAmount = 1048576,
+            CallMemoryLimit = 268435456,
+            CallCredentialsPath = "call.json",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("call");
+        await outbound["platform"]!.GetValue<string>().Should().BeEqualTo("wbstream");
+        await outbound["join_link"]!.GetValue<string>()
+            .Should().BeEqualTo("https://stream.wb.ru/room/abc123");
+        await outbound["mode"]!.GetValue<string>().Should().BeEqualTo("dc");
+        var cookies = (outbound["cookies"] as JsonArray)!.OfType<JsonObject>().ToList();
+        await cookies.Count.Should().BeEqualTo(2);
+        await cookies[0]["name"]!.GetValue<string>().Should().BeEqualTo("a");
+        await cookies[0]["value"]!.GetValue<string>().Should().BeEqualTo("1");
+        await cookies[1]["name"]!.GetValue<string>().Should().BeEqualTo("b");
+        await outbound["read_buffer"]!.GetValue<int>().Should().BeEqualTo(65536);
+        await outbound["max_buffered_amount"]!.GetValue<int>().Should().BeEqualTo(1048576);
+        await outbound["memory_limit"]!.GetValue<long>().Should().BeEqualTo(268435456);
+        await outbound["credentials_path"]!.GetValue<string>().Should().BeEqualTo("call.json");
+        await (outbound["server"] == null).Should().BeTrue();
+        await (outbound["server_port"] == null).Should().BeTrue();
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
     public async Task Generate_Warp_ShouldEmitEndpointWithNoiseScannerAndLicense()
     {
         var node = CreateNode(EConfigType.WARP);
@@ -907,6 +1022,8 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     [Arguments(EConfigType.IKEv2)]
     [Arguments(EConfigType.SSTP)]
     [Arguments(EConfigType.Tailscale)]
+    [Arguments(EConfigType.Bond)]
+    [Arguments(EConfigType.Call)]
     public async Task GenerateSpeedtestConfig_ShouldIncludeOutboundAndAllowTest(EConfigType configType)
     {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
@@ -943,6 +1060,10 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
             IkeTransport = "udp",
             SstpAuthMethods = "mschapv2",
             TsAuthKey = "tskey-auth-test",
+            BondLegs = "vless://11111111-2222-3333-4444-555555555555@a.example.com:443?security=tls#leg-a\n"
+                + "vless://11111111-2222-3333-4444-555555555555@b.example.com:8443?security=tls#leg-b",
+            CallPlatform = "vk",
+            CallJoinLink = "https://vk.ru/call/join/abc123",
         });
         var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
         var testItem = new ServerTestItem

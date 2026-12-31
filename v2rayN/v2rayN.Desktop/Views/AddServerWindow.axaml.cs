@@ -385,6 +385,24 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
                             this.Bind(ViewModel, vm => vm.TsAdvertiseTags, v => v.txtTsAdvertiseTags36.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.TsAdvertiseExitNode, v => v.togTsAdvertiseExitNode36.IsChecked).DisposeWith(currentTypeDisposables);
                             break;
+
+                        case EConfigType.Bond:
+                            this.Bind(ViewModel, vm => vm.BondLegs, v => v.txtBondLegs37.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.BondDownloadRatios, v => v.txtBondDownloadRatios37.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.BondUploadRatios, v => v.txtBondUploadRatios37.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.BondCounts, v => v.txtBondCounts37.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.Call:
+                            this.Bind(ViewModel, vm => vm.CallPlatform, v => v.cmbCallPlatform38.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CallJoinLink, v => v.txtCallJoinLink38.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CallMode, v => v.cmbCallMode38.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CallCookies, v => v.txtCallCookies38.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CallReadBuffer, v => v.txtCallReadBuffer38.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CallMaxBufferedAmount, v => v.txtCallMaxBufferedAmount38.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CallMemoryLimit, v => v.txtCallMemoryLimit38.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.CallCredentialsPath, v => v.txtCallCredentialsPath38.Text).DisposeWith(currentTypeDisposables);
+                            break;
                     }
                 })
                 .DisposeWith(disposables);
@@ -858,6 +876,30 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
                 gridRealityMore.IsVisible = false;
                 cmbCoreType.IsEnabled = false;
                 gridFinalmask.IsVisible = false;
+                break;
+
+            case EConfigType.Bond:
+                gridBond.IsVisible = true;
+                sepa2.IsVisible = false;
+                gridTransport.IsVisible = false;
+                gridTls.IsVisible = false;
+                gridTlsMore.IsVisible = false;
+                gridRealityMore.IsVisible = false;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.IsVisible = false;
+                break;
+
+            case EConfigType.Call:
+                gridCall.IsVisible = true;
+                sepa2.IsVisible = false;
+                gridTransport.IsVisible = false;
+                gridTls.IsVisible = false;
+                gridTlsMore.IsVisible = false;
+                gridRealityMore.IsVisible = false;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.IsVisible = false;
+                cmbCallPlatform38.ItemsSource = Global.CallPlatforms;
+                cmbCallMode38.ItemsSource = Global.CallModes;
                 break;
         }
 

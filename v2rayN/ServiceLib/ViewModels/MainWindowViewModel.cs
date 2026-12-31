@@ -55,6 +55,8 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> AddIkev2ServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddSstpServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddTailscaleServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddBondServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddCallServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddMasqueServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomOutboundServerCmd { get; }
@@ -252,6 +254,14 @@ public partial class MainWindowViewModel : MyReactiveObject
         AddTailscaleServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AddServerAsync(EConfigType.Tailscale);
+        });
+        AddBondServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.Bond);
+        });
+        AddCallServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.Call);
         });
         AddMasqueServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {

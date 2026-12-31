@@ -38,6 +38,8 @@ public enum EConfigType
     IKEv2 = 34,
     SSTP = 35,
     Tailscale = 36,
+    Bond = 37,
+    Call = 38,
     PolicyGroup = 101,
     ProxyChain = 102,
 }

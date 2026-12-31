@@ -2172,6 +2172,12 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuAddTailscaleServer" xml:space="preserve">
     <value>Add [Tailscale]</value>
   </data>
+  <data name="menuAddBondServer" xml:space="preserve">
+    <value>Add [Bond]</value>
+  </data>
+  <data name="menuAddCallServer" xml:space="preserve">
+    <value>Add [Call]</value>
+  </data>
   <data name="TbVpnUsername" xml:space="preserve">
     <value>Username</value>
   </data>
@@ -2336,6 +2342,42 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="TbTsAdvertiseExitNode" xml:space="preserve">
     <value>Advertise as Exit Node</value>
+  </data>
+  <data name="TbBondLegs" xml:space="preserve">
+    <value>Legs (one share link or profile name per line)</value>
+  </data>
+  <data name="TbBondDownloadRatios" xml:space="preserve">
+    <value>Download Ratios (comma separated, sum 100)</value>
+  </data>
+  <data name="TbBondUploadRatios" xml:space="preserve">
+    <value>Upload Ratios (comma separated, sum 100)</value>
+  </data>
+  <data name="TbBondCounts" xml:space="preserve">
+    <value>Leg Counts (comma separated)</value>
+  </data>
+  <data name="TbCallPlatform" xml:space="preserve">
+    <value>Platform</value>
+  </data>
+  <data name="TbCallJoinLink" xml:space="preserve">
+    <value>Join Link</value>
+  </data>
+  <data name="TbCallMode" xml:space="preserve">
+    <value>Mode (dc / video, wbstream and bitrix)</value>
+  </data>
+  <data name="TbCallCookies" xml:space="preserve">
+    <value>Cookies (JSON list or header)</value>
+  </data>
+  <data name="TbCallReadBuffer" xml:space="preserve">
+    <value>Read Buffer (bytes)</value>
+  </data>
+  <data name="TbCallMaxBufferedAmount" xml:space="preserve">
+    <value>Max Buffered Amount</value>
+  </data>
+  <data name="TbCallMemoryLimit" xml:space="preserve">
+    <value>Memory Limit</value>
+  </data>
+  <data name="TbCallCredentialsPath" xml:space="preserve">
+    <value>Credentials File Name</value>
   </data>
   <data name="TbFakeIPv6" xml:space="preserve">
     <value>IPv6 FakeIP</value>

@@ -89,6 +89,46 @@ public class ProfileItem
             };
         }
 
+        // A Bond profile is addressed by its legs and a Call profile
+        // by its platform and join link; neither has an address or
+        // port, but both have required fields of their own. A bond
+        // leg written as a share link must parse to a type that can
+        // be a leg; a leg written as profile remarks can only be
+        // checked where the profiles are known, at config time.
+        if (ConfigType == EConfigType.Bond)
+        {
+            var extra = GetProtocolExtra();
+            var legs = BondFmt.SplitLegs(extra.BondLegs);
+            if (legs.Count == 0)
+            {
+                return false;
+            }
+            foreach (var leg in legs.Where(BondFmt.IsLinkLeg))
+            {
+                var legItem = FmtHandler.ResolveConfig(leg, out _);
+                if (legItem == null || !BondFmt.IsLegType(legItem)
+                    || !legItem.IsValid())
+                {
+                    return false;
+                }
+            }
+            var counts = BondFmt.EffectiveCounts(extra, legs.Count);
+            return counts != null
+                && BondFmt.EffectiveRatios(extra.BondDownloadRatios, counts) != null
+                && BondFmt.EffectiveRatios(extra.BondUploadRatios, counts) != null;
+        }
+
+        if (ConfigType == EConfigType.Call)
+        {
+            var extra = GetProtocolExtra();
+            return CallFmt.NormalizePlatform(extra.CallPlatform) != null
+                && extra.CallJoinLink.IsNotEmpty()
+                && CallFmt.IsModeValid(
+                    CallFmt.NormalizePlatform(extra.CallPlatform),
+                    CallFmt.NormalizeMode(extra.CallMode))
+                && CallFmt.IsCredentialsPathValid(extra.CallCredentialsPath);
+        }
+
         // Psiphon, Tor and WARP connect to a network the core reaches
         // by itself; there is no server, so an empty address and port
         // are valid. WARP may carry a custom endpoint, whose port is

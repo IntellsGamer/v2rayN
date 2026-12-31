@@ -51,9 +51,19 @@ public class NodeValidator
             return;
         }
 
-        // Basic Property Validation
-        v.Assert(!item.Address.IsNullOrEmpty(), string.Format(ResUI.MsgInvalidProperty, ResUI.TbAddress));
-        v.Assert(item.Port is > 0 and <= 65535, string.Format(ResUI.MsgInvalidProperty, ResUI.TbPort));
+        // Basic Property Validation. Serverless profiles (Psiphon,
+        // Tor, WARP, Tailscale, Bond, Call) have no address or port
+        // of their own, and GooseRelay may leave its Google front
+        // address empty for the core default.
+        var serverless = Global.ServerlessConfigType.Contains(item.ConfigType);
+        if (!serverless && item.ConfigType != EConfigType.GooseRelay)
+        {
+            v.Assert(!item.Address.IsNullOrEmpty(), string.Format(ResUI.MsgInvalidProperty, ResUI.TbAddress));
+        }
+        if (!serverless)
+        {
+            v.Assert(item.Port is > 0 and <= 65535, string.Format(ResUI.MsgInvalidProperty, ResUI.TbPort));
+        }
 
         // Network & Core Logic
         var net = item.GetNetwork();

@@ -69,6 +69,8 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.AddIkev2ServerCmd, v => v.menuAddIkev2Server).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddSstpServerCmd, v => v.menuAddSstpServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddTailscaleServerCmd, v => v.menuAddTailscaleServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddBondServerCmd, v => v.menuAddBondServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddCallServerCmd, v => v.menuAddCallServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddMasqueServerCmd, v => v.menuAddMasqueServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddCustomServerCmd, v => v.menuAddCustomServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddCustomOutboundServerCmd, v => v.menuAddCustomOutboundServer).DisposeWith(disposables);

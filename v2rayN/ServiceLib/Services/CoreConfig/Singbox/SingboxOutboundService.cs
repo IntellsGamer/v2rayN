@@ -651,6 +651,47 @@ public partial class CoreConfigSingboxService
                         outbound.torrc = torrc.Count > 0 ? torrc : null;
                         break;
                     }
+                case EConfigType.Bond:
+                    {
+                        // The bond outbound has no server fields; its
+                        // legs are full outbounds written inline.
+                        outbound.server = null;
+                        outbound.server_port = null;
+                        FillBondOutbound(outbound);
+                        break;
+                    }
+                case EConfigType.Call:
+                    {
+                        // The call outbound has no server fields; the
+                        // platform and join link address the call it
+                        // joins as a guest.
+                        outbound.server = null;
+                        outbound.server_port = null;
+                        outbound.platform = CallFmt.NormalizePlatform(
+                            protocolExtra.CallPlatform);
+                        outbound.join_link = protocolExtra.CallJoinLink
+                            ?.TrimEx().NullIfEmpty();
+                        outbound.mode = CallFmt.NormalizeMode(
+                            protocolExtra.CallMode);
+                        var cookies = CallFmt.ParseCookies(
+                            protocolExtra.CallCookies);
+                        outbound.cookies = cookies.Count > 0
+                            ? new JsonArray(cookies.Select(cookie =>
+                                (JsonNode)new JsonObject
+                                {
+                                    ["name"] = cookie.Name,
+                                    ["value"] = cookie.Value,
+                                }).ToArray())
+                            : null;
+                        outbound.read_buffer = protocolExtra.CallReadBuffer;
+                        outbound.max_buffered_amount =
+                            protocolExtra.CallMaxBufferedAmount;
+                        outbound.memory_limit = protocolExtra.CallMemoryLimit;
+                        outbound.credentials_path =
+                            protocolExtra.CallCredentialsPath
+                                ?.TrimEx().NullIfEmpty();
+                        break;
+                    }
             }
 
             FillOutboundTls(outbound);
@@ -659,6 +700,102 @@ public partial class CoreConfigSingboxService
         {
             Logging.SaveLog(_tag, ex);
         }
+    }
+
+    /// <summary>
+    /// Fill a bond outbound from the profile. Each leg is a full
+    /// outbound written inline under "outbounds", with its download
+    /// and upload ratios and count. A leg written as a share link is
+    /// parsed here; a leg written as profile remarks is resolved
+    /// against the profiles registered in the context (the context
+    /// builder registers a bond profile's remark legs). A leg that
+    /// cannot be resolved or cannot be a leg is left out and the
+    /// ratios are re-split evenly over the legs that remain, so the
+    /// generated config still loads; with no legs left the outbound
+    /// carries an empty list and the core reports the missing legs.
+    /// </summary>
+    private void FillBondOutbound(Outbound4Sbox outbound)
+    {
+        var protocolExtra = _node.GetProtocolExtra();
+        var legLines = BondFmt.SplitLegs(protocolExtra.BondLegs);
+        var counts = BondFmt.EffectiveCounts(protocolExtra, legLines.Count);
+        var download = counts == null
+            ? null
+            : BondFmt.EffectiveRatios(protocolExtra.BondDownloadRatios, counts);
+        var upload = counts == null
+            ? null
+            : BondFmt.EffectiveRatios(protocolExtra.BondUploadRatios, counts);
+
+        var legs = new JsonArray();
+        var keptCounts = new List<int>();
+        for (var i = 0; i < legLines.Count; i++)
+        {
+            var legProfile = ResolveBondLeg(legLines[i]);
+            if (legProfile == null || !BondFmt.IsLegType(legProfile))
+            {
+                Logging.SaveLog(
+                    $"Bond leg {i + 1} of {_node.Remarks} cannot be used: {legLines[i]}");
+                continue;
+            }
+            var legOutbounds = new CoreConfigSingboxService(
+                context with { Node = legProfile })
+                .BuildProxyOutbounds($"bond-leg-{i + 1}");
+            // Serialize as the concrete outbound type: the generated
+            // JSON context has no metadata for the base class, so
+            // serializing through it would produce nothing.
+            if (legOutbounds is not [Outbound4Sbox legOutbound]
+                || JsonUtils.ParseJson(JsonUtils.Serialize(legOutbound, false))
+                    is not JsonObject legObject)
+            {
+                Logging.SaveLog(
+                    $"Bond leg {i + 1} of {_node.Remarks} does not expand to one outbound");
+                continue;
+            }
+            var count = counts?[i] ?? 1;
+            keptCounts.Add(count);
+            legs.Add(new JsonObject
+            {
+                ["outbound"] = legObject,
+                ["download_ratio"] = download?[i] ?? 0,
+                ["upload_ratio"] = upload?[i] ?? 0,
+                ["count"] = count,
+            });
+        }
+
+        // Ratios written for legs that were dropped, or no usable
+        // stored ratios, would not add up to 100; split evenly over
+        // the legs that remain when that is representable.
+        if (legs.Count != legLines.Count || download == null || upload == null)
+        {
+            var even = BondFmt.EffectiveRatios(null, keptCounts);
+            if (even != null)
+            {
+                for (var i = 0; i < legs.Count; i++)
+                {
+                    var leg = (JsonObject)legs[i]!;
+                    if (legs.Count != legLines.Count || download == null)
+                    {
+                        leg["download_ratio"] = even[i];
+                    }
+                    if (legs.Count != legLines.Count || upload == null)
+                    {
+                        leg["upload_ratio"] = even[i];
+                    }
+                }
+            }
+        }
+        outbound.outbounds = legs;
+    }
+
+    private ProfileItem? ResolveBondLeg(string legLine)
+    {
+        if (BondFmt.IsLinkLeg(legLine))
+        {
+            return FmtHandler.ResolveConfig(legLine, out _);
+        }
+        return context.AllProxiesMap.Values.FirstOrDefault(profile =>
+            profile.IndexId != _node.IndexId
+            && profile.Remarks.Equals(legLine, StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -1267,7 +1404,8 @@ public partial class CoreConfigSingboxService
                 or EConfigType.DNSTT or EConfigType.MasterDNS or EConfigType.Soar
                 or EConfigType.Psiphon or EConfigType.Tor or EConfigType.WARP
                 or EConfigType.AmneziaWG or EConfigType.OpenVPN or EConfigType.OpenConnect
-                or EConfigType.IKEv2 or EConfigType.SSTP or EConfigType.Tailscale)
+                or EConfigType.IKEv2 or EConfigType.SSTP or EConfigType.Tailscale
+                or EConfigType.Bond or EConfigType.Call)
             {
                 return;
             }
@@ -1476,7 +1614,8 @@ public partial class CoreConfigSingboxService
         {
             type = "urltest",
             tag = $"{baseTagName}-auto",
-            outbounds = proxyTags,
+            outbounds = new JsonArray(proxyTags
+                .Select(tag => (JsonNode)JsonValue.Create(tag)).ToArray()),
             interrupt_exist_connections = false,
         };
 
@@ -1490,10 +1629,11 @@ public partial class CoreConfigSingboxService
         {
             type = "selector",
             tag = baseTagName,
-            outbounds = [.. proxyTags],
+            outbounds = new JsonArray(proxyTags
+                .Select(tag => (JsonNode)JsonValue.Create(tag)).ToArray()),
             interrupt_exist_connections = false,
         };
-        outSelector.outbounds.Insert(0, outUrltest.tag);
+        ((JsonArray)outSelector.outbounds).Insert(0, JsonValue.Create(outUrltest.tag));
 
         return [outSelector, outUrltest];
     }

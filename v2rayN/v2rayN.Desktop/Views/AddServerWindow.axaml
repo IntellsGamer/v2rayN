@@ -2115,6 +2115,38 @@
                         <ToggleSwitch x:Name="togTsAdvertiseExitNode36" Grid.Row="9" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
                     </Grid>
 
+                    <Grid x:Name="gridBond" Grid.Row="2" ColumnDefinitions="220,*" IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbBondLegs}" />
+                        <TextBox x:Name="txtBondLegs37" Grid.Row="0" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbBondDownloadRatios}" />
+                        <TextBox x:Name="txtBondDownloadRatios37" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbBondUploadRatios}" />
+                        <TextBox x:Name="txtBondUploadRatios37" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbBondCounts}" />
+                        <TextBox x:Name="txtBondCounts37" Grid.Row="3" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                    </Grid>
+
+                    <Grid x:Name="gridCall" Grid.Row="2" ColumnDefinitions="220,*" IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbCallPlatform}" />
+                        <ComboBox x:Name="cmbCallPlatform38" Grid.Row="0" Grid.Column="1" Width="220" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" IsEditable="True" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbCallJoinLink}" />
+                        <TextBox x:Name="txtCallJoinLink38" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbCallMode}" />
+                        <ComboBox x:Name="cmbCallMode38" Grid.Row="2" Grid.Column="1" Width="220" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" IsEditable="True" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbCallCookies}" />
+                        <TextBox x:Name="txtCallCookies38" Grid.Row="3" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbCallReadBuffer}" />
+                        <TextBox x:Name="txtCallReadBuffer38" Grid.Row="4" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbCallMaxBufferedAmount}" />
+                        <TextBox x:Name="txtCallMaxBufferedAmount38" Grid.Row="5" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbCallMemoryLimit}" />
+                        <TextBox x:Name="txtCallMemoryLimit38" Grid.Row="6" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbCallCredentialsPath}" />
+                        <TextBox x:Name="txtCallCredentialsPath38" Grid.Row="7" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                    </Grid>
+
                     <Grid
                         x:Name="gridMux"
                         Grid.Row="3"

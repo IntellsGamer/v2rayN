@@ -49,6 +49,8 @@ config and profile storage. Extract a release over an existing v2rayN install
 | IKEv2 | `ikev2://` | Username/password (EAP), pre-shared key, or client certificate; UDP, NAT-T encapsulation or TCP |
 | SSTP | `sstp://` | Username/password or client certificate, auth methods, MPPE |
 | Tailscale | `tailscale://` | Serverless, auth key or existing login state, control URL (Headscale), exit node |
+| Bond | `bond://` | Splits each connection over several leg profiles by download/upload ratios; legs are share links or existing profile names |
+| Call | `call://` | Call tunnel over VK Calls, Yandex Telemost, Dion, WB Stream, Bitrix24 or Blink; platform and join link |
 
 ShadowTLS carries another protocol inside its TLS handshake, so a ShadowTLS
 profile holds both layers: the ShadowTLS password, version and handshake
@@ -134,12 +136,44 @@ browser login must happen elsewhere first; the profile then carries the
 resulting cookie, certificate/key, or auth key (or reuses existing
 Tailscale login state).
 
+Bond splits every connection over several leg outbounds at once and a
+bond inbound on the server joins them again, so throttled connections
+add up. A Bond profile has no address of its own: its legs are one per
+line in the editor, each either a share link of another profile or the
+name (remarks) of an existing profile, resolved when the config is
+generated. Download and upload ratios are comma-separated percentages
+parallel to the legs and must each add up to 100 counting each leg's
+count; left empty, the legs split evenly. A leg is a single plain
+outbound, so endpoint profiles (WireGuard, WARP, AmneziaWG, OpenVPN,
+OpenConnect, IKEv2, SSTP, Tailscale), group profiles, a nested Bond,
+and profiles that expand to a companion outbound (ShadowTLS, DNSTT,
+MasterDNS in `tcp` mode) cannot be legs. There is no standard Bond
+share link, so this client reads and writes
+`bond://?legs=<leg>;<leg>&download=30,70&upload=60,40&count=1,1#name`,
+where each leg is percent-encoded and legs are separated by `;`.
+
+Call carries proxy traffic inside a video call on a conferencing
+service: the client joins the call as a guest and the other side runs
+a call inbound in the same call. A Call profile is addressed by its
+platform (`vk`, `telemost`, `dion`, `wbstream`, `bitrix` or `blink`)
+and the join link of the call; `mode` is the carrier for WB Stream
+and Bitrix24 (`dc` data channel or `video`, the same on both sides)
+and Blink's own mode value, and cookies, `read_buffer`,
+`max_buffered_amount`, `memory_limit` and a credentials file name may
+be stored with the profile. The join link is the tunnel key: anyone
+who has it can use the tunnel, so treat a Call profile as a secret.
+There is no standard Call share link, so this client reads and writes
+`call://<platform>?join_link=<call link>&mode=dc#name`. The call
+tunnel is experimental in the core and much slower than a normal
+proxy; choose a normal profile whenever one works.
+
 Every added protocol works everywhere the built-in ones do:
 
 - **Configuration menu**: Add Snell / Mieru / Sudoku / TrustTunnel / SSH /
   ShadowQUIC / Juicity / GooseRelay / ShadowTLS / ShadowsocksR / DNSTT /
   MasterDNS / Soar / Psiphon / Tor / WARP / AmneziaWG / OpenVPN /
-  OpenConnect / IKEv2 / SSTP / Tailscale entries with full editor fields
+  OpenConnect / IKEv2 / SSTP / Tailscale / Bond / Call entries with
+  full editor fields
 - **Import**: Ctrl+V clipboard import, QR scan, and subscription updates all
   recognize the new share links instead of dropping them
 - **Export**: share-link generation for every added protocol

@@ -2629,6 +2629,51 @@
                         <ToggleButton x:Name="togTsAdvertiseExitNode36" Grid.Row="9" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
                     </Grid>
 
+                    <Grid x:Name="gridBond" Grid.Row="2" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbBondLegs}" />
+                        <TextBox x:Name="txtBondLegs37" Grid.Row="0" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Style="{StaticResource DefTextBox}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbBondDownloadRatios}" />
+                        <TextBox x:Name="txtBondDownloadRatios37" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbBondUploadRatios}" />
+                        <TextBox x:Name="txtBondUploadRatios37" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbBondCounts}" />
+                        <TextBox x:Name="txtBondCounts37" Grid.Row="3" Grid.Column="1" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                    </Grid>
+
+                    <Grid x:Name="gridCall" Grid.Row="2" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbCallPlatform}" />
+                        <ComboBox x:Name="cmbCallPlatform38" Grid.Row="0" Grid.Column="1" Width="220" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" IsEditable="True" Style="{StaticResource DefComboBox}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbCallJoinLink}" />
+                        <TextBox x:Name="txtCallJoinLink38" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbCallMode}" />
+                        <ComboBox x:Name="cmbCallMode38" Grid.Row="2" Grid.Column="1" Width="220" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" IsEditable="True" Style="{StaticResource DefComboBox}" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbCallCookies}" />
+                        <TextBox x:Name="txtCallCookies38" Grid.Row="3" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Style="{StaticResource DefTextBox}" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbCallReadBuffer}" />
+                        <TextBox x:Name="txtCallReadBuffer38" Grid.Row="4" Grid.Column="1" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbCallMaxBufferedAmount}" />
+                        <TextBox x:Name="txtCallMaxBufferedAmount38" Grid.Row="5" Grid.Column="1" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbCallMemoryLimit}" />
+                        <TextBox x:Name="txtCallMemoryLimit38" Grid.Row="6" Grid.Column="1" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Style="{StaticResource FormLabel}" Text="{x:Static resx:ResUI.TbCallCredentialsPath}" />
+                        <TextBox x:Name="txtCallCredentialsPath38" Grid.Row="7" Grid.Column="1" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                    </Grid>
+
                     <Grid x:Name="gridMux" Grid.Row="3">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="220" />

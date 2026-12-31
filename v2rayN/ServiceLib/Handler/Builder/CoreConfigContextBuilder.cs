@@ -478,6 +478,30 @@ public class CoreConfigContextBuilder
 
         context.AllProxiesMap[node.IndexId] = node;
 
+        // A bond profile's legs may be written as the remarks of
+        // existing profiles; register those profiles so generation
+        // can resolve them, like a group profile's children. The
+        // bond profile itself is already in the map, so a leg that
+        // names it (or a cycle of bond profiles) stops here.
+        if (node.ConfigType == EConfigType.Bond)
+        {
+            foreach (var legLine in BondFmt.SplitLegs(
+                         node.GetProtocolExtra().BondLegs))
+            {
+                if (BondFmt.IsLinkLeg(legLine))
+                {
+                    continue;
+                }
+                var legNode = await ConfigDbQuery.GetProfileItemViaRemarks(legLine);
+                if (legNode == null
+                    || context.AllProxiesMap.ContainsKey(legNode.IndexId))
+                {
+                    continue;
+                }
+                await RegisterSingleNodeAsync(context, legNode);
+            }
+        }
+
         var address = node.Address;
         if (Utils.IsDomain(address))
         {

@@ -1641,6 +1641,8 @@ namespace ServiceLib.Resx {
         public static string menuAddIkev2Server => ResourceManager.GetString("menuAddIkev2Server", resourceCulture);
         public static string menuAddSstpServer => ResourceManager.GetString("menuAddSstpServer", resourceCulture);
         public static string menuAddTailscaleServer => ResourceManager.GetString("menuAddTailscaleServer", resourceCulture);
+        public static string menuAddBondServer => ResourceManager.GetString("menuAddBondServer", resourceCulture);
+        public static string menuAddCallServer => ResourceManager.GetString("menuAddCallServer", resourceCulture);
         public static string TbVpnUsername => ResourceManager.GetString("TbVpnUsername", resourceCulture);
         public static string TbVpnPassword => ResourceManager.GetString("TbVpnPassword", resourceCulture);
         public static string TbVpnCa => ResourceManager.GetString("TbVpnCa", resourceCulture);
@@ -1696,6 +1698,18 @@ namespace ServiceLib.Resx {
         public static string TbTsAdvertiseRoutes => ResourceManager.GetString("TbTsAdvertiseRoutes", resourceCulture);
         public static string TbTsAdvertiseTags => ResourceManager.GetString("TbTsAdvertiseTags", resourceCulture);
         public static string TbTsAdvertiseExitNode => ResourceManager.GetString("TbTsAdvertiseExitNode", resourceCulture);
+        public static string TbBondLegs => ResourceManager.GetString("TbBondLegs", resourceCulture);
+        public static string TbBondDownloadRatios => ResourceManager.GetString("TbBondDownloadRatios", resourceCulture);
+        public static string TbBondUploadRatios => ResourceManager.GetString("TbBondUploadRatios", resourceCulture);
+        public static string TbBondCounts => ResourceManager.GetString("TbBondCounts", resourceCulture);
+        public static string TbCallPlatform => ResourceManager.GetString("TbCallPlatform", resourceCulture);
+        public static string TbCallJoinLink => ResourceManager.GetString("TbCallJoinLink", resourceCulture);
+        public static string TbCallMode => ResourceManager.GetString("TbCallMode", resourceCulture);
+        public static string TbCallCookies => ResourceManager.GetString("TbCallCookies", resourceCulture);
+        public static string TbCallReadBuffer => ResourceManager.GetString("TbCallReadBuffer", resourceCulture);
+        public static string TbCallMaxBufferedAmount => ResourceManager.GetString("TbCallMaxBufferedAmount", resourceCulture);
+        public static string TbCallMemoryLimit => ResourceManager.GetString("TbCallMemoryLimit", resourceCulture);
+        public static string TbCallCredentialsPath => ResourceManager.GetString("TbCallCredentialsPath", resourceCulture);
 
         /// <summary>
         ///   查找类似 Add [NaïveProxy] 的本地化字符串。

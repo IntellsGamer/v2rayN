@@ -263,6 +263,34 @@ public record ProtocolExtraItem
     public string? TsAdvertiseTags { get; init; }
     public bool? TsAdvertiseExitNode { get; init; }
 
+    // bond outbound; the profile has no address or port of its own.
+    // BondLegs is one leg per line: either a share link of another
+    // profile (self-contained, travels in a bond:// link) or the
+    // remarks of an existing profile, resolved at config time. The
+    // ratio and count lists are comma-joined numbers parallel to the
+    // legs; an empty ratio list splits evenly. Download and upload
+    // ratios must each add up to 100 counting each leg's count.
+    public string? BondLegs { get; init; }
+    public string? BondDownloadRatios { get; init; }
+    public string? BondUploadRatios { get; init; }
+    public string? BondCounts { get; init; }
+
+    // call outbound; the profile has no address or port of its own,
+    // the platform and join link address the call. Cookies are the
+    // browser-exported JSON list ([{"name":…,"value":…}]) or a
+    // "name=value; name=value" header; the outbound joins as a guest
+    // and the core does not use them there, they are kept so a
+    // profile can carry them. CredentialsPath is a plain file name
+    // the core keeps a login in, never a path.
+    public string? CallPlatform { get; init; }
+    public string? CallJoinLink { get; init; }
+    public string? CallMode { get; init; }
+    public string? CallCookies { get; init; }
+    public int? CallReadBuffer { get; init; }
+    public int? CallMaxBufferedAmount { get; init; }
+    public long? CallMemoryLimit { get; init; }
+    public string? CallCredentialsPath { get; init; }
+
     // group profile
     public string? GroupType { get; init; }
     public string? ChildItems { get; init; }

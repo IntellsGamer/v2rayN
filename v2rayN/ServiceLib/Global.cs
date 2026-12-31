@@ -279,7 +279,9 @@ public class Global
         { EConfigType.OpenConnect, "openconnect://" },
         { EConfigType.IKEv2, "ikev2://" },
         { EConfigType.SSTP, "sstp://" },
-        { EConfigType.Tailscale, "tailscale://" }
+        { EConfigType.Tailscale, "tailscale://" },
+        { EConfigType.Bond, "bond://" },
+        { EConfigType.Call, "call://" }
     };
 
     // AmneziaWG config-file link written by other clients: the whole
@@ -322,6 +324,8 @@ public class Global
         { EConfigType.IKEv2, "ikev2-client" },
         { EConfigType.SSTP, "sstp-client" },
         { EConfigType.Tailscale, "tailscale" },
+        { EConfigType.Bond, "bond" },
+        { EConfigType.Call, "call" },
     };
 
     public static readonly List<string> VmessSecurities =
@@ -469,6 +473,8 @@ public class Global
         EConfigType.IKEv2,
         EConfigType.SSTP,
         EConfigType.Tailscale,
+        EConfigType.Bond,
+        EConfigType.Call,
         EConfigType.WireGuard,
         EConfigType.MASQUE,
         EConfigType.SOCKS,
@@ -910,13 +916,40 @@ public class Global
     // Psiphon, Tor, WARP and Tailscale connect to a network the core
     // reaches by itself; there is no server of the user's own, so the
     // profile address and port may be empty. WARP may still carry a
-    // custom Cloudflare endpoint address and port.
+    // custom Cloudflare endpoint address and port. Bond and Call are
+    // here for the same reason: a Bond profile is addressed by its
+    // legs and a Call profile by its platform and join link, so
+    // neither has an address or port of its own. Membership also
+    // keeps both out of the subscription pre-resolver and in the
+    // speed tests, which run through the tunnel.
     public static readonly HashSet<EConfigType> ServerlessConfigType =
     [
         EConfigType.Psiphon,
         EConfigType.Tor,
         EConfigType.WARP,
         EConfigType.Tailscale,
+        EConfigType.Bond,
+        EConfigType.Call,
+    ];
+
+    // Call tunnel platforms (the call outbound's platform field).
+    public static readonly List<string> CallPlatforms =
+    [
+        "vk",
+        "telemost",
+        "dion",
+        "wbstream",
+        "bitrix",
+        "blink"
+    ];
+
+    // Call carriers for the platforms that take a mode of dc/video;
+    // other platforms carry data their own way and ignore the field,
+    // except blink, whose modes are its own (for example video+kcp).
+    public static readonly List<string> CallModes =
+    [
+        "dc",
+        "video"
     ];
 
     // VPN endpoint profiles: the core dials the server as written and

@@ -225,6 +225,14 @@
                                     x:Name="menuAddTailscaleServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddTailscaleServer}" />
+                                <MenuItem
+                                    x:Name="menuAddBondServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddBondServer}" />
+                                <MenuItem
+                                    x:Name="menuAddCallServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddCallServer}" />
                             </MenuItem>
                         </Menu>
                         <Separator />

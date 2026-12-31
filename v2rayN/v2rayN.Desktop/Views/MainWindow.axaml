@@ -74,6 +74,8 @@
                         <MenuItem x:Name="menuAddIkev2Server" Header="{x:Static resx:ResUI.menuAddIkev2Server}" />
                         <MenuItem x:Name="menuAddSstpServer" Header="{x:Static resx:ResUI.menuAddSstpServer}" />
                         <MenuItem x:Name="menuAddTailscaleServer" Header="{x:Static resx:ResUI.menuAddTailscaleServer}" />
+                        <MenuItem x:Name="menuAddBondServer" Header="{x:Static resx:ResUI.menuAddBondServer}" />
+                        <MenuItem x:Name="menuAddCallServer" Header="{x:Static resx:ResUI.menuAddCallServer}" />
                     </MenuItem>
 
                     <MenuItem Header="{x:Static resx:ResUI.menuSubscription}">

@@ -448,6 +448,42 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial bool TsAdvertiseExitNode { get; set; }
 
     [Reactive]
+    public partial string BondLegs { get; set; }
+
+    [Reactive]
+    public partial string BondDownloadRatios { get; set; }
+
+    [Reactive]
+    public partial string BondUploadRatios { get; set; }
+
+    [Reactive]
+    public partial string BondCounts { get; set; }
+
+    [Reactive]
+    public partial string CallPlatform { get; set; }
+
+    [Reactive]
+    public partial string CallJoinLink { get; set; }
+
+    [Reactive]
+    public partial string CallMode { get; set; }
+
+    [Reactive]
+    public partial string CallCookies { get; set; }
+
+    [Reactive]
+    public partial string CallReadBuffer { get; set; }
+
+    [Reactive]
+    public partial string CallMaxBufferedAmount { get; set; }
+
+    [Reactive]
+    public partial string CallMemoryLimit { get; set; }
+
+    [Reactive]
+    public partial string CallCredentialsPath { get; set; }
+
+    [Reactive]
     public partial string HttpHeadersJson { get; set; }
 
     [Reactive]
@@ -945,6 +981,18 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         TsAdvertiseRoutes = protocolExtra.TsAdvertiseRoutes ?? string.Empty;
         TsAdvertiseTags = protocolExtra.TsAdvertiseTags ?? string.Empty;
         TsAdvertiseExitNode = protocolExtra.TsAdvertiseExitNode ?? false;
+        BondLegs = protocolExtra.BondLegs ?? string.Empty;
+        BondDownloadRatios = protocolExtra.BondDownloadRatios ?? string.Empty;
+        BondUploadRatios = protocolExtra.BondUploadRatios ?? string.Empty;
+        BondCounts = protocolExtra.BondCounts ?? string.Empty;
+        CallPlatform = protocolExtra.CallPlatform ?? string.Empty;
+        CallJoinLink = protocolExtra.CallJoinLink ?? string.Empty;
+        CallMode = protocolExtra.CallMode ?? string.Empty;
+        CallCookies = protocolExtra.CallCookies ?? string.Empty;
+        CallReadBuffer = protocolExtra.CallReadBuffer?.ToString() ?? string.Empty;
+        CallMaxBufferedAmount = protocolExtra.CallMaxBufferedAmount?.ToString() ?? string.Empty;
+        CallMemoryLimit = protocolExtra.CallMemoryLimit?.ToString() ?? string.Empty;
+        CallCredentialsPath = protocolExtra.CallCredentialsPath ?? string.Empty;
         HttpHeadersJson = protocolExtra.HttpHeaders ?? string.Empty;
         Hy2RealmUrl = protocolExtra.Hy2RealmUrl ?? string.Empty;
         GeckoMinPacketSize = protocolExtra.GeckoMinPacketSize.ToInt();
@@ -1259,6 +1307,18 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             TsAdvertiseRoutes = TsAdvertiseRoutes.NullIfEmpty(),
             TsAdvertiseTags = TsAdvertiseTags.NullIfEmpty(),
             TsAdvertiseExitNode = TsAdvertiseExitNode ? true : null,
+            BondLegs = BondLegs.NullIfEmpty(),
+            BondDownloadRatios = BondDownloadRatios.NullIfEmpty(),
+            BondUploadRatios = BondUploadRatios.NullIfEmpty(),
+            BondCounts = BondCounts.NullIfEmpty(),
+            CallPlatform = CallPlatform.NullIfEmpty(),
+            CallJoinLink = CallJoinLink.NullIfEmpty(),
+            CallMode = CallMode.NullIfEmpty(),
+            CallCookies = CallCookies.NullIfEmpty(),
+            CallReadBuffer = int.TryParse(CallReadBuffer, out var callReadBuffer) ? callReadBuffer : null,
+            CallMaxBufferedAmount = int.TryParse(CallMaxBufferedAmount, out var callMaxBuffered) ? callMaxBuffered : null,
+            CallMemoryLimit = long.TryParse(CallMemoryLimit, out var callMemoryLimit) ? callMemoryLimit : null,
+            CallCredentialsPath = CallCredentialsPath.NullIfEmpty(),
             Hy2RealmUrl = realm?.ToUri().NullIfEmpty(),
             GeckoMinPacketSize = GeckoMinPacketSize > 0 ? GeckoMinPacketSize.ToString() : null,
             GeckoMaxPacketSize = GeckoMaxPacketSize > 0 ? GeckoMaxPacketSize.ToString() : null,

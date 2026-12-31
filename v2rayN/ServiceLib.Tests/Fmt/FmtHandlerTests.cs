@@ -41,6 +41,8 @@ public class FmtHandlerTests
         [EConfigType.IKEv2] = CreateIkev2Profile,
         [EConfigType.SSTP] = CreateSstpProfile,
         [EConfigType.Tailscale] = CreateTailscaleProfile,
+        [EConfigType.Bond] = CreateBondProfile,
+        [EConfigType.Call] = CreateCallProfile,
     };
 
     [Test]
@@ -688,6 +690,86 @@ public class FmtHandlerTests
         await extra.TsAdvertiseRoutes.Should().BeEqualTo(sourceExtra.TsAdvertiseRoutes);
         await extra.TsAdvertiseTags.Should().BeEqualTo(sourceExtra.TsAdvertiseTags);
         await extra.TsAdvertiseExitNode.Should().BeEqualTo(sourceExtra.TsAdvertiseExitNode);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Bond_ShouldRoundTripFields()
+    {
+        var source = CreateBondProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.BondLegs.Should().BeEqualTo(sourceExtra.BondLegs);
+        await extra.BondDownloadRatios.Should().BeEqualTo(sourceExtra.BondDownloadRatios);
+        await extra.BondUploadRatios.Should().BeEqualTo(sourceExtra.BondUploadRatios);
+        await extra.BondCounts.Should().BeEqualTo(sourceExtra.BondCounts);
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Bond_InvalidRatiosOrLegType_ShouldNotBeValid()
+    {
+        var badRatios = CreateBondProfile();
+        badRatios.SetProtocolExtra(badRatios.GetProtocolExtra() with
+        {
+            BondDownloadRatios = "30,60",
+        });
+        await badRatios.IsValid().Should().BeFalse();
+
+        var endpointLeg = CreateBondProfile();
+        endpointLeg.SetProtocolExtra(endpointLeg.GetProtocolExtra() with
+        {
+            BondLegs = "tailscale://tskey-auth-test@#leg\n"
+                + "vless://11111111-2222-3333-4444-555555555555@example.com:443?security=tls#leg-b",
+        });
+        await endpointLeg.IsValid().Should().BeFalse();
+
+        var noLegs = CreateBondProfile();
+        noLegs.SetProtocolExtra(noLegs.GetProtocolExtra() with { BondLegs = null });
+        await noLegs.IsValid().Should().BeFalse();
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Call_ShouldRoundTripFields()
+    {
+        var source = CreateCallProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.CallPlatform.Should().BeEqualTo(sourceExtra.CallPlatform);
+        await extra.CallJoinLink.Should().BeEqualTo(sourceExtra.CallJoinLink);
+        await extra.CallMode.Should().BeEqualTo(sourceExtra.CallMode);
+        await extra.CallCookies.Should().BeEqualTo(sourceExtra.CallCookies);
+        await extra.CallReadBuffer.Should().BeEqualTo(sourceExtra.CallReadBuffer);
+        await extra.CallMaxBufferedAmount.Should().BeEqualTo(sourceExtra.CallMaxBufferedAmount);
+        await extra.CallMemoryLimit.Should().BeEqualTo(sourceExtra.CallMemoryLimit);
+        await extra.CallCredentialsPath.Should().BeEqualTo(sourceExtra.CallCredentialsPath);
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Call_InvalidPlatformModeOrCredentialsPath_ShouldNotBeValid()
+    {
+        var badMode = CreateCallProfile();
+        badMode.SetProtocolExtra(badMode.GetProtocolExtra() with { CallMode = "audio" });
+        await badMode.IsValid().Should().BeFalse();
+
+        var badPath = CreateCallProfile();
+        badPath.SetProtocolExtra(badPath.GetProtocolExtra() with
+        {
+            CallCredentialsPath = "../box.json",
+        });
+        await badPath.IsValid().Should().BeFalse();
+
+        var resolved = FmtHandler.ResolveConfig(
+            "call://unknown?join_link=https%3A%2F%2Fexample.com%2Fcall#x", out _);
+        await (resolved == null).Should().BeTrue();
     }
 
     [Test]
@@ -1540,6 +1622,53 @@ public class FmtHandlerTests
             TsAdvertiseRoutes = "192.168.1.0/24",
             TsAdvertiseTags = "tag:proxy",
             TsAdvertiseExitNode = true,
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateBondProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Bond,
+            Remarks = "bond demo",
+            Address = string.Empty,
+            Port = 0,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            BondLegs = "vless://11111111-2222-3333-4444-555555555555@a.example.com:443?security=tls#leg-a\n"
+                + "vless://11111111-2222-3333-4444-555555555555@b.example.com:8443?security=tls#leg-b",
+            BondDownloadRatios = "30,70",
+            BondUploadRatios = "60,40",
+            BondCounts = "1,1",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateCallProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Call,
+            Remarks = "call demo",
+            Address = string.Empty,
+            Port = 0,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            CallPlatform = "wbstream",
+            CallJoinLink = "https://stream.wb.ru/room/abc123",
+            CallMode = "dc",
+            CallCookies = "[{\"name\":\"__wb_device_id\",\"value\":\"device-1\"}]",
+            CallReadBuffer = 65536,
+            CallMaxBufferedAmount = 1048576,
+            CallMemoryLimit = 268435456,
+            CallCredentialsPath = "call.json",
         });
 
         return item;

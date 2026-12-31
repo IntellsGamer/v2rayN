@@ -42,6 +42,8 @@ public class FmtHandler
                 EConfigType.IKEv2 => Ikev2Fmt.ToUri(item),
                 EConfigType.SSTP => SstpFmt.ToUri(item),
                 EConfigType.Tailscale => TailscaleFmt.ToUri(item),
+                EConfigType.Bond => BondFmt.ToUri(item),
+                EConfigType.Call => CallFmt.ToUri(item),
                 _ => null,
             };
 
@@ -207,6 +209,14 @@ public class FmtHandler
             else if (str.StartsWith(Global.ProtocolShares[EConfigType.Tailscale]))
             {
                 return TailscaleFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Bond]))
+            {
+                return BondFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Call]))
+            {
+                return CallFmt.Resolve(str, out msg);
             }
             else if (str.StartsWith(Global.DnstProtocolShare))
             {
