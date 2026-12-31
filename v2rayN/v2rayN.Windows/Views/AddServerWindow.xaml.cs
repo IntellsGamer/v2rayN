@@ -209,6 +209,22 @@ public partial class AddServerWindow
                             this.Bind(ViewModel, vm => vm.GooseScriptKeys, v => v.txtGooseScriptKeys22.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.GooseSni, v => v.txtGooseSni22.Text).DisposeWith(currentTypeDisposables);
                             break;
+
+                        case EConfigType.ShadowTLS:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId23.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.ShadowTlsVersion, v => v.cmbShadowTlsVersion23.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.ShadowTlsInnerMethod, v => v.cmbShadowTlsInnerMethod23.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.ShadowTlsInnerPassword, v => v.txtShadowTlsInnerPassword23.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.ShadowsocksR:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId24.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SsrMethod, v => v.cmbSsrMethod24.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SsrProtocol, v => v.cmbSsrProtocol24.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SsrProtocolParam, v => v.txtSsrProtocolParam24.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SsrObfs, v => v.cmbSsrObfs24.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SsrObfsParam, v => v.txtSsrObfsParam24.Text).DisposeWith(currentTypeDisposables);
+                            break;
                     }
                 })
                 .DisposeWith(disposables);
@@ -504,6 +520,37 @@ public partial class AddServerWindow
                 gridRealityMore.Visibility = Visibility.Collapsed;
                 cmbCoreType.IsEnabled = false;
                 gridFinalmask.Visibility = Visibility.Collapsed;
+                break;
+
+            case EConfigType.ShadowTLS:
+                gridShadowTls.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                lstStreamSecurity.Remove(string.Empty);
+                if (string.IsNullOrEmpty(profileItem.StreamSecurity))
+                {
+                    profileItem.StreamSecurity = lstStreamSecurity.First();
+                }
+
+                cmbShadowTlsVersion23.ItemsSource = Global.ShadowTlsVersions.Select(v => v.ToString()).ToList();
+                cmbShadowTlsInnerMethod23.ItemsSource = Global.SsSecuritiesInSingbox;
+                break;
+
+            case EConfigType.ShadowsocksR:
+                gridShadowsocksR.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+
+                cmbSsrMethod24.ItemsSource = Global.SsrMethods;
+                cmbSsrProtocol24.ItemsSource = Global.SsrProtocols;
+                cmbSsrObfs24.ItemsSource = Global.SsrObfsModes;
                 break;
         }
 

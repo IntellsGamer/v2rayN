@@ -27,6 +27,8 @@ public class FmtHandlerTests
         [EConfigType.ShadowQUIC] = CreateShadowQuicProfile,
         [EConfigType.Juicity] = CreateJuicityProfile,
         [EConfigType.GooseRelay] = CreateGooseRelayProfile,
+        [EConfigType.ShadowTLS] = CreateShadowTlsProfile,
+        [EConfigType.ShadowsocksR] = CreateShadowsocksRProfile,
     };
 
     [Test]
@@ -372,6 +374,44 @@ public class FmtHandlerTests
         var sourceExtra = source.GetProtocolExtra();
         await extra.GooseScriptKeys.Should().BeEqualTo(sourceExtra.GooseScriptKeys);
         await extra.GooseSni.Should().BeEqualTo(sourceExtra.GooseSni);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_ShadowTls_ShouldRoundTripFields()
+    {
+        var source = CreateShadowTlsProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        await resolved.Sni.Should().BeEqualTo(source.Sni);
+        await resolved.Fingerprint.Should().BeEqualTo(source.Fingerprint);
+        await resolved.StreamSecurity.Should().BeEqualTo(Global.StreamSecurity);
+        await resolved.GetAllowInsecure().Should().BeTrue();
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.ShadowTlsVersion.Should().BeEqualTo(sourceExtra.ShadowTlsVersion);
+        await extra.ShadowTlsInnerMethod.Should().BeEqualTo(sourceExtra.ShadowTlsInnerMethod);
+        await extra.ShadowTlsInnerPassword.Should().BeEqualTo(sourceExtra.ShadowTlsInnerPassword);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_ShadowsocksR_ShouldRoundTripFields()
+    {
+        var source = CreateShadowsocksRProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.SsrMethod.Should().BeEqualTo(sourceExtra.SsrMethod);
+        await extra.SsrProtocol.Should().BeEqualTo(sourceExtra.SsrProtocol);
+        await extra.SsrProtocolParam.Should().BeEqualTo(sourceExtra.SsrProtocolParam);
+        await extra.SsrObfs.Should().BeEqualTo(sourceExtra.SsrObfs);
+        await extra.SsrObfsParam.Should().BeEqualTo(sourceExtra.SsrObfsParam);
     }
 
     [Test]
@@ -850,6 +890,54 @@ public class FmtHandlerTests
         {
             GooseScriptKeys = "AKfycDemo1,AKfycDemo2",
             GooseSni = "www.google.com,mail.google.com",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateShadowTlsProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.ShadowTLS,
+            Remarks = "shadowtls demo",
+            Address = "shadowtls.example",
+            Port = 8443,
+            Password = "outer-pass",
+            StreamSecurity = Global.StreamSecurity,
+            Sni = "cdn.example",
+            Fingerprint = "chrome",
+            AllowInsecure = Global.StringTrue,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            ShadowTlsVersion = 3,
+            ShadowTlsInnerMethod = "2022-blake3-aes-128-gcm",
+            ShadowTlsInnerPassword = "inner-pass",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateShadowsocksRProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.ShadowsocksR,
+            Remarks = "shadowsocksr demo",
+            Address = "ssr.example",
+            Port = 8388,
+            Password = "ssr-pass",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SsrMethod = "aes-256-cfb",
+            SsrProtocol = "auth_aes128_md5",
+            SsrProtocolParam = "12345:abc",
+            SsrObfs = "tls1.2_ticket_auth",
+            SsrObfsParam = "cdn.example",
         });
 
         return item;

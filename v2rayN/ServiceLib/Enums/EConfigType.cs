@@ -24,6 +24,8 @@ public enum EConfigType
     ShadowQUIC = 20,
     Juicity = 21,
     GooseRelay = 22,
+    ShadowTLS = 23,
+    ShadowsocksR = 24,
     PolicyGroup = 101,
     ProxyChain = 102,
 }

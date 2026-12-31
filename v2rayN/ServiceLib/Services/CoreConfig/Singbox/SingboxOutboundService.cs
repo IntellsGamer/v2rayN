@@ -23,8 +23,7 @@ public partial class CoreConfigSingboxService
         var proxyOutboundList = new List<BaseServer4Sbox>();
         if (!_node.ConfigType.IsGroupType())
         {
-            var outbound = BuildProxyOutbound(baseTagName);
-            proxyOutboundList.Add(outbound);
+            proxyOutboundList.AddRange(BuildProxyOutbounds(baseTagName));
         }
         else
         {
@@ -50,6 +49,52 @@ public partial class CoreConfigSingboxService
             context.CustomOutboundMap[outbound] = _node.IndexId;
         }
         return outbound;
+    }
+
+    /// <summary>
+    /// All outbounds one profile expands to. Most profiles are a single
+    /// outbound; a ShadowTLS profile is two: the inner Shadowsocks
+    /// outbound under the profile tag, detouring through a companion
+    /// ShadowTLS outbound. The companion tag carries a prefix instead of
+    /// a suffix so selector and chain tag matching, which key on tags
+    /// starting with the profile tag, never pick the companion up as a
+    /// selectable proxy of its own.
+    /// </summary>
+    private List<BaseServer4Sbox> BuildProxyOutbounds(string baseTagName = Global.ProxyTag)
+    {
+        var outbound = BuildProxyOutbound(baseTagName);
+        if (_node.ConfigType != EConfigType.ShadowTLS)
+        {
+            return [outbound];
+        }
+
+        var companionTag = $"shadowtls-{baseTagName}";
+        outbound.detour = companionTag;
+
+        var protocolExtra = _node.GetProtocolExtra();
+        var companion = new Outbound4Sbox
+        {
+            type = Global.ProtocolTypes[EConfigType.ShadowTLS],
+            tag = companionTag,
+            server = _node.Address,
+            server_port = _node.Port,
+            version = JsonValue.Create(protocolExtra.ShadowTlsVersion ?? 3),
+            password = _node.Password,
+        };
+        // The core requires a TLS object on the ShadowTLS outbound; the
+        // profile TLS fields describe this handshake, not the inner
+        // Shadowsocks outbound.
+        FillOutboundTls(companion, force: true);
+        if (companion.tls == null)
+        {
+            companion.tls = new Tls4Sbox
+            {
+                enabled = true,
+                server_name = _node.Sni.NullIfEmpty(),
+                insecure = _node.GetAllowInsecure(),
+            };
+        }
+        return [outbound, companion];
     }
 
     private List<BaseServer4Sbox> BuildGroupProxyOutbounds(string baseTagName = Global.ProxyTag)
@@ -246,16 +291,17 @@ public partial class CoreConfigSingboxService
                         if (!protocolExtra.SalamanderPass.IsNullOrEmpty())
                         {
                             var isGecko = !protocolExtra.GeckoMinPacketSize.IsNullOrEmpty() || !protocolExtra.GeckoMaxPacketSize.IsNullOrEmpty();
-                            outbound.obfs = new()
+                            var obfs = new JsonObject
                             {
-                                type = isGecko ? "gecko" : "salamander",
-                                password = protocolExtra.SalamanderPass.TrimEx(),
+                                ["type"] = isGecko ? "gecko" : "salamander",
+                                ["password"] = protocolExtra.SalamanderPass.TrimEx(),
                             };
                             if (isGecko)
                             {
-                                outbound.obfs.min_packet_size = protocolExtra.GeckoMinPacketSize.ToInt();
-                                outbound.obfs.max_packet_size = protocolExtra.GeckoMaxPacketSize.ToInt();
+                                obfs["min_packet_size"] = protocolExtra.GeckoMinPacketSize.ToInt();
+                                obfs["max_packet_size"] = protocolExtra.GeckoMaxPacketSize.ToInt();
                             }
+                            outbound.obfs = obfs;
                         }
                         int? upMbps = protocolExtra?.UpMbps is { } su and >= 0
                             ? su
@@ -481,6 +527,32 @@ public partial class CoreConfigSingboxService
                             is { Count: > 0 } sniList ? sniList : null;
                         break;
                     }
+                case EConfigType.ShadowTLS:
+                    {
+                        // The outbound under the profile tag is the inner
+                        // Shadowsocks outbound; BuildProxyOutbounds adds
+                        // the companion ShadowTLS outbound and points this
+                        // outbound's detour at it. The server fields stay
+                        // on the profile address, which the detour dials
+                        // in its place.
+                        outbound.type = Global.ProtocolTypes[EConfigType.Shadowsocks];
+                        var innerMethod = protocolExtra.ShadowTlsInnerMethod.NullIfEmpty()
+                            ?? Global.ShadowTlsDefaultInnerMethod;
+                        outbound.method = Global.SsSecuritiesInSingbox.Contains(innerMethod)
+                            ? innerMethod : Global.ShadowTlsDefaultInnerMethod;
+                        outbound.password = protocolExtra.ShadowTlsInnerPassword;
+                        break;
+                    }
+                case EConfigType.ShadowsocksR:
+                    {
+                        outbound.method = protocolExtra.SsrMethod.NullIfEmpty();
+                        outbound.password = _node.Password;
+                        outbound.protocol = protocolExtra.SsrProtocol.NullIfEmpty() ?? "origin";
+                        outbound.protocol_param = protocolExtra.SsrProtocolParam.NullIfEmpty();
+                        outbound.obfs = JsonValue.Create(protocolExtra.SsrObfs.NullIfEmpty() ?? "plain");
+                        outbound.obfs_param = protocolExtra.SsrObfsParam.NullIfEmpty();
+                        break;
+                    }
             }
 
             FillOutboundTls(outbound);
@@ -590,19 +662,25 @@ public partial class CoreConfigSingboxService
         }
     }
 
-    private void FillOutboundTls(BaseServer4Sbox server)
+    private void FillOutboundTls(BaseServer4Sbox server, bool force = false)
     {
         try
         {
-            if (_node.StreamSecurity is not (Global.StreamSecurityReality or Global.StreamSecurity))
+            if (!force
+                && _node.StreamSecurity is not (Global.StreamSecurityReality or Global.StreamSecurity))
             {
                 return;
             }
             // These protocols have no TLS object in the outbound; shadowquic
             // carries its server name in the outbound server_name field instead.
-            if (_node.ConfigType is EConfigType.Shadowsocks or EConfigType.SOCKS or EConfigType.WireGuard
+            // A ShadowTLS profile's main outbound is the inner Shadowsocks
+            // outbound, which has no TLS object either; the companion
+            // ShadowTLS outbound is filled with force set.
+            if (!force
+                && _node.ConfigType is EConfigType.Shadowsocks or EConfigType.SOCKS or EConfigType.WireGuard
                 or EConfigType.Snell or EConfigType.Mieru or EConfigType.Sudoku
-                or EConfigType.SSH or EConfigType.ShadowQUIC or EConfigType.GooseRelay)
+                or EConfigType.SSH or EConfigType.ShadowQUIC or EConfigType.GooseRelay
+                or EConfigType.ShadowTLS or EConfigType.ShadowsocksR)
             {
                 return;
             }
@@ -633,8 +711,11 @@ public partial class CoreConfigSingboxService
             };
             // sing-box rejects fragment on naive outbounds; QUIC-based
             // trusttunnel/juicity TLS has no ClientHello to fragment either.
+            // The ShadowTLS handshake is relayed to the handshake server
+            // as-is, so it is not fragmented either.
             if (_config.CoreBasicItem.EnableFragment == true
-                && _node.ConfigType is not (EConfigType.Naive or EConfigType.TrustTunnel or EConfigType.Juicity))
+                && _node.ConfigType is not (EConfigType.Naive or EConfigType.TrustTunnel or EConfigType.Juicity
+                    or EConfigType.ShadowTLS))
             {
                 tls.fragment = new()
                 {
@@ -681,8 +762,11 @@ public partial class CoreConfigSingboxService
                 };
                 tls.insecure = false;
             }
+            // The core only supports ECH on ShadowTLS version 2.
+            var echSupported = _node.ConfigType != EConfigType.ShadowTLS
+                || _node.GetProtocolExtra().ShadowTlsVersion == 2;
             var (ech, _) = ParseEchParam(_node.EchConfigList);
-            if (ech is not null)
+            if (ech is not null && echSupported)
             {
                 tls.ech = ech;
             }
@@ -854,9 +938,8 @@ public partial class CoreConfigSingboxService
                 resultOutbounds.AddRange(childProfiles);
                 continue;
             }
-            var outbound = new CoreConfigSingboxService(context with { Node = node, }).BuildProxyOutbound();
-            outbound.tag = currentTag;
-            resultOutbounds.Add(outbound);
+            var outbounds = new CoreConfigSingboxService(context with { Node = node, }).BuildProxyOutbounds(currentTag);
+            resultOutbounds.AddRange(outbounds);
         }
         return resultOutbounds;
     }
@@ -933,16 +1016,17 @@ public partial class CoreConfigSingboxService
                 resultOutbounds.AddRange(childProfiles);
                 continue;
             }
-            var outbound = new CoreConfigSingboxService(context with { Node = node, }).BuildProxyOutbound();
-
-            outbound.tag = currentTag;
+            var outbounds = new CoreConfigSingboxService(context with { Node = node, }).BuildProxyOutbounds(currentTag);
 
             if (!dialerProxyTag.IsNullOrEmpty())
             {
-                outbound.detour = dialerProxyTag;
+                // The chain dialer sits behind the profile's outermost
+                // outbound: the companion for ShadowTLS, the profile
+                // outbound itself otherwise.
+                outbounds[^1].detour = dialerProxyTag;
             }
 
-            resultOutbounds.Add(outbound);
+            resultOutbounds.AddRange(outbounds);
         }
         return resultOutbounds;
     }

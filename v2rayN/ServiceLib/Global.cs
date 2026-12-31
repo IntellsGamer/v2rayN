@@ -261,7 +261,9 @@ public class Global
         { EConfigType.SSH, "ssh://" },
         { EConfigType.ShadowQUIC, "sq://" },
         { EConfigType.Juicity, "juicity://" },
-        { EConfigType.GooseRelay, "gooserelay://" }
+        { EConfigType.GooseRelay, "gooserelay://" },
+        { EConfigType.ShadowTLS, "shadowtls://" },
+        { EConfigType.ShadowsocksR, "ssr://" }
     };
 
     public static readonly Dictionary<EConfigType, string> ProtocolTypes = new()
@@ -286,6 +288,8 @@ public class Global
         { EConfigType.ShadowQUIC, "shadowquic" },
         { EConfigType.Juicity, "juicity" },
         { EConfigType.GooseRelay, "gooserelay" },
+        { EConfigType.ShadowTLS, "shadowtls" },
+        { EConfigType.ShadowsocksR, "shadowsocksr" },
     };
 
     public static readonly List<string> VmessSecurities =
@@ -419,6 +423,8 @@ public class Global
         EConfigType.ShadowQUIC,
         EConfigType.Juicity,
         EConfigType.GooseRelay,
+        EConfigType.ShadowTLS,
+        EConfigType.ShadowsocksR,
         EConfigType.WireGuard,
         EConfigType.MASQUE,
         EConfigType.SOCKS,
@@ -729,6 +735,68 @@ public class Global
         "default",
         "unshaped",
         "unsafe-raw"
+    ];
+
+    public static readonly List<int> ShadowTlsVersions =
+    [
+        1,
+        2,
+        3
+    ];
+
+    // Inner Shadowsocks method used when a ShadowTLS profile does not name one.
+    public const string ShadowTlsDefaultInnerMethod = "2022-blake3-aes-128-gcm";
+
+    // Common ShadowsocksR values for the editor; import keeps any value the
+    // link carries, so these lists are suggestions, not a validation gate.
+    public static readonly List<string> SsrMethods =
+    [
+        "aes-256-cfb",
+        "aes-192-cfb",
+        "aes-128-cfb",
+        "aes-256-ctr",
+        "aes-192-ctr",
+        "aes-128-ctr",
+        "camellia-256-cfb",
+        "camellia-192-cfb",
+        "camellia-128-cfb",
+        "chacha20",
+        "chacha20-ietf",
+        "salsa20",
+        "rc4-md5",
+        "rc4-md5-6",
+        "aes-256-gcm",
+        "aes-192-gcm",
+        "aes-128-gcm",
+        "chacha20-poly1305",
+        "chacha20-ietf-poly1305",
+        "xchacha20-poly1305",
+        "none",
+        "table"
+    ];
+
+    public static readonly List<string> SsrProtocols =
+    [
+        "origin",
+        "auth_sha1_v4",
+        "auth_aes128_md5",
+        "auth_aes128_sha1",
+        "auth_chain_a",
+        "auth_chain_b",
+        "auth_chain_c",
+        "auth_chain_d",
+        "auth_chain_e",
+        "auth_chain_f"
+    ];
+
+    public static readonly List<string> SsrObfsModes =
+    [
+        "plain",
+        "http_simple",
+        "http_post",
+        "random_head",
+        "tls1.2_ticket_auth",
+        "tls1.2_ticket_fastauth"
     ];
 
     public static readonly List<string> allowSelectType =

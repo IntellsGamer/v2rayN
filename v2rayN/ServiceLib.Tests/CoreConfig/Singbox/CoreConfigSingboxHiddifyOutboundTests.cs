@@ -4,6 +4,12 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
 {
     private static JsonObject GenerateProxyOutbound(ProfileItem node)
     {
+        return GenerateAllOutbounds(node)
+            .First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
+    }
+
+    private static List<JsonObject> GenerateAllOutbounds(ProfileItem node)
+    {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
         CoreConfigTestFactory.BindAppManagerConfig(config);
         var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
@@ -14,10 +20,9 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
             throw new InvalidOperationException(result.Msg ?? "config generation failed");
         }
         var root = JsonNode.Parse(result.Data!.ToString()) as JsonObject;
-        var outbound = (root!["outbounds"] as JsonArray)!
+        return (root!["outbounds"] as JsonArray)!
             .OfType<JsonObject>()
-            .First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
-        return outbound;
+            .ToList();
     }
 
     private static ProfileItem CreateNode(EConfigType configType)
@@ -269,9 +274,75 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     }
 
     [Test]
+    public async Task Generate_ShadowTls_ShouldEmitInnerShadowsocksDetouringThroughShadowTls()
+    {
+        var node = CreateNode(EConfigType.ShadowTLS);
+        node.Password = "outer-pass";
+        node.StreamSecurity = Global.StreamSecurity;
+        node.Sni = "cdn.example";
+        node.Fingerprint = "chrome";
+        node.AllowInsecure = Global.StringTrue;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            ShadowTlsVersion = 3,
+            ShadowTlsInnerMethod = "2022-blake3-aes-128-gcm",
+            ShadowTlsInnerPassword = "inner-pass",
+        });
+
+        var outbounds = GenerateAllOutbounds(node);
+        var inner = outbounds.First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
+        var companion = outbounds.First(o => o["type"]?.GetValue<string>() == "shadowtls");
+
+        await inner["type"]!.GetValue<string>().Should().BeEqualTo("shadowsocks");
+        await inner["method"]!.GetValue<string>().Should().BeEqualTo("2022-blake3-aes-128-gcm");
+        await inner["password"]!.GetValue<string>().Should().BeEqualTo("inner-pass");
+        await inner["detour"]!.GetValue<string>().Should().BeEqualTo(companion["tag"]!.GetValue<string>());
+        await (inner["tls"] == null).Should().BeTrue();
+
+        await companion["server"]!.GetValue<string>().Should().BeEqualTo("example.com");
+        await companion["server_port"]!.GetValue<int>().Should().BeEqualTo(8443);
+        await companion["version"]!.GetValue<int>().Should().BeEqualTo(3);
+        await companion["password"]!.GetValue<string>().Should().BeEqualTo("outer-pass");
+        var tls = (companion["tls"] as JsonObject)!;
+        await tls["enabled"]!.GetValue<bool>().Should().BeTrue();
+        await tls["server_name"]!.GetValue<string>().Should().BeEqualTo("cdn.example");
+        await tls["insecure"]!.GetValue<bool>().Should().BeTrue();
+        var utls = (tls["utls"] as JsonObject)!;
+        await utls["fingerprint"]!.GetValue<string>().Should().BeEqualTo("chrome");
+    }
+
+    [Test]
+    public async Task Generate_ShadowsocksR_ShouldEmitProtocolAndObfsFields()
+    {
+        var node = CreateNode(EConfigType.ShadowsocksR);
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SsrMethod = "aes-256-cfb",
+            SsrProtocol = "auth_aes128_md5",
+            SsrProtocolParam = "12345:abc",
+            SsrObfs = "tls1.2_ticket_auth",
+            SsrObfsParam = "cdn.example",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("shadowsocksr");
+        await outbound["method"]!.GetValue<string>().Should().BeEqualTo("aes-256-cfb");
+        await outbound["password"]!.GetValue<string>().Should().BeEqualTo("pass");
+        await outbound["protocol"]!.GetValue<string>().Should().BeEqualTo("auth_aes128_md5");
+        await outbound["protocol_param"]!.GetValue<string>().Should().BeEqualTo("12345:abc");
+        await outbound["obfs"]!.GetValue<string>().Should().BeEqualTo("tls1.2_ticket_auth");
+        await outbound["obfs_param"]!.GetValue<string>().Should().BeEqualTo("cdn.example");
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
     [Arguments(EConfigType.Snell)]
     [Arguments(EConfigType.Mieru)]
     [Arguments(EConfigType.GooseRelay)]
+    [Arguments(EConfigType.ShadowTLS)]
+    [Arguments(EConfigType.ShadowsocksR)]
     public async Task GenerateSpeedtestConfig_ShouldIncludeOutboundAndAllowTest(EConfigType configType)
     {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
@@ -283,6 +354,12 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
             SnellMode = "default",
             MieruProtocol = "TCP",
             GooseScriptKeys = "id1",
+            ShadowTlsVersion = 3,
+            ShadowTlsInnerMethod = "2022-blake3-aes-128-gcm",
+            ShadowTlsInnerPassword = "inner-pass",
+            SsrMethod = "aes-256-cfb",
+            SsrProtocol = "origin",
+            SsrObfs = "plain",
         });
         var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
         var testItem = new ServerTestItem

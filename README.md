@@ -35,11 +35,25 @@ config and profile storage. Extract a release over an existing v2rayN install
 | ShadowQUIC | `sq://` / `shadowquic://` | SNI server name, congestion control |
 | Juicity | `juicity://` | Congestion control, pinned certificate chain hash |
 | GooseRelay | `gooserelay://` | Google Apps Script relay, script keys, SNI list, optional Google front address |
+| ShadowTLS | `shadowtls://` | Version 1-3, handshake SNI/fingerprint, inner Shadowsocks method and password |
+| ShadowsocksR | `ssr://` | Method, protocol and obfs with their params, standard base64url link |
+
+ShadowTLS carries another protocol inside its TLS handshake, so a ShadowTLS
+profile holds both layers: the ShadowTLS password, version and handshake
+SNI, plus the inner Shadowsocks method and password. The generated config
+is an inner `shadowsocks` outbound detouring through a `shadowtls`
+outbound. There is no standard ShadowTLS share link, so this client reads
+and writes `shadowtls://<shadowtls-password>@host:port?version=3&sni=example.com&inner-method=2022-blake3-aes-128-gcm&inner-password=<inner-password>#name`
+(on import, `method`/`ss-password` aliases and an `inner=<ss:// link>`
+parameter are also accepted). ShadowsocksR links use the standard
+`ssr://base64url(host:port:protocol:method:obfs:base64url(password)/?obfsparam=…&protoparam=…&remarks=…)`
+form.
 
 Every added protocol works everywhere the built-in ones do:
 
 - **Configuration menu**: Add Snell / Mieru / Sudoku / TrustTunnel / SSH /
-  ShadowQUIC / Juicity / GooseRelay entries with full editor fields
+  ShadowQUIC / Juicity / GooseRelay / ShadowTLS / ShadowsocksR entries with
+  full editor fields
 - **Import**: Ctrl+V clipboard import, QR scan, and subscription updates all
   recognize the new share links instead of dropping them
 - **Export**: share-link generation for every added protocol

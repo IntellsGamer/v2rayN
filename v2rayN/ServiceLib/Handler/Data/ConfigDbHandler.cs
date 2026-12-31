@@ -80,6 +80,8 @@ public static class ConfigDbHandler
             EConfigType.ShadowQUIC => await AddShadowQuicServer(item),
             EConfigType.Juicity => await AddJuicityServer(item),
             EConfigType.GooseRelay => await AddGooseRelayServer(item),
+            EConfigType.ShadowTLS => await AddShadowTlsServer(item),
+            EConfigType.ShadowsocksR => await AddShadowsocksRServer(item),
             EConfigType.MASQUE => await AddMasqueServer(item),
             _ => -1,
         };
@@ -1053,6 +1055,93 @@ public static class ConfigDbHandler
         return 0;
     }
 
+    /// <summary>
+    /// Add or edit a ShadowTLS server. The password field holds the
+    /// ShadowTLS password; the inner Shadowsocks method and password live
+    /// in the protocol extra fields. The TLS handshake fields (SNI,
+    /// fingerprint, allow-insecure) belong to the ShadowTLS outbound.
+    /// </summary>
+    public static async Task<int> AddShadowTlsServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.ShadowTLS;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = string.Empty;
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = Global.StreamSecurity;
+        profileItem.Sni = profileItem.Sni.TrimEx();
+        profileItem.Fingerprint = profileItem.Fingerprint.TrimEx();
+        if (profileItem.Port <= 0)
+        {
+            profileItem.Port = 443;
+        }
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        var version = protocolExtra.ShadowTlsVersion ?? 3;
+        if (!Global.ShadowTlsVersions.Contains(version))
+        {
+            return -1;
+        }
+        var innerMethod = protocolExtra.ShadowTlsInnerMethod?.TrimEx().NullIfEmpty()
+            ?? Global.ShadowTlsDefaultInnerMethod;
+        if (!Global.SsSecuritiesInSingbox.Contains(innerMethod))
+        {
+            return -1;
+        }
+        var innerPassword = protocolExtra.ShadowTlsInnerPassword?.TrimEx().NullIfEmpty();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            ShadowTlsVersion = version,
+            ShadowTlsInnerMethod = innerMethod,
+            ShadowTlsInnerPassword = innerPassword,
+        });
+
+        if (profileItem.Password.IsNullOrEmpty() || innerPassword.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a ShadowsocksR server. Method, protocol and obfs values
+    /// are kept as given; only the defaults for empty protocol and obfs
+    /// are filled in.
+    /// </summary>
+    public static async Task<int> AddShadowsocksRServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.ShadowsocksR;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = string.Empty;
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+        profileItem.Sni = string.Empty;
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        var method = protocolExtra.SsrMethod?.TrimEx().NullIfEmpty();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            SsrMethod = method,
+            SsrProtocol = protocolExtra.SsrProtocol?.TrimEx().NullIfEmpty() ?? "origin",
+            SsrProtocolParam = protocolExtra.SsrProtocolParam?.TrimEx().NullIfEmpty(),
+            SsrObfs = protocolExtra.SsrObfs?.TrimEx().NullIfEmpty() ?? "plain",
+            SsrObfsParam = protocolExtra.SsrObfsParam?.TrimEx().NullIfEmpty(),
+        });
+
+        if (profileItem.Password.IsNullOrEmpty() || method.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
     public static async Task<int> AddMasqueServer(ProfileItem profileItem, bool toFile = true)
     {
         profileItem.ConfigType = EConfigType.MASQUE;
@@ -1801,6 +1890,8 @@ public static class ConfigDbHandler
                 EConfigType.ShadowQUIC => await AddShadowQuicServer(profileItem, false),
                 EConfigType.Juicity => await AddJuicityServer(profileItem, false),
                 EConfigType.GooseRelay => await AddGooseRelayServer(profileItem, false),
+                EConfigType.ShadowTLS => await AddShadowTlsServer(profileItem, false),
+                EConfigType.ShadowsocksR => await AddShadowsocksRServer(profileItem, false),
                 EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                 _ => -1,
             };
@@ -1836,7 +1927,8 @@ public static class ConfigDbHandler
         var useTls = !string.IsNullOrEmpty(profileItem.StreamSecurity)
             || profileItem.ConfigType is EConfigType.Trojan or EConfigType.Hysteria2 or EConfigType.TUIC
                 or EConfigType.Anytls or EConfigType.Naive or EConfigType.MASQUE
-                or EConfigType.TrustTunnel or EConfigType.Juicity or EConfigType.ShadowQUIC;
+                or EConfigType.TrustTunnel or EConfigType.Juicity or EConfigType.ShadowQUIC
+                or EConfigType.ShadowTLS;
         if (useTls && profileItem.Sni.IsNullOrEmpty())
         {
             profileItem.Sni = domain;
@@ -2166,6 +2258,8 @@ public static class ConfigDbHandler
                     EConfigType.ShadowQUIC => await AddShadowQuicServer(profileItem, false),
                     EConfigType.Juicity => await AddJuicityServer(profileItem, false),
                     EConfigType.GooseRelay => await AddGooseRelayServer(profileItem, false),
+                    EConfigType.ShadowTLS => await AddShadowTlsServer(profileItem, false),
+                    EConfigType.ShadowsocksR => await AddShadowsocksRServer(profileItem, false),
                     EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                     EConfigType.PolicyGroup or EConfigType.ProxyChain => await AddServerCommon(profileItem, false),
                     EConfigType.Outbound => await AddCustomOutboundServer(profileItem, true, false),

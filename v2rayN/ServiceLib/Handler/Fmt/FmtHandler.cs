@@ -28,6 +28,8 @@ public class FmtHandler
                 EConfigType.ShadowQUIC => ShadowQuicFmt.ToUri(item),
                 EConfigType.Juicity => JuicityFmt.ToUri(item),
                 EConfigType.GooseRelay => GooseRelayFmt.ToUri(item),
+                EConfigType.ShadowTLS => ShadowTlsFmt.ToUri(item),
+                EConfigType.ShadowsocksR => ShadowsocksRFmt.ToUri(item),
                 _ => null,
             };
 
@@ -136,6 +138,14 @@ public class FmtHandler
             else if (str.StartsWith(Global.ProtocolShares[EConfigType.GooseRelay]))
             {
                 return GooseRelayFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.ShadowTLS]))
+            {
+                return ShadowTlsFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.ShadowsocksR]))
+            {
+                return ShadowsocksRFmt.Resolve(str, out msg);
             }
             else
             {

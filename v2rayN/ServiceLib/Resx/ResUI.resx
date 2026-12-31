@@ -1935,6 +1935,12 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuAddGooseRelayServer" xml:space="preserve">
     <value>Add [GooseRelay]</value>
   </data>
+  <data name="menuAddShadowTlsServer" xml:space="preserve">
+    <value>Add [ShadowTLS]</value>
+  </data>
+  <data name="menuAddShadowsocksRServer" xml:space="preserve">
+    <value>Add [ShadowsocksR]</value>
+  </data>
   <data name="TbPsk" xml:space="preserve">
     <value>PSK</value>
   </data>
@@ -1997,6 +2003,33 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="TbGooseTunnelKey" xml:space="preserve">
     <value>Tunnel Key</value>
+  </data>
+  <data name="TbShadowTlsPassword" xml:space="preserve">
+    <value>ShadowTLS Password</value>
+  </data>
+  <data name="TbShadowTlsVersion" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="TbShadowTlsInnerMethod" xml:space="preserve">
+    <value>Inner Shadowsocks Method</value>
+  </data>
+  <data name="TbShadowTlsInnerPassword" xml:space="preserve">
+    <value>Inner Shadowsocks Password</value>
+  </data>
+  <data name="TbSsrMethod" xml:space="preserve">
+    <value>Method</value>
+  </data>
+  <data name="TbSsrProtocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="TbSsrProtocolParam" xml:space="preserve">
+    <value>Protocol Param</value>
+  </data>
+  <data name="TbSsrObfs" xml:space="preserve">
+    <value>Obfs</value>
+  </data>
+  <data name="TbSsrObfsParam" xml:space="preserve">
+    <value>Obfs Param</value>
   </data>
   <data name="TbFakeIPv6" xml:space="preserve">
     <value>IPv6 FakeIP</value>

@@ -41,6 +41,8 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> AddShadowQuicServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddJuicityServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddGooseRelayServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddShadowTlsServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddShadowsocksRServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddMasqueServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomOutboundServerCmd { get; }
@@ -182,6 +184,14 @@ public partial class MainWindowViewModel : MyReactiveObject
         AddGooseRelayServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AddServerAsync(EConfigType.GooseRelay);
+        });
+        AddShadowTlsServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.ShadowTLS);
+        });
+        AddShadowsocksRServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.ShadowsocksR);
         });
         AddMasqueServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {

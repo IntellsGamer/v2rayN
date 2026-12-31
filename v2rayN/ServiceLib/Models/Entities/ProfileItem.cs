@@ -121,6 +121,25 @@ public class ProfileItem
                 }
 
                 break;
+
+            case EConfigType.ShadowTLS:
+                // Both layers need a password: the ShadowTLS password and
+                // the inner Shadowsocks password.
+                if (Password.IsNullOrEmpty()
+                    || GetProtocolExtra().ShadowTlsInnerPassword.IsNullOrEmpty())
+                {
+                    return false;
+                }
+
+                break;
+
+            case EConfigType.ShadowsocksR:
+                if (Password.IsNullOrEmpty() || GetProtocolExtra().SsrMethod.IsNullOrEmpty())
+                {
+                    return false;
+                }
+
+                break;
         }
 
         if ((ConfigType is EConfigType.VLESS or EConfigType.Trojan)

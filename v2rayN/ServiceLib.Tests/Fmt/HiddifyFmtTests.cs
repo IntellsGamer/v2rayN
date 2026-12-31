@@ -207,4 +207,156 @@ public class HiddifyFmtTests
             await resolved.GetProtocolExtra().GooseSni.Should().BeEqualTo("www.google.com");
         }
     }
+
+    [Test]
+    public async Task ResolveConfig_ShadowTls_ShouldReadBothLayers()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "shadowtls://outer-pass@st.example:8443?version=3&sni=cdn.example&fp=chrome&allow-insecure=1&inner-method=2022-blake3-aes-256-gcm&inner-password=inner-pass#demo",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.ShadowTLS);
+        await resolved.Address.Should().BeEqualTo("st.example");
+        await resolved.Port.Should().BeEqualTo(8443);
+        await resolved.Password.Should().BeEqualTo("outer-pass");
+        await resolved.Sni.Should().BeEqualTo("cdn.example");
+        await resolved.Fingerprint.Should().BeEqualTo("chrome");
+        await resolved.StreamSecurity.Should().BeEqualTo(Global.StreamSecurity);
+        await resolved.GetAllowInsecure().Should().BeTrue();
+        var extra = resolved.GetProtocolExtra();
+        await extra.ShadowTlsVersion.Should().BeEqualTo(3);
+        await extra.ShadowTlsInnerMethod.Should().BeEqualTo("2022-blake3-aes-256-gcm");
+        await extra.ShadowTlsInnerPassword.Should().BeEqualTo("inner-pass");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ResolveConfig_ShadowTlsWithoutVersionOrInnerMethod_ShouldDefault()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "shadowtls://outer-pass@st.example?inner-password=inner-pass#demo", out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.Port.Should().BeEqualTo(443);
+        var extra = resolved.GetProtocolExtra();
+        await extra.ShadowTlsVersion.Should().BeEqualTo(3);
+        await extra.ShadowTlsInnerMethod.Should().BeEqualTo(Global.ShadowTlsDefaultInnerMethod);
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments("shadowtls://outer-pass@st.example:8443?version=3&method=aes-128-gcm&ss-password=inner-pass")]
+    [Arguments("shadowtls://outer-pass@st.example:8443?version=3&inner=ss%3A%2F%2FYWVzLTEyOC1nY206aW5uZXItcGFzcw%40inner.example%3A8388")]
+    public async Task ResolveConfig_ShadowTls_ShouldAcceptInnerAliases(string shareUri)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        var extra = resolved!.GetProtocolExtra();
+        await extra.ShadowTlsInnerMethod.Should().BeEqualTo("aes-128-gcm");
+        await extra.ShadowTlsInnerPassword.Should().BeEqualTo("inner-pass");
+    }
+
+    [Test]
+    public async Task ShadowTlsShareUri_ShouldRoundTrip()
+    {
+        var source = new ProfileItem
+        {
+            ConfigType = EConfigType.ShadowTLS,
+            Remarks = "shadowtls demo",
+            Address = "st.example",
+            Port = 8443,
+            Password = "outer:pass",
+            Sni = "cdn.example",
+            Fingerprint = "chrome",
+            StreamSecurity = Global.StreamSecurity,
+            AllowInsecure = Global.StringTrue,
+        };
+        source.SetProtocolExtra(new ProtocolExtraItem
+        {
+            ShadowTlsVersion = 3,
+            ShadowTlsInnerMethod = "2022-blake3-aes-128-gcm",
+            ShadowTlsInnerPassword = "inner-pass",
+        });
+
+        var uri = FmtHandler.GetShareUri(source);
+        var resolved = FmtHandler.ResolveConfig(uri!, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {uri}, msg: {msg}");
+        await resolved!.Address.Should().BeEqualTo("st.example");
+        await resolved.Port.Should().BeEqualTo(8443);
+        await resolved.Password.Should().BeEqualTo("outer:pass");
+        await resolved.Remarks.Should().BeEqualTo("shadowtls demo");
+        await resolved.Sni.Should().BeEqualTo("cdn.example");
+        await resolved.Fingerprint.Should().BeEqualTo("chrome");
+        await resolved.GetAllowInsecure().Should().BeTrue();
+        var extra = resolved.GetProtocolExtra();
+        await extra.ShadowTlsVersion.Should().BeEqualTo(3);
+        await extra.ShadowTlsInnerMethod.Should().BeEqualTo("2022-blake3-aes-128-gcm");
+        await extra.ShadowTlsInnerPassword.Should().BeEqualTo("inner-pass");
+    }
+
+    [Test]
+    public async Task ResolveConfig_ShadowsocksR_ShouldReadStandardLink()
+    {
+        // ssr.example:8388:auth_aes128_md5:aes-256-cfb:tls1.2_ticket_auth:
+        // base64url(ssr-pass)/?obfsparam=base64url(cdn.example)
+        // &protoparam=base64url(12345:abc)&remarks=base64url(ssr demo)
+        // &group=base64url(group1), the whole payload base64url-encoded.
+        var resolved = FmtHandler.ResolveConfig(
+            "ssr://c3NyLmV4YW1wbGU6ODM4ODphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMzTnlMWEJoYzNNLz9vYmZzcGFyYW09WTJSdUxtVjRZVzF3YkdVJnByb3RvcGFyYW09TVRJek5EVTZZV0pqJnJlbWFya3M9YzNOeUlHUmxiVzgmZ3JvdXA9WjNKdmRYQXg",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.ShadowsocksR);
+        await resolved.Address.Should().BeEqualTo("ssr.example");
+        await resolved.Port.Should().BeEqualTo(8388);
+        await resolved.Password.Should().BeEqualTo("ssr-pass");
+        await resolved.Remarks.Should().BeEqualTo("ssr demo");
+        var extra = resolved.GetProtocolExtra();
+        await extra.SsrMethod.Should().BeEqualTo("aes-256-cfb");
+        await extra.SsrProtocol.Should().BeEqualTo("auth_aes128_md5");
+        await extra.SsrProtocolParam.Should().BeEqualTo("12345:abc");
+        await extra.SsrObfs.Should().BeEqualTo("tls1.2_ticket_auth");
+        await extra.SsrObfsParam.Should().BeEqualTo("cdn.example");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ShadowsocksRShareUri_ShouldRoundTrip()
+    {
+        var source = new ProfileItem
+        {
+            ConfigType = EConfigType.ShadowsocksR,
+            Remarks = "ssr demo",
+            Address = "ssr.example",
+            Port = 8388,
+            Password = "ssr-pass",
+        };
+        source.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SsrMethod = "aes-256-cfb",
+            SsrProtocol = "auth_aes128_md5",
+            SsrProtocolParam = "12345:abc",
+            SsrObfs = "tls1.2_ticket_auth",
+            SsrObfsParam = "cdn.example",
+        });
+
+        var uri = FmtHandler.GetShareUri(source);
+        await uri!.StartsWith("ssr://").Should().BeTrue();
+        var resolved = FmtHandler.ResolveConfig(uri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {uri}, msg: {msg}");
+        await resolved!.Address.Should().BeEqualTo("ssr.example");
+        await resolved.Port.Should().BeEqualTo(8388);
+        await resolved.Password.Should().BeEqualTo("ssr-pass");
+        await resolved.Remarks.Should().BeEqualTo("ssr demo");
+        var extra = resolved.GetProtocolExtra();
+        await extra.SsrMethod.Should().BeEqualTo("aes-256-cfb");
+        await extra.SsrProtocol.Should().BeEqualTo("auth_aes128_md5");
+        await extra.SsrProtocolParam.Should().BeEqualTo("12345:abc");
+        await extra.SsrObfs.Should().BeEqualTo("tls1.2_ticket_auth");
+        await extra.SsrObfsParam.Should().BeEqualTo("cdn.example");
+    }
 }

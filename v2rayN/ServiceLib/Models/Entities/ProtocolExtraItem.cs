@@ -87,6 +87,19 @@ public record ProtocolExtraItem
     public string? GooseScriptKeys { get; init; }
     public string? GooseSni { get; init; }
 
+    // shadowtls; the profile password is the ShadowTLS password, the inner
+    // Shadowsocks outbound carries its own method and password
+    public int? ShadowTlsVersion { get; init; }
+    public string? ShadowTlsInnerMethod { get; init; }
+    public string? ShadowTlsInnerPassword { get; init; }
+
+    // shadowsocksr
+    public string? SsrMethod { get; init; }
+    public string? SsrProtocol { get; init; }
+    public string? SsrProtocolParam { get; init; }
+    public string? SsrObfs { get; init; }
+    public string? SsrObfsParam { get; init; }
+
     // group profile
     public string? GroupType { get; init; }
     public string? ChildItems { get; init; }

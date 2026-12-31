@@ -979,6 +979,24 @@ namespace ServiceLib.Resx {
         }
 
         /// <summary>
+        ///   Gets a localized string similar to Add [ShadowTLS].
+        /// </summary>
+        public static string menuAddShadowTlsServer {
+            get {
+                return ResourceManager.GetString("menuAddShadowTlsServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [ShadowsocksR].
+        /// </summary>
+        public static string menuAddShadowsocksRServer {
+            get {
+                return ResourceManager.GetString("menuAddShadowsocksRServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Gets a localized string similar to PSK.
         /// </summary>
         public static string TbPsk {
@@ -1164,6 +1182,87 @@ namespace ServiceLib.Resx {
         public static string TbGooseTunnelKey {
             get {
                 return ResourceManager.GetString("TbGooseTunnelKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to ShadowTLS Password.
+        /// </summary>
+        public static string TbShadowTlsPassword {
+            get {
+                return ResourceManager.GetString("TbShadowTlsPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Version.
+        /// </summary>
+        public static string TbShadowTlsVersion {
+            get {
+                return ResourceManager.GetString("TbShadowTlsVersion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Inner Shadowsocks Method.
+        /// </summary>
+        public static string TbShadowTlsInnerMethod {
+            get {
+                return ResourceManager.GetString("TbShadowTlsInnerMethod", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Inner Shadowsocks Password.
+        /// </summary>
+        public static string TbShadowTlsInnerPassword {
+            get {
+                return ResourceManager.GetString("TbShadowTlsInnerPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Method.
+        /// </summary>
+        public static string TbSsrMethod {
+            get {
+                return ResourceManager.GetString("TbSsrMethod", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Protocol.
+        /// </summary>
+        public static string TbSsrProtocol {
+            get {
+                return ResourceManager.GetString("TbSsrProtocol", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Protocol Param.
+        /// </summary>
+        public static string TbSsrProtocolParam {
+            get {
+                return ResourceManager.GetString("TbSsrProtocolParam", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Obfs.
+        /// </summary>
+        public static string TbSsrObfs {
+            get {
+                return ResourceManager.GetString("TbSsrObfs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Obfs Param.
+        /// </summary>
+        public static string TbSsrObfsParam {
+            get {
+                return ResourceManager.GetString("TbSsrObfsParam", resourceCulture);
             }
         }
 

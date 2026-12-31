@@ -169,6 +169,14 @@
                                     x:Name="menuAddGooseRelayServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddGooseRelayServer}" />
+                                <MenuItem
+                                    x:Name="menuAddShadowTlsServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddShadowTlsServer}" />
+                                <MenuItem
+                                    x:Name="menuAddShadowsocksRServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddShadowsocksRServer}" />
                             </MenuItem>
                         </Menu>
                         <Separator />

@@ -204,6 +204,13 @@ public class Outbound4Sbox : BaseServer4Sbox
     public string? tunnel_key { get; set; }
     public string? google_host { get; set; }
     public List<string>? sni { get; set; }
+
+    // shadowsocksr; "obfs" itself is declared on DialFields4Sbox as a
+    // JsonNode because hysteria2 carries an object there and
+    // shadowsocksr a plain string
+    public string? protocol { get; set; }
+    public string? protocol_param { get; set; }
+    public string? obfs_param { get; set; }
 }
 
 public class MieruPortBinding4Sbox
@@ -414,7 +421,11 @@ public abstract class DialFields4Sbox
     public Tls4Sbox? tls { get; set; }
     public Multiplex4Sbox? multiplex { get; set; }
     public Transport4Sbox? transport { get; set; }
-    public HyObfs4Sbox? obfs { get; set; }
+
+    // "obfs" is an object for hysteria2 and a plain string for
+    // shadowsocksr; a single JsonNode property carries both shapes, the
+    // same approach as "version" and "network" on Outbound4Sbox.
+    public JsonNode? obfs { get; set; }
     public HyRealm4Sbox? realm { get; set; }
 }
 
