@@ -218,8 +218,60 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     }
 
     [Test]
+    public async Task Generate_GooseRelay_ShouldEmitScriptKeysAndNoServerFields()
+    {
+        var node = CreateNode(EConfigType.GooseRelay);
+        node.Address = "216.239.38.120";
+        node.Port = 443;
+        node.Password = "tunnelkey";
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            GooseScriptKeys = "id1,id2",
+            GooseSni = "www.google.com,mail.google.com",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("gooserelay");
+        await outbound["tunnel_key"]!.GetValue<string>().Should().BeEqualTo("tunnelkey");
+        await outbound["google_host"]!.GetValue<string>().Should().BeEqualTo("216.239.38.120:443");
+        var scriptKeys = (outbound["script_keys"] as JsonArray)!;
+        await scriptKeys.Count.Should().BeEqualTo(2);
+        await scriptKeys[0]!.GetValue<string>().Should().BeEqualTo("id1");
+        await scriptKeys[1]!.GetValue<string>().Should().BeEqualTo("id2");
+        var sni = (outbound["sni"] as JsonArray)!;
+        await sni[0]!.GetValue<string>().Should().BeEqualTo("www.google.com");
+        await (outbound["server"] == null).Should().BeTrue();
+        await (outbound["server_port"] == null).Should().BeTrue();
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_GooseRelayEmptyAddress_ShouldOmitGoogleHost()
+    {
+        var node = CreateNode(EConfigType.GooseRelay);
+        node.Address = string.Empty;
+        node.Port = 443;
+        node.Password = "tunnelkey";
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            GooseScriptKeys = "id1",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("gooserelay");
+        await (outbound["google_host"] == null).Should().BeTrue();
+        await (outbound["sni"] == null).Should().BeTrue();
+        await (outbound["server"] == null).Should().BeTrue();
+        await (outbound["server_port"] == null).Should().BeTrue();
+    }
+
+    [Test]
     [Arguments(EConfigType.Snell)]
     [Arguments(EConfigType.Mieru)]
+    [Arguments(EConfigType.GooseRelay)]
     public async Task GenerateSpeedtestConfig_ShouldIncludeOutboundAndAllowTest(EConfigType configType)
     {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
@@ -230,6 +282,7 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
             SnellVersion = 6,
             SnellMode = "default",
             MieruProtocol = "TCP",
+            GooseScriptKeys = "id1",
         });
         var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
         var testItem = new ServerTestItem

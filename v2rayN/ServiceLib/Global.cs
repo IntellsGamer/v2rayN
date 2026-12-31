@@ -260,7 +260,8 @@ public class Global
         { EConfigType.TrustTunnel, "trusttunnel://" },
         { EConfigType.SSH, "ssh://" },
         { EConfigType.ShadowQUIC, "sq://" },
-        { EConfigType.Juicity, "juicity://" }
+        { EConfigType.Juicity, "juicity://" },
+        { EConfigType.GooseRelay, "gooserelay://" }
     };
 
     public static readonly Dictionary<EConfigType, string> ProtocolTypes = new()
@@ -284,6 +285,7 @@ public class Global
         { EConfigType.SSH, "ssh" },
         { EConfigType.ShadowQUIC, "shadowquic" },
         { EConfigType.Juicity, "juicity" },
+        { EConfigType.GooseRelay, "gooserelay" },
     };
 
     public static readonly List<string> VmessSecurities =
@@ -416,6 +418,7 @@ public class Global
         EConfigType.SSH,
         EConfigType.ShadowQUIC,
         EConfigType.Juicity,
+        EConfigType.GooseRelay,
         EConfigType.WireGuard,
         EConfigType.MASQUE,
         EConfigType.SOCKS,

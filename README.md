@@ -34,11 +34,12 @@ config and profile storage. Extract a release over an existing v2rayN install
 | SSH | `ssh://` | Password or private-key auth, host key pinning |
 | ShadowQUIC | `sq://` / `shadowquic://` | SNI server name, congestion control |
 | Juicity | `juicity://` | Congestion control, pinned certificate chain hash |
+| GooseRelay | `gooserelay://` | Google Apps Script relay, script keys, SNI list, optional Google front address |
 
 Every added protocol works everywhere the built-in ones do:
 
 - **Configuration menu**: Add Snell / Mieru / Sudoku / TrustTunnel / SSH /
-  ShadowQUIC / Juicity entries with full editor fields
+  ShadowQUIC / Juicity / GooseRelay entries with full editor fields
 - **Import**: Ctrl+V clipboard import, QR scan, and subscription updates all
   recognize the new share links instead of dropping them
 - **Export**: share-link generation for every added protocol

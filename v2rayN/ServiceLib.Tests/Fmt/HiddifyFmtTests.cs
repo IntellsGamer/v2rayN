@@ -118,4 +118,93 @@ public class HiddifyFmtTests
         await resolved.GetAllowInsecure().Should().BeTrue();
         await resolved.GetProtocolExtra().JuicityPinnedCertSha.Should().BeEqualTo("abcd");
     }
+
+    [Test]
+    public async Task ResolveConfig_GooseRelay_ShouldReadFullLink()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "gooserelay://tunnelkey@216.239.38.120:443?script=id1,id2&sni=www.google.com,mail.google.com#demo",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.GooseRelay);
+        await resolved.Address.Should().BeEqualTo("216.239.38.120");
+        await resolved.Port.Should().BeEqualTo(443);
+        await resolved.Password.Should().BeEqualTo("tunnelkey");
+        await resolved.Remarks.Should().BeEqualTo("demo");
+        var extra = resolved.GetProtocolExtra();
+        await extra.GooseScriptKeys.Should().BeEqualTo("id1,id2");
+        await extra.GooseSni.Should().BeEqualTo("www.google.com,mail.google.com");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ResolveConfig_GooseRelayEmptyHost_ShouldDefaultPortAndStayValid()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "gooserelay://tunnelkey@?script=id1#demo", out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.Address.Should().BeEqualTo(string.Empty);
+        await resolved.Port.Should().BeEqualTo(443);
+        await resolved.Password.Should().BeEqualTo("tunnelkey");
+        await resolved.GetProtocolExtra().GooseScriptKeys.Should().BeEqualTo("id1");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ResolveConfig_GooseRelayScriptUrl_ShouldExtractDeploymentId()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "gooserelay://tunnelkey@?script=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAKfycXYZ%2Fexec,id2",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.GetProtocolExtra().GooseScriptKeys.Should().BeEqualTo("AKfycXYZ,id2");
+    }
+
+    [Test]
+    [Arguments("gooserelay://@?script_keys=id1&key=tunnelkey&google_host=216.239.38.120")]
+    [Arguments("gooserelay://@?script=id1&tunnel_key=tunnelkey&google_host=216.239.38.120:8443")]
+    public async Task ResolveConfig_GooseRelay_ShouldAcceptQueryAliases(string shareUri)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        await resolved!.Password.Should().BeEqualTo("tunnelkey");
+        await resolved.Address.Should().BeEqualTo("216.239.38.120");
+        await resolved.GetProtocolExtra().GooseScriptKeys.Should().BeEqualTo("id1");
+    }
+
+    [Test]
+    public async Task GooseRelayShareUri_ShouldRoundTripWithAndWithoutHost()
+    {
+        foreach (var address in new[] { "216.239.38.120", string.Empty })
+        {
+            var source = new ProfileItem
+            {
+                ConfigType = EConfigType.GooseRelay,
+                Remarks = "goose demo",
+                Address = address,
+                Port = 443,
+                Password = "tunnelkey",
+            };
+            source.SetProtocolExtra(new ProtocolExtraItem
+            {
+                GooseScriptKeys = "id1,id2",
+                GooseSni = "www.google.com",
+            });
+
+            var uri = FmtHandler.GetShareUri(source);
+            var resolved = FmtHandler.ResolveConfig(uri!, out var msg);
+
+            await resolved.Should().NotBeNull().Because($"uri: {uri}, msg: {msg}");
+            await resolved!.Address.Should().BeEqualTo(address);
+            await resolved.Port.Should().BeEqualTo(443);
+            await resolved.Password.Should().BeEqualTo("tunnelkey");
+            await resolved.Remarks.Should().BeEqualTo("goose demo");
+            await resolved.GetProtocolExtra().GooseScriptKeys.Should().BeEqualTo("id1,id2");
+            await resolved.GetProtocolExtra().GooseSni.Should().BeEqualTo("www.google.com");
+        }
+    }
 }

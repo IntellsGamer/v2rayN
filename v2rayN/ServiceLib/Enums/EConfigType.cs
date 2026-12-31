@@ -23,6 +23,7 @@ public enum EConfigType
     SSH = 19,
     ShadowQUIC = 20,
     Juicity = 21,
+    GooseRelay = 22,
     PolicyGroup = 101,
     ProxyChain = 102,
 }

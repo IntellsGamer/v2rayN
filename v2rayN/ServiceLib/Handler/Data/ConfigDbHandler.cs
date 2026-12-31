@@ -79,6 +79,7 @@ public static class ConfigDbHandler
             EConfigType.SSH => await AddSshServer(item),
             EConfigType.ShadowQUIC => await AddShadowQuicServer(item),
             EConfigType.Juicity => await AddJuicityServer(item),
+            EConfigType.GooseRelay => await AddGooseRelayServer(item),
             EConfigType.MASQUE => await AddMasqueServer(item),
             _ => -1,
         };
@@ -1015,6 +1016,43 @@ public static class ConfigDbHandler
         return 0;
     }
 
+    /// <summary>
+    /// Add or edit a GooseRelay server. The password field holds the tunnel
+    /// key; the address is the optional Google front address and may be
+    /// empty, in which case the core uses its default.
+    /// </summary>
+    public static async Task<int> AddGooseRelayServer(ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.GooseRelay;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = string.Empty;
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+        profileItem.Sni = string.Empty;
+        if (profileItem.Port <= 0)
+        {
+            profileItem.Port = 443;
+        }
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        var scriptKeys = GooseRelayFmt.NormalizeList(protocolExtra.GooseScriptKeys, extractScriptIds: true);
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            GooseScriptKeys = scriptKeys,
+            GooseSni = GooseRelayFmt.NormalizeList(protocolExtra.GooseSni, extractScriptIds: false),
+        });
+
+        if (profileItem.Password.IsNullOrEmpty() || scriptKeys.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
     public static async Task<int> AddMasqueServer(ProfileItem profileItem, bool toFile = true)
     {
         profileItem.ConfigType = EConfigType.MASQUE;
@@ -1762,6 +1800,7 @@ public static class ConfigDbHandler
                 EConfigType.SSH => await AddSshServer(profileItem, false),
                 EConfigType.ShadowQUIC => await AddShadowQuicServer(profileItem, false),
                 EConfigType.Juicity => await AddJuicityServer(profileItem, false),
+                EConfigType.GooseRelay => await AddGooseRelayServer(profileItem, false),
                 EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                 _ => -1,
             };
@@ -2126,6 +2165,7 @@ public static class ConfigDbHandler
                     EConfigType.SSH => await AddSshServer(profileItem, false),
                     EConfigType.ShadowQUIC => await AddShadowQuicServer(profileItem, false),
                     EConfigType.Juicity => await AddJuicityServer(profileItem, false),
+                    EConfigType.GooseRelay => await AddGooseRelayServer(profileItem, false),
                     EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                     EConfigType.PolicyGroup or EConfigType.ProxyChain => await AddServerCommon(profileItem, false),
                     EConfigType.Outbound => await AddCustomOutboundServer(profileItem, true, false),

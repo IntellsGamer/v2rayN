@@ -83,6 +83,10 @@ public record ProtocolExtraItem
     // juicity
     public string? JuicityPinnedCertSha { get; init; }
 
+    // gooserelay; both are comma-joined lists
+    public string? GooseScriptKeys { get; init; }
+    public string? GooseSni { get; init; }
+
     // group profile
     public string? GroupType { get; init; }
     public string? ChildItems { get; init; }

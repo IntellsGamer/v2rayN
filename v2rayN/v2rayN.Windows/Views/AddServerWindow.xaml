@@ -1530,6 +1530,57 @@
                             Style="{StaticResource DefTextBox}" />
                     </Grid>
 
+                    <Grid
+                        x:Name="gridGooseRelay"
+                        Grid.Row="2"
+                        Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbGooseTunnelKey}" />
+                        <TextBox
+                            x:Name="txtId22"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbGooseScriptKeys}" />
+                        <TextBox
+                            x:Name="txtGooseScriptKeys22"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbGooseSni}" />
+                        <TextBox
+                            x:Name="txtGooseSni22"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+                    </Grid>
+
                     <Grid x:Name="gridMux" Grid.Row="3">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="220" />

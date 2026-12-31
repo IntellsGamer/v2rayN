@@ -26,6 +26,7 @@ public class FmtHandlerTests
         [EConfigType.SSH] = CreateSshProfile,
         [EConfigType.ShadowQUIC] = CreateShadowQuicProfile,
         [EConfigType.Juicity] = CreateJuicityProfile,
+        [EConfigType.GooseRelay] = CreateGooseRelayProfile,
     };
 
     [Test]
@@ -356,6 +357,21 @@ public class FmtHandlerTests
         var sourceExtra = source.GetProtocolExtra();
         await extra.CongestionControl.Should().BeEqualTo(sourceExtra.CongestionControl);
         await extra.JuicityPinnedCertSha.Should().BeEqualTo(sourceExtra.JuicityPinnedCertSha);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_GooseRelay_ShouldRoundTripFields()
+    {
+        var source = CreateGooseRelayProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.GooseScriptKeys.Should().BeEqualTo(sourceExtra.GooseScriptKeys);
+        await extra.GooseSni.Should().BeEqualTo(sourceExtra.GooseSni);
     }
 
     [Test]
@@ -814,6 +830,26 @@ public class FmtHandlerTests
         {
             CongestionControl = "bbr",
             JuicityPinnedCertSha = "0123456789abcdef",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateGooseRelayProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.GooseRelay,
+            Remarks = "gooserelay demo",
+            Address = "216.239.38.120",
+            Port = 443,
+            Password = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            GooseScriptKeys = "AKfycDemo1,AKfycDemo2",
+            GooseSni = "www.google.com,mail.google.com",
         });
 
         return item;

@@ -203,6 +203,12 @@ public partial class AddServerWindow
                             this.Bind(ViewModel, vm => vm.CongestionControl, v => v.cmbCongestionControl21.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.JuicityPinnedCertSha, v => v.txtJuicityPinnedCertSha21.Text).DisposeWith(currentTypeDisposables);
                             break;
+
+                        case EConfigType.GooseRelay:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId22.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.GooseScriptKeys, v => v.txtGooseScriptKeys22.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.GooseSni, v => v.txtGooseSni22.Text).DisposeWith(currentTypeDisposables);
+                            break;
                     }
                 })
                 .DisposeWith(disposables);
@@ -487,6 +493,17 @@ public partial class AddServerWindow
                 }
 
                 cmbCongestionControl21.ItemsSource = Global.TuicCongestionControls;
+                break;
+
+            case EConfigType.GooseRelay:
+                gridGooseRelay.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
                 break;
         }
 

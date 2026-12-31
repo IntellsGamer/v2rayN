@@ -462,6 +462,25 @@ public partial class CoreConfigSingboxService
                         outbound.pinned_certchain_sha256 = protocolExtra.JuicityPinnedCertSha.NullIfEmpty();
                         break;
                     }
+                case EConfigType.GooseRelay:
+                    {
+                        // The gooserelay outbound has no server fields; the
+                        // optional Google front address goes in google_host.
+                        outbound.server = null;
+                        outbound.server_port = null;
+                        outbound.script_keys = Utils.String2List(protocolExtra.GooseScriptKeys)
+                            ?.Select(s => s.TrimEx()).Where(s => s.IsNotEmpty()).ToList()
+                            is { Count: > 0 } scriptKeys ? scriptKeys : null;
+                        outbound.tunnel_key = _node.Password;
+                        // google_host is a host:port dial address.
+                        outbound.google_host = _node.Address.IsNotEmpty()
+                            ? $"{(Utils.IsIpv6(_node.Address) ? $"[{_node.Address}]" : _node.Address)}:{(_node.Port > 0 ? _node.Port : 443)}"
+                            : null;
+                        outbound.sni = Utils.String2List(protocolExtra.GooseSni)
+                            ?.Select(s => s.TrimEx()).Where(s => s.IsNotEmpty()).ToList()
+                            is { Count: > 0 } sniList ? sniList : null;
+                        break;
+                    }
             }
 
             FillOutboundTls(outbound);
@@ -583,7 +602,7 @@ public partial class CoreConfigSingboxService
             // carries its server name in the outbound server_name field instead.
             if (_node.ConfigType is EConfigType.Shadowsocks or EConfigType.SOCKS or EConfigType.WireGuard
                 or EConfigType.Snell or EConfigType.Mieru or EConfigType.Sudoku
-                or EConfigType.SSH or EConfigType.ShadowQUIC)
+                or EConfigType.SSH or EConfigType.ShadowQUIC or EConfigType.GooseRelay)
             {
                 return;
             }

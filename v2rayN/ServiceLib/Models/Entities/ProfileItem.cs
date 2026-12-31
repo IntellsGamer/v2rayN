@@ -71,7 +71,16 @@ public class ProfileItem
             return true;
         }
 
-        if (Address.IsNullOrEmpty() || Port is <= 0 or >= 65536)
+        // GooseRelay dials a Google front address; an empty address means
+        // the core default, so only the port is required.
+        if ((Address.IsNullOrEmpty() && ConfigType != EConfigType.GooseRelay)
+            || Port is <= 0 or >= 65536)
+        {
+            return false;
+        }
+
+        if (ConfigType == EConfigType.GooseRelay
+            && (Password.IsNullOrEmpty() || GetProtocolExtra().GooseScriptKeys.IsNullOrEmpty()))
         {
             return false;
         }

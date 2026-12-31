@@ -59,6 +59,7 @@
                         <MenuItem x:Name="menuAddSshServer" Header="{x:Static resx:ResUI.menuAddSshServer}" />
                         <MenuItem x:Name="menuAddShadowQuicServer" Header="{x:Static resx:ResUI.menuAddShadowQuicServer}" />
                         <MenuItem x:Name="menuAddJuicityServer" Header="{x:Static resx:ResUI.menuAddJuicityServer}" />
+                        <MenuItem x:Name="menuAddGooseRelayServer" Header="{x:Static resx:ResUI.menuAddGooseRelayServer}" />
                     </MenuItem>
 
                     <MenuItem Header="{x:Static resx:ResUI.menuSubscription}">

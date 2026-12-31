@@ -139,6 +139,12 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial string JuicityPinnedCertSha { get; set; }
 
     [Reactive]
+    public partial string GooseScriptKeys { get; set; }
+
+    [Reactive]
+    public partial string GooseSni { get; set; }
+
+    [Reactive]
     public partial string HttpHeadersJson { get; set; }
 
     [Reactive]
@@ -532,6 +538,8 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         SshPrivateKey = protocolExtra.SshPrivateKey ?? string.Empty;
         SshHostKey = protocolExtra.SshHostKey ?? string.Empty;
         JuicityPinnedCertSha = protocolExtra.JuicityPinnedCertSha ?? string.Empty;
+        GooseScriptKeys = protocolExtra.GooseScriptKeys ?? string.Empty;
+        GooseSni = protocolExtra.GooseSni ?? string.Empty;
         HttpHeadersJson = protocolExtra.HttpHeaders ?? string.Empty;
         Hy2RealmUrl = protocolExtra.Hy2RealmUrl ?? string.Empty;
         GeckoMinPacketSize = protocolExtra.GeckoMinPacketSize.ToInt();
@@ -606,10 +614,16 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             return;
         }
 
-        if (SelectedSource.Address.IsNullOrEmpty())
+        // GooseRelay may leave the Google front address empty; the core
+        // then uses its default.
+        if (SelectedSource.Address.IsNullOrEmpty() && SelectedSource.ConfigType != EConfigType.GooseRelay)
         {
             NoticeManager.Instance.Enqueue(ResUI.FillServerAddress);
             return;
+        }
+        if (SelectedSource.ConfigType == EConfigType.GooseRelay && SelectedSource.Port <= 0)
+        {
+            SelectedSource.Port = 443;
         }
         var port = SelectedSource.Port.ToString();
         if (port.IsNullOrEmpty() || !Utils.IsNumeric(port)
@@ -706,6 +720,8 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             SshPrivateKey = SshPrivateKey.NullIfEmpty(),
             SshHostKey = SshHostKey.NullIfEmpty(),
             JuicityPinnedCertSha = JuicityPinnedCertSha.NullIfEmpty(),
+            GooseScriptKeys = GooseScriptKeys.NullIfEmpty(),
+            GooseSni = GooseSni.NullIfEmpty(),
             Hy2RealmUrl = realm?.ToUri().NullIfEmpty(),
             GeckoMinPacketSize = GeckoMinPacketSize > 0 ? GeckoMinPacketSize.ToString() : null,
             GeckoMaxPacketSize = GeckoMaxPacketSize > 0 ? GeckoMaxPacketSize.ToString() : null,

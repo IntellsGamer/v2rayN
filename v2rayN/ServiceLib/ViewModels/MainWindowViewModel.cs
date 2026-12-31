@@ -40,6 +40,7 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> AddSshServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddShadowQuicServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddJuicityServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddGooseRelayServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddMasqueServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomOutboundServerCmd { get; }
@@ -177,6 +178,10 @@ public partial class MainWindowViewModel : MyReactiveObject
         AddJuicityServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AddServerAsync(EConfigType.Juicity);
+        });
+        AddGooseRelayServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.GooseRelay);
         });
         AddMasqueServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {

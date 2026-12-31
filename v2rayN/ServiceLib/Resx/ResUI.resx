@@ -1932,6 +1932,9 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuAddJuicityServer" xml:space="preserve">
     <value>Add [Juicity]</value>
   </data>
+  <data name="menuAddGooseRelayServer" xml:space="preserve">
+    <value>Add [GooseRelay]</value>
+  </data>
   <data name="TbPsk" xml:space="preserve">
     <value>PSK</value>
   </data>
@@ -1985,6 +1988,15 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="TbJuicityPinnedCertSha" xml:space="preserve">
     <value>Pinned Cert SHA256</value>
+  </data>
+  <data name="TbGooseScriptKeys" xml:space="preserve">
+    <value>Script Keys (comma separated)</value>
+  </data>
+  <data name="TbGooseSni" xml:space="preserve">
+    <value>SNI (comma separated)</value>
+  </data>
+  <data name="TbGooseTunnelKey" xml:space="preserve">
+    <value>Tunnel Key</value>
   </data>
   <data name="TbFakeIPv6" xml:space="preserve">
     <value>IPv6 FakeIP</value>

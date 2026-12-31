@@ -198,6 +198,12 @@ public class Outbound4Sbox : BaseServer4Sbox
     public bool? zero_rtt_handshake { get; set; }
     public string? pinned_certchain_sha256 { get; set; }
     public JsonNode? underlay { get; set; }
+
+    // gooserelay
+    public List<string>? script_keys { get; set; }
+    public string? tunnel_key { get; set; }
+    public string? google_host { get; set; }
+    public List<string>? sni { get; set; }
 }
 
 public class MieruPortBinding4Sbox

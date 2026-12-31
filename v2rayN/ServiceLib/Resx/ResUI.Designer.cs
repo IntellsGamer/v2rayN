@@ -970,6 +970,15 @@ namespace ServiceLib.Resx {
         }
 
         /// <summary>
+        ///   Gets a localized string similar to Add [GooseRelay].
+        /// </summary>
+        public static string menuAddGooseRelayServer {
+            get {
+                return ResourceManager.GetString("menuAddGooseRelayServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Gets a localized string similar to PSK.
         /// </summary>
         public static string TbPsk {
@@ -1128,6 +1137,33 @@ namespace ServiceLib.Resx {
         public static string TbJuicityPinnedCertSha {
             get {
                 return ResourceManager.GetString("TbJuicityPinnedCertSha", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Script Keys (comma separated).
+        /// </summary>
+        public static string TbGooseScriptKeys {
+            get {
+                return ResourceManager.GetString("TbGooseScriptKeys", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to SNI (comma separated).
+        /// </summary>
+        public static string TbGooseSni {
+            get {
+                return ResourceManager.GetString("TbGooseSni", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Tunnel Key.
+        /// </summary>
+        public static string TbGooseTunnelKey {
+            get {
+                return ResourceManager.GetString("TbGooseTunnelKey", resourceCulture);
             }
         }
 

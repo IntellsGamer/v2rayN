@@ -165,6 +165,10 @@
                                     x:Name="menuAddJuicityServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddJuicityServer}" />
+                                <MenuItem
+                                    x:Name="menuAddGooseRelayServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddGooseRelayServer}" />
                             </MenuItem>
                         </Menu>
                         <Separator />
