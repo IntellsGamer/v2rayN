@@ -171,12 +171,31 @@ public class UpdateService(DownloadService downloadService, Config config, Func<
 
         try
         {
+            SemanticVersion? curVersion = null;
+            if (checkOnly && type != ECoreType.v2rayN)
+            {
+                // Probe the installed core first: a failed probe must not be
+                // mistaken for an old version and offer an update. A missing
+                // core still returns version zero so installation is offered.
+                curVersion = await CoreInfoManager.Instance.RefreshCoreVersion(type, cancellationToken, throwOnError: true);
+            }
+
             var result = await GetRemoteVersion(type, preRelease, cancellationToken);
             if (!result.Success || result.Version is null)
             {
                 return result;
             }
-            return await ParseDownloadUrl(type, result, cancellationToken, checkOnly);
+
+            // A core locked to a maximum version is never offered a newer
+            // stock release, regardless of what the remote lookup returned.
+            var lockedMaxVersion = CoreInfoManager.Instance.GetCoreInfo(type)?.LockedMaxVersion;
+            if (lockedMaxVersion != null && result.Version > lockedMaxVersion)
+            {
+                var message = string.Format(ResUI.IsLatestCore, type, lockedMaxVersion.ToStandardVersionString("v"));
+                return new UpdateResult(false, message);
+            }
+
+            return await ParseDownloadUrl(type, result, cancellationToken, checkOnly, curVersion);
         }
         catch (Exception ex)
         {
@@ -226,7 +245,7 @@ public class UpdateService(DownloadService downloadService, Config config, Func<
         }
     }
 
-    private async Task<UpdateResult> ParseDownloadUrl(ECoreType type, UpdateResult result, CancellationToken cancellationToken, bool checkOnly)
+    private async Task<UpdateResult> ParseDownloadUrl(ECoreType type, UpdateResult result, CancellationToken cancellationToken, bool checkOnly, SemanticVersion? probedVersion = null)
     {
         try
         {
@@ -243,7 +262,7 @@ public class UpdateService(DownloadService downloadService, Config config, Func<
                 case ECoreType.v2fly_v5:
                 case ECoreType.mihomo:
                     {
-                        curVersion = await CoreInfoManager.Instance.RefreshCoreVersion(type, cancellationToken, throwOnError: checkOnly);
+                        curVersion = probedVersion ?? await CoreInfoManager.Instance.RefreshCoreVersion(type, cancellationToken, throwOnError: checkOnly);
                         message = string.Format(ResUI.IsLatestCore, type, curVersion.ToStandardVersionString("v"));
                         url = string.Format(coreUrl, version);
                         break;
@@ -251,7 +270,7 @@ public class UpdateService(DownloadService downloadService, Config config, Func<
 
                 case ECoreType.sing_box:
                     {
-                        curVersion = await CoreInfoManager.Instance.RefreshCoreVersion(type, cancellationToken, throwOnError: checkOnly);
+                        curVersion = probedVersion ?? await CoreInfoManager.Instance.RefreshCoreVersion(type, cancellationToken, throwOnError: checkOnly);
                         message = string.Format(ResUI.IsLatestCore, type, curVersion.ToStandardVersionString("v"));
                         url = string.Format(coreUrl, version, version.ToString().RemovePrefix("v"));
                         break;
