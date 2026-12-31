@@ -1750,6 +1750,362 @@
                             Style="{StaticResource DefTextBox}" />
                     </Grid>
 
+                    <Grid
+                        x:Name="gridDnstt"
+                        Grid.Row="2"
+                        Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsttPubkey}" />
+                        <TextBox
+                            x:Name="txtId25"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsResolvers}" />
+                        <TextBox
+                            x:Name="txtDnsResolvers25"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsSmartPool}" />
+                        <ToggleButton
+                            x:Name="togDnsSmartPool25"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsttRecordType}" />
+                        <ComboBox
+                            x:Name="cmbDnsttRecordType25"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True"
+                            Style="{StaticResource DefComboBox}" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsttUtls}" />
+                        <TextBox
+                            x:Name="txtDnsttUtls25"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="5"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsttMtu}" />
+                        <TextBox
+                            x:Name="txtDnsttMtu25"
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="6"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsttRps}" />
+                        <TextBox
+                            x:Name="txtDnsttRps25"
+                            Grid.Row="6"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="7"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsttCompat}" />
+                        <ToggleButton
+                            x:Name="togDnsttCompat25"
+                            Grid.Row="7"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="8"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsSocksUsername}" />
+                        <TextBox
+                            x:Name="txtDnsSocksUsername25"
+                            Grid.Row="8"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="9"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsSocksPassword}" />
+                        <TextBox
+                            x:Name="txtDnsSocksPassword25"
+                            Grid.Row="9"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridMasterDns"
+                        Grid.Row="2"
+                        Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbMasterDnsKey}" />
+                        <TextBox
+                            x:Name="txtId26"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsResolvers}" />
+                        <TextBox
+                            x:Name="txtDnsResolvers26"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsSmartPool}" />
+                        <ToggleButton
+                            x:Name="togDnsSmartPool26"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbMasterDnsEncryption}" />
+                        <ComboBox
+                            x:Name="cmbMasterDnsEncryption26"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True"
+                            Style="{StaticResource DefComboBox}" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbMasterDnsMode}" />
+                        <ComboBox
+                            x:Name="cmbMasterDnsMode26"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True"
+                            Style="{StaticResource DefComboBox}" />
+
+                        <TextBlock
+                            Grid.Row="5"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbMasterDnsBalancing}" />
+                        <ComboBox
+                            x:Name="cmbMasterDnsBalancing26"
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True"
+                            Style="{StaticResource DefComboBox}" />
+
+                        <TextBlock
+                            Grid.Row="6"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbMasterDnsPacketDuplication}" />
+                        <TextBox
+                            x:Name="txtMasterDnsPacketDuplication26"
+                            Grid.Row="6"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="7"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsSocksUsername}" />
+                        <TextBox
+                            x:Name="txtDnsSocksUsername26"
+                            Grid.Row="7"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="8"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsSocksPassword}" />
+                        <TextBox
+                            x:Name="txtDnsSocksPassword26"
+                            Grid.Row="8"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridSoar"
+                        Grid.Row="2"
+                        Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbSoarPublicKey}" />
+                        <TextBox
+                            x:Name="txtId27"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsResolvers}" />
+                        <TextBox
+                            x:Name="txtDnsResolvers27"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbDnsSmartPool}" />
+                        <ToggleButton
+                            x:Name="togDnsSmartPool27"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbSoarTcp}" />
+                        <ComboBox
+                            x:Name="cmbSoarTcp27"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True"
+                            Style="{StaticResource DefComboBox}" />
+                    </Grid>
+
                     <Grid x:Name="gridMux" Grid.Row="3">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="220" />

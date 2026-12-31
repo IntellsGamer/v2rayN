@@ -55,14 +55,32 @@ public partial class CoreConfigSingboxService
     /// All outbounds one profile expands to. Most profiles are a single
     /// outbound; a ShadowTLS profile is two: the inner Shadowsocks
     /// outbound under the profile tag, detouring through a companion
-    /// ShadowTLS outbound. The companion tag carries a prefix instead of
-    /// a suffix so selector and chain tag matching, which key on tags
+    /// ShadowTLS outbound. A DNSTT profile, and a MasterDNS profile in
+    /// tcp mode, are two as well: the tunnel server forwards every
+    /// connection to one fixed service, so a SOCKS outbound under the
+    /// profile tag detours through the companion tunnel outbound and
+    /// names each destination. The companion tag carries a prefix instead
+    /// of a suffix so selector and chain tag matching, which key on tags
     /// starting with the profile tag, never pick the companion up as a
     /// selectable proxy of its own.
     /// </summary>
     private List<BaseServer4Sbox> BuildProxyOutbounds(string baseTagName = Global.ProxyTag)
     {
         var outbound = BuildProxyOutbound(baseTagName);
+        if (_node.ConfigType == EConfigType.DNSTT
+            || (_node.ConfigType == EConfigType.MasterDNS
+                && _node.GetProtocolExtra().MasterDnsMode == "tcp"))
+        {
+            var tunnelTag = $"{Global.ProtocolTypes[_node.ConfigType]}-{baseTagName}";
+            outbound.detour = tunnelTag;
+            var tunnel = new Outbound4Sbox
+            {
+                type = Global.ProtocolTypes[_node.ConfigType],
+                tag = tunnelTag,
+            };
+            FillDnsTunnelOutbound(tunnel);
+            return [outbound, tunnel];
+        }
         if (_node.ConfigType != EConfigType.ShadowTLS)
         {
             return [outbound];
@@ -553,6 +571,34 @@ public partial class CoreConfigSingboxService
                         outbound.obfs_param = protocolExtra.SsrObfsParam.NullIfEmpty();
                         break;
                     }
+                case EConfigType.DNSTT:
+                case EConfigType.MasterDNS when protocolExtra.MasterDnsMode == "tcp":
+                    {
+                        // The outbound under the profile tag is the backend
+                        // SOCKS outbound; BuildProxyOutbounds adds the
+                        // companion tunnel outbound and points this
+                        // outbound's detour at it. The server address is
+                        // not dialed: the tunnel server decides where the
+                        // connection goes, the SOCKS handshake names the
+                        // destination.
+                        outbound.type = Global.ProtocolTypes[EConfigType.SOCKS];
+                        outbound.server = "127.0.0.1";
+                        outbound.server_port = 1080;
+                        outbound.version = JsonValue.Create("5");
+                        if (_node.Username.IsNotEmpty()
+                            && protocolExtra.DnsSocksPassword.IsNotEmpty())
+                        {
+                            outbound.username = _node.Username;
+                            outbound.password = protocolExtra.DnsSocksPassword;
+                        }
+                        break;
+                    }
+                case EConfigType.MasterDNS:
+                case EConfigType.Soar:
+                    {
+                        FillDnsTunnelOutbound(outbound);
+                        break;
+                    }
             }
 
             FillOutboundTls(outbound);
@@ -560,6 +606,71 @@ public partial class CoreConfigSingboxService
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
+        }
+    }
+
+    /// <summary>
+    /// Fill a dnstt/masterdns/soar outbound from the profile. These
+    /// outbounds have no server fields: the tunnel domain and the resolver
+    /// list address the server. Resolvers default to "auto" discovery,
+    /// which the core requires at least one entry for; with the smart
+    /// pool off, masterdns cannot discover, so "auto" becomes well-known
+    /// public resolvers. The pool itself is on by core default, so only
+    /// an explicit off is emitted.
+    /// </summary>
+    private void FillDnsTunnelOutbound(Outbound4Sbox outbound)
+    {
+        var protocolExtra = _node.GetProtocolExtra();
+        outbound.server = null;
+        outbound.server_port = null;
+
+        var resolvers = DnsTunnelFmt.SplitList(protocolExtra.DnsResolvers);
+        if (resolvers.Count == 0)
+        {
+            resolvers = ["auto"];
+        }
+        if (_node.ConfigType == EConfigType.MasterDNS
+            && protocolExtra.DnsSmartPool == false
+            && resolvers.Contains("auto"))
+        {
+            resolvers = resolvers
+                .Where(resolver => resolver != "auto")
+                .Concat(["8.8.8.8", "1.1.1.1", "9.9.9.9"])
+                .Distinct()
+                .ToList();
+        }
+        outbound.resolvers = resolvers;
+        outbound.smart_pool = protocolExtra.DnsSmartPool == false ? false : null;
+
+        switch (_node.ConfigType)
+        {
+            case EConfigType.DNSTT:
+                outbound.domain = _node.Address;
+                outbound.pubkey = _node.Password;
+                outbound.record_type = protocolExtra.DnsttRecordType.NullIfEmpty();
+                outbound.utls = protocolExtra.DnsttUtls.NullIfEmpty();
+                outbound.mtu = protocolExtra.DnsttMtu > 0 ? protocolExtra.DnsttMtu : null;
+                outbound.rps = protocolExtra.DnsttRps > 0 ? protocolExtra.DnsttRps : null;
+                outbound.dnstt_compat = protocolExtra.DnsttCompat == true ? true : null;
+                break;
+
+            case EConfigType.MasterDNS:
+                outbound.domains = DnsTunnelFmt.SplitList(_node.Address);
+                outbound.encryption = protocolExtra.MasterDnsEncryption.NullIfEmpty() ?? "xor";
+                outbound.key = outbound.encryption == "none"
+                    ? null
+                    : _node.Password.NullIfEmpty();
+                outbound.mode = protocolExtra.MasterDnsMode.NullIfEmpty() ?? "socks5";
+                outbound.balancing = protocolExtra.MasterDnsBalancing.NullIfEmpty();
+                outbound.packet_duplication = protocolExtra.MasterDnsPacketDuplication > 0
+                    ? protocolExtra.MasterDnsPacketDuplication : null;
+                break;
+
+            case EConfigType.Soar:
+                outbound.domain = _node.Address;
+                outbound.public_key = _node.Password;
+                outbound.tcp = protocolExtra.SoarTcp.NullIfEmpty();
+                break;
         }
     }
 
@@ -675,12 +786,16 @@ public partial class CoreConfigSingboxService
             // carries its server name in the outbound server_name field instead.
             // A ShadowTLS profile's main outbound is the inner Shadowsocks
             // outbound, which has no TLS object either; the companion
-            // ShadowTLS outbound is filled with force set.
+            // ShadowTLS outbound is filled with force set. DNS tunnels
+            // carry no TLS object either (dnstt's utls field is a plain
+            // fingerprint name for DoH/DoT resolvers), so there is no
+            // ClientHello to fragment.
             if (!force
                 && _node.ConfigType is EConfigType.Shadowsocks or EConfigType.SOCKS or EConfigType.WireGuard
                 or EConfigType.Snell or EConfigType.Mieru or EConfigType.Sudoku
                 or EConfigType.SSH or EConfigType.ShadowQUIC or EConfigType.GooseRelay
-                or EConfigType.ShadowTLS or EConfigType.ShadowsocksR)
+                or EConfigType.ShadowTLS or EConfigType.ShadowsocksR
+                or EConfigType.DNSTT or EConfigType.MasterDNS or EConfigType.Soar)
             {
                 return;
             }
@@ -1021,8 +1136,11 @@ public partial class CoreConfigSingboxService
             if (!dialerProxyTag.IsNullOrEmpty())
             {
                 // The chain dialer sits behind the profile's outermost
-                // outbound: the companion for ShadowTLS, the profile
-                // outbound itself otherwise.
+                // outbound: the companion for ShadowTLS and the DNS
+                // tunnels, the profile outbound itself otherwise. A DNS
+                // tunnel companion ignores its detour in the core (the
+                // resolver queries go out directly), so a chain through
+                // another proxy does not carry the tunnel queries.
                 outbounds[^1].detour = dialerProxyTag;
             }
 

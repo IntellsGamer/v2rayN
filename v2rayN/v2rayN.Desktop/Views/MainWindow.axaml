@@ -62,6 +62,9 @@
                         <MenuItem x:Name="menuAddGooseRelayServer" Header="{x:Static resx:ResUI.menuAddGooseRelayServer}" />
                         <MenuItem x:Name="menuAddShadowTlsServer" Header="{x:Static resx:ResUI.menuAddShadowTlsServer}" />
                         <MenuItem x:Name="menuAddShadowsocksRServer" Header="{x:Static resx:ResUI.menuAddShadowsocksRServer}" />
+                        <MenuItem x:Name="menuAddDnsttServer" Header="{x:Static resx:ResUI.menuAddDnsttServer}" />
+                        <MenuItem x:Name="menuAddMasterDnsServer" Header="{x:Static resx:ResUI.menuAddMasterDnsServer}" />
+                        <MenuItem x:Name="menuAddSoarServer" Header="{x:Static resx:ResUI.menuAddSoarServer}" />
                     </MenuItem>
 
                     <MenuItem Header="{x:Static resx:ResUI.menuSubscription}">

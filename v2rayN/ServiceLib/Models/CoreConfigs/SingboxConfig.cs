@@ -211,6 +211,25 @@ public class Outbound4Sbox : BaseServer4Sbox
     public string? protocol { get; set; }
     public string? protocol_param { get; set; }
     public string? obfs_param { get; set; }
+
+    // dns tunnels (dnstt/masterdns/soar); "mode" and "key" above are
+    // shared with snell/sudoku. smart_pool is a bool here; the core also
+    // accepts an object, which generated configs never emit.
+    public string? domain { get; set; }
+    public List<string>? domains { get; set; }
+    public string? pubkey { get; set; }
+    public string? public_key { get; set; }
+    public List<string>? resolvers { get; set; }
+    public bool? smart_pool { get; set; }
+    [JsonPropertyName("record-type")] public string? record_type { get; set; }
+    public string? utls { get; set; }
+    public int? mtu { get; set; }
+    public double? rps { get; set; }
+    [JsonPropertyName("dnstt-compat")] public bool? dnstt_compat { get; set; }
+    public string? encryption { get; set; }
+    public string? balancing { get; set; }
+    public int? packet_duplication { get; set; }
+    public string? tcp { get; set; }
 }
 
 public class MieruPortBinding4Sbox

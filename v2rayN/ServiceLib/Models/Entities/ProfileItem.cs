@@ -71,6 +71,24 @@ public class ProfileItem
             return true;
         }
 
+        // DNS tunnels are addressed by tunnel domain and server key, not
+        // by a dial target: the port carries no meaning and resolvers fall
+        // back to discovery ("auto") when none are written.
+        if (Global.DnsTunnelConfigType.Contains(ConfigType))
+        {
+            if (Address.IsNullOrEmpty())
+            {
+                return false;
+            }
+            var extra = GetProtocolExtra();
+            return ConfigType switch
+            {
+                EConfigType.MasterDNS => extra.MasterDnsEncryption == "none"
+                    || Password.IsNotEmpty(),
+                _ => Password.IsNotEmpty(),
+            };
+        }
+
         // GooseRelay dials a Google front address; an empty address means
         // the core default, so only the port is required.
         if ((Address.IsNullOrEmpty() && ConfigType != EConfigType.GooseRelay)

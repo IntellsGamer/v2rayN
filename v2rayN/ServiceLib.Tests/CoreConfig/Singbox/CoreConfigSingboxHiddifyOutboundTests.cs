@@ -338,11 +338,185 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     }
 
     [Test]
+    public async Task Generate_Dnstt_ShouldEmitSocksOutboundDetouringThroughTunnel()
+    {
+        var node = CreateNode(EConfigType.DNSTT);
+        node.Address = "t.example.com";
+        node.Port = Global.DnsTunnelPort;
+        node.Username = "socks-user";
+        node.Password = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            DnsResolvers = "8.8.8.8,1.1.1.1",
+            DnsSocksPassword = "socks-pass",
+            DnsttRecordType = "txt",
+            DnsttUtls = "Chrome",
+            DnsttMtu = 512,
+            DnsttRps = 50,
+            DnsttCompat = true,
+        });
+
+        var outbounds = GenerateAllOutbounds(node);
+        var main = outbounds.First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
+        var tunnel = outbounds.First(o => o["type"]?.GetValue<string>() == "dnstt");
+
+        await main["type"]!.GetValue<string>().Should().BeEqualTo("socks");
+        await main["server"]!.GetValue<string>().Should().BeEqualTo("127.0.0.1");
+        await main["server_port"]!.GetValue<int>().Should().BeEqualTo(1080);
+        await main["version"]!.GetValue<string>().Should().BeEqualTo("5");
+        await main["username"]!.GetValue<string>().Should().BeEqualTo("socks-user");
+        await main["password"]!.GetValue<string>().Should().BeEqualTo("socks-pass");
+        await main["detour"]!.GetValue<string>()
+            .Should().BeEqualTo(tunnel["tag"]!.GetValue<string>());
+        await (main["tls"] == null).Should().BeTrue();
+
+        await tunnel["domain"]!.GetValue<string>().Should().BeEqualTo("t.example.com");
+        await tunnel["pubkey"]!.GetValue<string>()
+            .Should().BeEqualTo("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+        var resolvers = (tunnel["resolvers"] as JsonArray)!;
+        await resolvers.Count.Should().BeEqualTo(2);
+        await resolvers[0]!.GetValue<string>().Should().BeEqualTo("8.8.8.8");
+        await tunnel["record-type"]!.GetValue<string>().Should().BeEqualTo("txt");
+        await tunnel["utls"]!.GetValue<string>().Should().BeEqualTo("Chrome");
+        await tunnel["mtu"]!.GetValue<int>().Should().BeEqualTo(512);
+        await tunnel["rps"]!.GetValue<double>().Should().BeEqualTo(50);
+        await tunnel["dnstt-compat"]!.GetValue<bool>().Should().BeTrue();
+        await (tunnel["server"] == null).Should().BeTrue();
+        await (tunnel["server_port"] == null).Should().BeTrue();
+        await (tunnel["smart_pool"] == null).Should().BeTrue();
+        await (tunnel["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_MasterDnsSocks5_ShouldEmitSingleTunnelOutbound()
+    {
+        var node = CreateNode(EConfigType.MasterDNS);
+        node.Address = "v.example.com,w.example.com";
+        node.Port = Global.DnsTunnelPort;
+        node.Password = "test-key";
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            DnsResolvers = "8.8.8.8,1.1.1.1",
+            MasterDnsEncryption = "chacha20",
+            MasterDnsMode = "socks5",
+            MasterDnsBalancing = "least-loss",
+            MasterDnsPacketDuplication = 2,
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("masterdns");
+        var domains = (outbound["domains"] as JsonArray)!;
+        await domains.Count.Should().BeEqualTo(2);
+        await domains[0]!.GetValue<string>().Should().BeEqualTo("v.example.com");
+        await domains[1]!.GetValue<string>().Should().BeEqualTo("w.example.com");
+        var resolvers = (outbound["resolvers"] as JsonArray)!;
+        await resolvers.Count.Should().BeEqualTo(2);
+        await outbound["encryption"]!.GetValue<string>().Should().BeEqualTo("chacha20");
+        await outbound["key"]!.GetValue<string>().Should().BeEqualTo("test-key");
+        await outbound["mode"]!.GetValue<string>().Should().BeEqualTo("socks5");
+        await outbound["balancing"]!.GetValue<string>().Should().BeEqualTo("least-loss");
+        await outbound["packet_duplication"]!.GetValue<int>().Should().BeEqualTo(2);
+        await (outbound["server"] == null).Should().BeTrue();
+        await (outbound["server_port"] == null).Should().BeTrue();
+        await (outbound["detour"] == null).Should().BeTrue();
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_MasterDnsTcp_ShouldEmitSocksOutboundDetouringThroughTunnel()
+    {
+        var node = CreateNode(EConfigType.MasterDNS);
+        node.Address = "v.example.com";
+        node.Port = Global.DnsTunnelPort;
+        node.Username = "socks-user";
+        node.Password = "test-key";
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            DnsResolvers = "8.8.8.8",
+            DnsSocksPassword = "socks-pass",
+            MasterDnsEncryption = "xor",
+            MasterDnsMode = "tcp",
+        });
+
+        var outbounds = GenerateAllOutbounds(node);
+        var main = outbounds.First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
+        var tunnel = outbounds.First(o => o["type"]?.GetValue<string>() == "masterdns");
+
+        await main["type"]!.GetValue<string>().Should().BeEqualTo("socks");
+        await main["username"]!.GetValue<string>().Should().BeEqualTo("socks-user");
+        await main["password"]!.GetValue<string>().Should().BeEqualTo("socks-pass");
+        await main["detour"]!.GetValue<string>()
+            .Should().BeEqualTo(tunnel["tag"]!.GetValue<string>());
+        await tunnel["mode"]!.GetValue<string>().Should().BeEqualTo("tcp");
+        await tunnel["key"]!.GetValue<string>().Should().BeEqualTo("test-key");
+    }
+
+    [Test]
+    public async Task Generate_MasterDnsEncryptionNoneSmartPoolOff_ShouldOmitKeyAndExpandAutoResolvers()
+    {
+        var node = CreateNode(EConfigType.MasterDNS);
+        node.Address = "v.example.com";
+        node.Port = Global.DnsTunnelPort;
+        node.Password = string.Empty;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            DnsResolvers = "auto",
+            DnsSmartPool = false,
+            MasterDnsEncryption = "none",
+            MasterDnsMode = "socks5",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["encryption"]!.GetValue<string>().Should().BeEqualTo("none");
+        await (outbound["key"] == null).Should().BeTrue();
+        await outbound["smart_pool"]!.GetValue<bool>().Should().BeFalse();
+        var resolvers = (outbound["resolvers"] as JsonArray)!;
+        await resolvers.Count.Should().BeEqualTo(3);
+        await resolvers[0]!.GetValue<string>().Should().BeEqualTo("8.8.8.8");
+    }
+
+    [Test]
+    public async Task Generate_Soar_ShouldEmitSingleTunnelOutbound()
+    {
+        var node = CreateNode(EConfigType.Soar);
+        node.Address = "t.example.com";
+        node.Port = Global.DnsTunnelPort;
+        node.Password = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8";
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            DnsResolvers = "8.8.8.8,1.1.1.1",
+            SoarTcp = "only",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("soar");
+        await outbound["domain"]!.GetValue<string>().Should().BeEqualTo("t.example.com");
+        await outbound["public_key"]!.GetValue<string>()
+            .Should().BeEqualTo("AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8");
+        var resolvers = (outbound["resolvers"] as JsonArray)!;
+        await resolvers.Count.Should().BeEqualTo(2);
+        await outbound["tcp"]!.GetValue<string>().Should().BeEqualTo("only");
+        await (outbound["server"] == null).Should().BeTrue();
+        await (outbound["server_port"] == null).Should().BeTrue();
+        await (outbound["smart_pool"] == null).Should().BeTrue();
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
     [Arguments(EConfigType.Snell)]
     [Arguments(EConfigType.Mieru)]
     [Arguments(EConfigType.GooseRelay)]
     [Arguments(EConfigType.ShadowTLS)]
     [Arguments(EConfigType.ShadowsocksR)]
+    [Arguments(EConfigType.DNSTT)]
+    [Arguments(EConfigType.MasterDNS)]
+    [Arguments(EConfigType.Soar)]
     public async Task GenerateSpeedtestConfig_ShouldIncludeOutboundAndAllowTest(EConfigType configType)
     {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
@@ -360,6 +534,9 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
             SsrMethod = "aes-256-cfb",
             SsrProtocol = "origin",
             SsrObfs = "plain",
+            DnsResolvers = "8.8.8.8",
+            MasterDnsEncryption = "xor",
+            MasterDnsMode = "socks5",
         });
         var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
         var testItem = new ServerTestItem

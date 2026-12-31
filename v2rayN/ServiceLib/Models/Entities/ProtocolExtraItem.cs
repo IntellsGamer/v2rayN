@@ -100,6 +100,34 @@ public record ProtocolExtraItem
     public string? SsrObfs { get; init; }
     public string? SsrObfsParam { get; init; }
 
+    // dns tunnels (dnstt/masterdns/soar); the profile address is the tunnel
+    // domain (masterdns: comma-joined domains) and the password field holds
+    // the server key (dnstt pubkey, masterdns key, soar public key).
+    // Resolvers are a comma-joined list; "auto" turns on resolver discovery.
+    // DnsSmartPool null keeps the core default (pool on); false emits
+    // smart_pool=false. DnsSocksPassword is the backend SOCKS password for
+    // the dnstt outbound and for masterdns in tcp mode; the username is the
+    // profile username.
+    public string? DnsResolvers { get; init; }
+    public bool? DnsSmartPool { get; init; }
+    public string? DnsSocksPassword { get; init; }
+
+    // dnstt
+    public string? DnsttRecordType { get; init; }
+    public string? DnsttUtls { get; init; }
+    public int? DnsttMtu { get; init; }
+    public double? DnsttRps { get; init; }
+    public bool? DnsttCompat { get; init; }
+
+    // masterdns
+    public string? MasterDnsEncryption { get; init; }
+    public string? MasterDnsMode { get; init; }
+    public string? MasterDnsBalancing { get; init; }
+    public int? MasterDnsPacketDuplication { get; init; }
+
+    // soar
+    public string? SoarTcp { get; init; }
+
     // group profile
     public string? GroupType { get; init; }
     public string? ChildItems { get; init; }

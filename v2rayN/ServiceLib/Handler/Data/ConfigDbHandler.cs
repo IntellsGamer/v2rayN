@@ -82,6 +82,9 @@ public static class ConfigDbHandler
             EConfigType.GooseRelay => await AddGooseRelayServer(item),
             EConfigType.ShadowTLS => await AddShadowTlsServer(item),
             EConfigType.ShadowsocksR => await AddShadowsocksRServer(item),
+            EConfigType.DNSTT => await AddDnsttServer(item),
+            EConfigType.MasterDNS => await AddMasterDnsServer(item),
+            EConfigType.Soar => await AddSoarServer(item),
             EConfigType.MASQUE => await AddMasqueServer(item),
             _ => -1,
         };
@@ -1142,6 +1145,125 @@ public static class ConfigDbHandler
         return 0;
     }
 
+    /// <summary>
+    /// Shared cleanup for the DNS tunnel profiles: the address is the
+    /// tunnel domain, the port is fixed, and an empty resolver list means
+    /// resolver discovery ("auto"), which every tunnel core requires at
+    /// least one resolver entry for.
+    /// </summary>
+    private static void NormalizeDnsTunnelCommon(ProfileItem profileItem, EConfigType configType)
+    {
+        profileItem.ConfigType = configType;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx().TrimEnd('.');
+        profileItem.Port = Global.DnsTunnelPort;
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+        profileItem.Sni = string.Empty;
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            DnsResolvers = DnsTunnelFmt.NormalizeList(protocolExtra.DnsResolvers) ?? "auto",
+            DnsSmartPool = protocolExtra.DnsSmartPool == false ? false : null,
+            DnsSocksPassword = protocolExtra.DnsSocksPassword?.TrimEx().NullIfEmpty(),
+        });
+    }
+
+    /// <summary>
+    /// Add or edit a DNSTT server. The password field holds the server
+    /// public key (hex); the username and backend SOCKS password describe
+    /// the SOCKS service the server forwards connections to.
+    /// </summary>
+    public static async Task<int> AddDnsttServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeDnsTunnelCommon(profileItem, EConfigType.DNSTT);
+        profileItem.Username = profileItem.Username.TrimEx();
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            DnsttRecordType = protocolExtra.DnsttRecordType?.TrimEx().ToLowerInvariant().NullIfEmpty(),
+            DnsttUtls = protocolExtra.DnsttUtls?.TrimEx().NullIfEmpty(),
+            DnsttMtu = protocolExtra.DnsttMtu > 0 ? protocolExtra.DnsttMtu : null,
+            DnsttRps = protocolExtra.DnsttRps > 0 ? protocolExtra.DnsttRps : null,
+            DnsttCompat = protocolExtra.DnsttCompat == true ? true : null,
+        });
+
+        if (profileItem.Address.IsNullOrEmpty() || profileItem.Password.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a MasterDNS server. The address holds the tunnel
+    /// domains, comma-joined when there are several, and the password
+    /// field the encryption key, required unless encryption is none.
+    /// </summary>
+    public static async Task<int> AddMasterDnsServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeDnsTunnelCommon(profileItem, EConfigType.MasterDNS);
+        profileItem.Address = DnsTunnelFmt.NormalizeList(profileItem.Address) ?? string.Empty;
+        profileItem.Username = profileItem.Username.TrimEx();
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        var encryption = MasterDnsFmt.NormalizeEncryption(protocolExtra.MasterDnsEncryption)
+            ?? "xor";
+        var mode = MasterDnsFmt.NormalizeMode(protocolExtra.MasterDnsMode) ?? "socks5";
+        var balancing = MasterDnsFmt.NormalizeBalancing(protocolExtra.MasterDnsBalancing);
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            MasterDnsEncryption = encryption,
+            MasterDnsMode = mode,
+            MasterDnsBalancing = balancing,
+            MasterDnsPacketDuplication = protocolExtra.MasterDnsPacketDuplication > 0
+                ? protocolExtra.MasterDnsPacketDuplication : null,
+        });
+
+        if (profileItem.Address.IsNullOrEmpty()
+            || !Global.MasterDnsEncryptions.Contains(encryption)
+            || !Global.MasterDnsModes.Contains(mode)
+            || (balancing.IsNotEmpty() && !Global.MasterDnsBalancingModes.Contains(balancing))
+            || (encryption != "none" && profileItem.Password.IsNullOrEmpty()))
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a Soar server. The password field holds the server
+    /// public key; the server connects to destinations itself, so there
+    /// are no backend credentials.
+    /// </summary>
+    public static async Task<int> AddSoarServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeDnsTunnelCommon(profileItem, EConfigType.Soar);
+        profileItem.Username = string.Empty;
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        var tcp = protocolExtra.SoarTcp?.TrimEx().ToLowerInvariant().NullIfEmpty();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            DnsSocksPassword = null,
+            SoarTcp = tcp,
+        });
+
+        if (profileItem.Address.IsNullOrEmpty() || profileItem.Password.IsNullOrEmpty()
+            || (tcp.IsNotEmpty() && !Global.SoarTcpModes.Contains(tcp)))
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
     public static async Task<int> AddMasqueServer(ProfileItem profileItem, bool toFile = true)
     {
         profileItem.ConfigType = EConfigType.MASQUE;
@@ -1842,7 +1964,11 @@ public static class ConfigDbHandler
                 profileItem.Subid = subid;
                 profileItem.IsSub = isSub;
 
-                if (dnsClient is not null && profileItem.Address.IsNotEmpty() && !Utils.IsIpAddress(profileItem.Address))
+                // A DNS tunnel address is the tunnel domain itself; resolving
+                // it to an IP would break the tunnel, so it is never
+                // pre-resolved.
+                if (dnsClient is not null && profileItem.Address.IsNotEmpty() && !Utils.IsIpAddress(profileItem.Address)
+                    && !Global.DnsTunnelConfigType.Contains(profileItem.ConfigType))
                 {
                     var address = profileItem.Address;
                     var resolvedAddress = await dnsCache.GetOrAdd(
@@ -1892,6 +2018,9 @@ public static class ConfigDbHandler
                 EConfigType.GooseRelay => await AddGooseRelayServer(profileItem, false),
                 EConfigType.ShadowTLS => await AddShadowTlsServer(profileItem, false),
                 EConfigType.ShadowsocksR => await AddShadowsocksRServer(profileItem, false),
+                EConfigType.DNSTT => await AddDnsttServer(profileItem, false),
+                EConfigType.MasterDNS => await AddMasterDnsServer(profileItem, false),
+                EConfigType.Soar => await AddSoarServer(profileItem, false),
                 EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                 _ => -1,
             };
@@ -2260,6 +2389,9 @@ public static class ConfigDbHandler
                     EConfigType.GooseRelay => await AddGooseRelayServer(profileItem, false),
                     EConfigType.ShadowTLS => await AddShadowTlsServer(profileItem, false),
                     EConfigType.ShadowsocksR => await AddShadowsocksRServer(profileItem, false),
+                    EConfigType.DNSTT => await AddDnsttServer(profileItem, false),
+                    EConfigType.MasterDNS => await AddMasterDnsServer(profileItem, false),
+                    EConfigType.Soar => await AddSoarServer(profileItem, false),
                     EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                     EConfigType.PolicyGroup or EConfigType.ProxyChain => await AddServerCommon(profileItem, false),
                     EConfigType.Outbound => await AddCustomOutboundServer(profileItem, true, false),

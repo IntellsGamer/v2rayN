@@ -37,6 +37,9 @@ config and profile storage. Extract a release over an existing v2rayN install
 | GooseRelay | `gooserelay://` | Google Apps Script relay, script keys, SNI list, optional Google front address |
 | ShadowTLS | `shadowtls://` | Version 1-3, handshake SNI/fingerprint, inner Shadowsocks method and password |
 | ShadowsocksR | `ssr://` | Method, protocol and obfs with their params, standard base64url link |
+| DNSTT | `dnstt://` / `dnst://` | DNS tunnel, server public key, resolver list, record type, uTLS fingerprint |
+| MasterDNS | `masterdns://` / `dnst://` | DNS tunnel, encryption method and key, resolver balancing, socks5/tcp mode |
+| Soar | `soar://` | DNS tunnel, server public key, resolver discovery, DNS-over-TCP mode |
 
 ShadowTLS carries another protocol inside its TLS handshake, so a ShadowTLS
 profile holds both layers: the ShadowTLS password, version and handshake
@@ -49,11 +52,27 @@ parameter are also accepted). ShadowsocksR links use the standard
 `ssr://base64url(host:port:protocol:method:obfs:base64url(password)/?obfsparam=…&protoparam=…&remarks=…)`
 form.
 
+DNSTT, MasterDNS and Soar are DNS tunnels: the profile address is the
+tunnel domain, and a comma-separated resolver list (or `auto` for resolver
+discovery) says which DNS servers carry the tunnel queries. The links this
+client writes are `dnstt://t.example.com?pubkey=<hex>&resolver=8.8.8.8,1.1.1.1#name`,
+`masterdns://v.example.com?key=<key>&resolvers=8.8.8.8,1.1.1.1&encryption=xor#name`
+and `soar://t.example.com?pk=<public-key>&resolvers=8.8.8.8,1.1.1.1#name`.
+On import, the key may also sit in the userinfo
+(`masterdns://<key>@v.example.com?…`), MasterDNS and Soar accept their
+base64-JSON profile forms, and `dnst://t.example.com/dnstt/socks?pubkey=…`
+/ `dnst://v.example.com/masterdns/socks?mkey=…&encryption=5` links are
+recognized. A DNSTT server forwards every connection to one fixed service
+(usually SOCKS), and a MasterDNS server in `tcp` mode does the same, so for
+those profiles the generated config is a `socks` outbound detouring through
+the tunnel outbound; MasterDNS in `socks5` mode and Soar connect to the
+destination themselves and need no extra layer.
+
 Every added protocol works everywhere the built-in ones do:
 
 - **Configuration menu**: Add Snell / Mieru / Sudoku / TrustTunnel / SSH /
-  ShadowQUIC / Juicity / GooseRelay / ShadowTLS / ShadowsocksR entries with
-  full editor fields
+  ShadowQUIC / Juicity / GooseRelay / ShadowTLS / ShadowsocksR / DNSTT /
+  MasterDNS / Soar entries with full editor fields
 - **Import**: Ctrl+V clipboard import, QR scan, and subscription updates all
   recognize the new share links instead of dropping them
 - **Export**: share-link generation for every added protocol

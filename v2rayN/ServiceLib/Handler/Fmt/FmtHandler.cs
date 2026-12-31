@@ -30,6 +30,9 @@ public class FmtHandler
                 EConfigType.GooseRelay => GooseRelayFmt.ToUri(item),
                 EConfigType.ShadowTLS => ShadowTlsFmt.ToUri(item),
                 EConfigType.ShadowsocksR => ShadowsocksRFmt.ToUri(item),
+                EConfigType.DNSTT => DnsttFmt.ToUri(item),
+                EConfigType.MasterDNS => MasterDnsFmt.ToUri(item),
+                EConfigType.Soar => SoarFmt.ToUri(item),
                 _ => null,
             };
 
@@ -146,6 +149,22 @@ public class FmtHandler
             else if (str.StartsWith(Global.ProtocolShares[EConfigType.ShadowsocksR]))
             {
                 return ShadowsocksRFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.DNSTT]))
+            {
+                return DnsttFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.MasterDNS]))
+            {
+                return MasterDnsFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Soar]))
+            {
+                return SoarFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.DnstProtocolShare))
+            {
+                return DnstFmt.Resolve(str, out msg);
             }
             else
             {

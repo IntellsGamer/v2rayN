@@ -226,6 +226,38 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
                             this.Bind(ViewModel, vm => vm.SsrObfs, v => v.cmbSsrObfs24.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.SsrObfsParam, v => v.txtSsrObfsParam24.Text).DisposeWith(currentTypeDisposables);
                             break;
+
+                        case EConfigType.DNSTT:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId25.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsResolvers, v => v.txtDnsResolvers25.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsSmartPool, v => v.togDnsSmartPool25.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsttRecordType, v => v.cmbDnsttRecordType25.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsttUtls, v => v.txtDnsttUtls25.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsttMtu, v => v.txtDnsttMtu25.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsttRps, v => v.txtDnsttRps25.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsttCompat, v => v.togDnsttCompat25.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtDnsSocksUsername25.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsSocksPassword, v => v.txtDnsSocksPassword25.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.MasterDNS:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId26.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsResolvers, v => v.txtDnsResolvers26.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsSmartPool, v => v.togDnsSmartPool26.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.MasterDnsEncryption, v => v.cmbMasterDnsEncryption26.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.MasterDnsMode, v => v.cmbMasterDnsMode26.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.MasterDnsBalancing, v => v.cmbMasterDnsBalancing26.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.MasterDnsPacketDuplication, v => v.txtMasterDnsPacketDuplication26.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtDnsSocksUsername26.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsSocksPassword, v => v.txtDnsSocksPassword26.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.Soar:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId27.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsResolvers, v => v.txtDnsResolvers27.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.DnsSmartPool, v => v.togDnsSmartPool27.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SoarTcp, v => v.cmbSoarTcp27.Text).DisposeWith(currentTypeDisposables);
+                            break;
                     }
                 })
                 .DisposeWith(disposables);
@@ -550,6 +582,47 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
                 cmbSsrMethod24.ItemsSource = Global.SsrMethods;
                 cmbSsrProtocol24.ItemsSource = Global.SsrProtocols;
                 cmbSsrObfs24.ItemsSource = Global.SsrObfsModes;
+                break;
+
+            case EConfigType.DNSTT:
+                gridDnstt.IsVisible = true;
+                sepa2.IsVisible = false;
+                gridTransport.IsVisible = false;
+                gridTls.IsVisible = false;
+                gridTlsMore.IsVisible = false;
+                gridRealityMore.IsVisible = false;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.IsVisible = false;
+
+                cmbDnsttRecordType25.ItemsSource = Global.DnsttRecordTypes;
+                break;
+
+            case EConfigType.MasterDNS:
+                gridMasterDns.IsVisible = true;
+                sepa2.IsVisible = false;
+                gridTransport.IsVisible = false;
+                gridTls.IsVisible = false;
+                gridTlsMore.IsVisible = false;
+                gridRealityMore.IsVisible = false;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.IsVisible = false;
+
+                cmbMasterDnsEncryption26.ItemsSource = Global.MasterDnsEncryptions;
+                cmbMasterDnsMode26.ItemsSource = Global.MasterDnsModes;
+                cmbMasterDnsBalancing26.ItemsSource = Global.MasterDnsBalancingModes;
+                break;
+
+            case EConfigType.Soar:
+                gridSoar.IsVisible = true;
+                sepa2.IsVisible = false;
+                gridTransport.IsVisible = false;
+                gridTls.IsVisible = false;
+                gridTlsMore.IsVisible = false;
+                gridRealityMore.IsVisible = false;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.IsVisible = false;
+
+                cmbSoarTcp27.ItemsSource = Global.SoarTcpModes;
                 break;
         }
 

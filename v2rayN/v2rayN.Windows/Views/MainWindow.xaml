@@ -177,6 +177,18 @@
                                     x:Name="menuAddShadowsocksRServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddShadowsocksRServer}" />
+                                <MenuItem
+                                    x:Name="menuAddDnsttServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddDnsttServer}" />
+                                <MenuItem
+                                    x:Name="menuAddMasterDnsServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddMasterDnsServer}" />
+                                <MenuItem
+                                    x:Name="menuAddSoarServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddSoarServer}" />
                             </MenuItem>
                         </Menu>
                         <Separator />

@@ -1941,6 +1941,15 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuAddShadowsocksRServer" xml:space="preserve">
     <value>Add [ShadowsocksR]</value>
   </data>
+  <data name="menuAddDnsttServer" xml:space="preserve">
+    <value>Add [DNSTT]</value>
+  </data>
+  <data name="menuAddMasterDnsServer" xml:space="preserve">
+    <value>Add [MasterDNS]</value>
+  </data>
+  <data name="menuAddSoarServer" xml:space="preserve">
+    <value>Add [Soar]</value>
+  </data>
   <data name="TbPsk" xml:space="preserve">
     <value>PSK</value>
   </data>
@@ -2030,6 +2039,57 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="TbSsrObfsParam" xml:space="preserve">
     <value>Obfs Param</value>
+  </data>
+  <data name="TbDnsResolvers" xml:space="preserve">
+    <value>Resolvers (comma separated, auto = discovery)</value>
+  </data>
+  <data name="TbDnsSmartPool" xml:space="preserve">
+    <value>Smart Resolver Pool</value>
+  </data>
+  <data name="TbDnsSocksUsername" xml:space="preserve">
+    <value>Backend SOCKS Username</value>
+  </data>
+  <data name="TbDnsSocksPassword" xml:space="preserve">
+    <value>Backend SOCKS Password</value>
+  </data>
+  <data name="TbDnsttPubkey" xml:space="preserve">
+    <value>Server Public Key (hex)</value>
+  </data>
+  <data name="TbDnsttRecordType" xml:space="preserve">
+    <value>Record Type</value>
+  </data>
+  <data name="TbDnsttUtls" xml:space="preserve">
+    <value>uTLS Fingerprint (DoH/DoT)</value>
+  </data>
+  <data name="TbDnsttMtu" xml:space="preserve">
+    <value>MTU</value>
+  </data>
+  <data name="TbDnsttRps" xml:space="preserve">
+    <value>Max Queries Per Second</value>
+  </data>
+  <data name="TbDnsttCompat" xml:space="preserve">
+    <value>Original DNSTT Wire Format</value>
+  </data>
+  <data name="TbMasterDnsKey" xml:space="preserve">
+    <value>Encryption Key</value>
+  </data>
+  <data name="TbMasterDnsEncryption" xml:space="preserve">
+    <value>Encryption</value>
+  </data>
+  <data name="TbMasterDnsMode" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="TbMasterDnsBalancing" xml:space="preserve">
+    <value>Resolver Balancing</value>
+  </data>
+  <data name="TbMasterDnsPacketDuplication" xml:space="preserve">
+    <value>Packet Duplication</value>
+  </data>
+  <data name="TbSoarPublicKey" xml:space="preserve">
+    <value>Server Public Key</value>
+  </data>
+  <data name="TbSoarTcp" xml:space="preserve">
+    <value>DNS over TCP</value>
   </data>
   <data name="TbFakeIPv6" xml:space="preserve">
     <value>IPv6 FakeIP</value>

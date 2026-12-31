@@ -26,6 +26,9 @@ public enum EConfigType
     GooseRelay = 22,
     ShadowTLS = 23,
     ShadowsocksR = 24,
+    DNSTT = 25,
+    MasterDNS = 26,
+    Soar = 27,
     PolicyGroup = 101,
     ProxyChain = 102,
 }

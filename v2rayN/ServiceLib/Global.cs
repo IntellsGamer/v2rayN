@@ -242,6 +242,10 @@ public class Global
 
     public const string ShadowQuicProtocolShare = "shadowquic://";
 
+    // DNS tunnel link of the dnst URL spec; the transport in the path
+    // (dnstt/vaydns/masterdns) decides which profile type it imports as.
+    public const string DnstProtocolShare = "dnst://";
+
     public static readonly Dictionary<EConfigType, string> ProtocolShares = new()
     {
         { EConfigType.VMess, "vmess://" },
@@ -263,7 +267,10 @@ public class Global
         { EConfigType.Juicity, "juicity://" },
         { EConfigType.GooseRelay, "gooserelay://" },
         { EConfigType.ShadowTLS, "shadowtls://" },
-        { EConfigType.ShadowsocksR, "ssr://" }
+        { EConfigType.ShadowsocksR, "ssr://" },
+        { EConfigType.DNSTT, "dnstt://" },
+        { EConfigType.MasterDNS, "masterdns://" },
+        { EConfigType.Soar, "soar://" }
     };
 
     public static readonly Dictionary<EConfigType, string> ProtocolTypes = new()
@@ -290,6 +297,9 @@ public class Global
         { EConfigType.GooseRelay, "gooserelay" },
         { EConfigType.ShadowTLS, "shadowtls" },
         { EConfigType.ShadowsocksR, "shadowsocksr" },
+        { EConfigType.DNSTT, "dnstt" },
+        { EConfigType.MasterDNS, "masterdns" },
+        { EConfigType.Soar, "soar" },
     };
 
     public static readonly List<string> VmessSecurities =
@@ -425,6 +435,9 @@ public class Global
         EConfigType.GooseRelay,
         EConfigType.ShadowTLS,
         EConfigType.ShadowsocksR,
+        EConfigType.DNSTT,
+        EConfigType.MasterDNS,
+        EConfigType.Soar,
         EConfigType.WireGuard,
         EConfigType.MASQUE,
         EConfigType.SOCKS,
@@ -797,6 +810,70 @@ public class Global
         "random_head",
         "tls1.2_ticket_auth",
         "tls1.2_ticket_fastauth"
+    ];
+
+    // DNS tunnel profiles: the address is the tunnel domain, not a dial
+    // target, and the port is fixed at 53 for display and validation only.
+    public static readonly HashSet<EConfigType> DnsTunnelConfigType =
+    [
+        EConfigType.DNSTT,
+        EConfigType.MasterDNS,
+        EConfigType.Soar,
+    ];
+
+    public const int DnsTunnelPort = 53;
+
+    // Record types carrying DNSTT answers back from the server.
+    public static readonly List<string> DnsttRecordTypes =
+    [
+        "txt",
+        "cname",
+        "a",
+        "aaaa",
+        "mx",
+        "ns",
+        "srv"
+    ];
+
+    // MasterDNS encryption methods; the number in a link (0 to 5) is the
+    // index into this list.
+    public static readonly List<string> MasterDnsEncryptions =
+    [
+        "none",
+        "xor",
+        "chacha20",
+        "aes-128-gcm",
+        "aes-192-gcm",
+        "aes-256-gcm"
+    ];
+
+    public static readonly List<string> MasterDnsModes =
+    [
+        "socks5",
+        "tcp"
+    ];
+
+    // MasterDNS resolver balancing strategies; the number in a link (1 to
+    // 8) is the position in this list.
+    public static readonly List<string> MasterDnsBalancingModes =
+    [
+        "random",
+        "round-robin",
+        "least-loss",
+        "lowest-latency",
+        "hybrid",
+        "loss-then-latency",
+        "least-loss-top-random",
+        "least-loss-top-round-robin"
+    ];
+
+    // Soar DNS-over-TCP modes for resolvers.
+    public static readonly List<string> SoarTcpModes =
+    [
+        "auto",
+        "on",
+        "only",
+        "off"
     ];
 
     public static readonly List<string> allowSelectType =

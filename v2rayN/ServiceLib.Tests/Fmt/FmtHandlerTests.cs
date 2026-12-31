@@ -29,6 +29,9 @@ public class FmtHandlerTests
         [EConfigType.GooseRelay] = CreateGooseRelayProfile,
         [EConfigType.ShadowTLS] = CreateShadowTlsProfile,
         [EConfigType.ShadowsocksR] = CreateShadowsocksRProfile,
+        [EConfigType.DNSTT] = CreateDnsttProfile,
+        [EConfigType.MasterDNS] = CreateMasterDnsProfile,
+        [EConfigType.Soar] = CreateSoarProfile,
     };
 
     [Test]
@@ -412,6 +415,60 @@ public class FmtHandlerTests
         await extra.SsrProtocolParam.Should().BeEqualTo(sourceExtra.SsrProtocolParam);
         await extra.SsrObfs.Should().BeEqualTo(sourceExtra.SsrObfs);
         await extra.SsrObfsParam.Should().BeEqualTo(sourceExtra.SsrObfsParam);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Dnstt_ShouldRoundTripFields()
+    {
+        var source = CreateDnsttProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.DnsResolvers.Should().BeEqualTo(sourceExtra.DnsResolvers);
+        await extra.DnsSocksPassword.Should().BeEqualTo(sourceExtra.DnsSocksPassword);
+        await extra.DnsttRecordType.Should().BeEqualTo(sourceExtra.DnsttRecordType);
+        await extra.DnsttUtls.Should().BeEqualTo(sourceExtra.DnsttUtls);
+        await extra.DnsttMtu.Should().BeEqualTo(sourceExtra.DnsttMtu);
+        await extra.DnsttRps.Should().BeEqualTo(sourceExtra.DnsttRps);
+        await extra.DnsttCompat.Should().BeEqualTo(sourceExtra.DnsttCompat);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_MasterDns_ShouldRoundTripFields()
+    {
+        var source = CreateMasterDnsProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.DnsResolvers.Should().BeEqualTo(sourceExtra.DnsResolvers);
+        await extra.MasterDnsEncryption.Should().BeEqualTo(sourceExtra.MasterDnsEncryption);
+        await extra.MasterDnsMode.Should().BeEqualTo(sourceExtra.MasterDnsMode);
+        await extra.MasterDnsBalancing.Should().BeEqualTo(sourceExtra.MasterDnsBalancing);
+        await extra.MasterDnsPacketDuplication.Should().BeEqualTo(sourceExtra.MasterDnsPacketDuplication);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Soar_ShouldRoundTripFields()
+    {
+        var source = CreateSoarProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.DnsResolvers.Should().BeEqualTo(sourceExtra.DnsResolvers);
+        await extra.SoarTcp.Should().BeEqualTo(sourceExtra.SoarTcp);
     }
 
     [Test]
@@ -938,6 +995,75 @@ public class FmtHandlerTests
             SsrProtocolParam = "12345:abc",
             SsrObfs = "tls1.2_ticket_auth",
             SsrObfsParam = "cdn.example",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateDnsttProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.DNSTT,
+            Remarks = "dnstt demo",
+            Address = "t.example.com",
+            Port = Global.DnsTunnelPort,
+            Password = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            Username = "socks-user",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            DnsResolvers = "8.8.8.8,1.1.1.1",
+            DnsSocksPassword = "socks-pass",
+            DnsttRecordType = "txt",
+            DnsttUtls = "Chrome",
+            DnsttMtu = 512,
+            DnsttRps = 50,
+            DnsttCompat = true,
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateMasterDnsProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.MasterDNS,
+            Remarks = "masterdns demo",
+            Address = "v.example.com",
+            Port = Global.DnsTunnelPort,
+            Password = "test-key",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            DnsResolvers = "8.8.8.8,1.1.1.1",
+            MasterDnsEncryption = "chacha20",
+            MasterDnsMode = "socks5",
+            MasterDnsBalancing = "least-loss",
+            MasterDnsPacketDuplication = 2,
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateSoarProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Soar,
+            Remarks = "soar demo",
+            Address = "t.example.com",
+            Port = Global.DnsTunnelPort,
+            Password = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            DnsResolvers = "8.8.8.8,1.1.1.1",
+            SoarTcp = "auto",
         });
 
         return item;

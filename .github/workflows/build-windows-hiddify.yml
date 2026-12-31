@@ -154,6 +154,15 @@ jobs:
           cat > check/shadowsocksr.json <<'EOF'
           {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"shadowsocksr","tag":"proxy","server":"127.0.0.1","server_port":443,"method":"aes-256-cfb","password":"pass","protocol":"auth_aes128_md5","protocol_param":"12345:abc","obfs":"tls1.2_ticket_auth","obfs_param":"example.com"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
           EOF
+          cat > check/dnstt.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"socks","tag":"proxy","server":"127.0.0.1","server_port":1080,"version":"5","detour":"dnstt-proxy"},{"type":"dnstt","tag":"dnstt-proxy","domain":"t.example.com","pubkey":"0000000000000000000000000000000000000000000000000000000000000000","resolvers":["8.8.8.8"]},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/masterdns.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"masterdns","tag":"proxy","domains":["v.example.com"],"resolvers":["8.8.8.8"],"encryption":"xor","key":"test-key","mode":"socks5"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/soar.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"soar","tag":"proxy","domain":"t.example.com","public_key":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","resolvers":["8.8.8.8"]},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
           cat > check/regression.json <<'EOF'
           {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"vless","tag":"proxy","server":"127.0.0.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","packet_encoding":"xudp","tls":{"enabled":true,"server_name":"example.com","insecure":true}},{"type":"tuic","tag":"tuic-out","server":"127.0.0.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","password":"pass","congestion_control":"bbr","tls":{"enabled":true,"server_name":"example.com","insecure":true,"alpn":["h3"]}},{"type":"anytls","tag":"anytls-out","server":"127.0.0.1","server_port":443,"password":"pass","tls":{"enabled":true,"server_name":"example.com","insecure":true}},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
           EOF
@@ -264,7 +273,7 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Windows x64 package with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity, GooseRelay, ShadowTLS, ShadowsocksR). Same layout and naming as upstream; replace the program files and keep existing configs."
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Windows x64 package with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity, GooseRelay, ShadowTLS, ShadowsocksR, DNSTT, MasterDNS, Soar). Same layout and naming as upstream; replace the program files and keep existing configs."
           fi
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             v2rayN-windows-64.zip "sing-box-${SING_BOX_VERSION}-windows-amd64.zip"
@@ -381,6 +390,6 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Packages with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity, GooseRelay, ShadowTLS, ShadowsocksR). Same layout and naming as upstream; replace the program files and keep existing configs." || true
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Packages with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity, GooseRelay, ShadowTLS, ShadowsocksR, DNSTT, MasterDNS, Soar). Same layout and naming as upstream; replace the program files and keep existing configs." || true
           fi
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber "v2rayN-${PKG}.zip"

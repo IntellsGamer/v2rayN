@@ -169,6 +169,45 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial string SsrObfsParam { get; set; }
 
     [Reactive]
+    public partial string DnsResolvers { get; set; }
+
+    [Reactive]
+    public partial bool DnsSmartPool { get; set; }
+
+    [Reactive]
+    public partial string DnsSocksPassword { get; set; }
+
+    [Reactive]
+    public partial string DnsttRecordType { get; set; }
+
+    [Reactive]
+    public partial string DnsttUtls { get; set; }
+
+    [Reactive]
+    public partial string DnsttMtu { get; set; }
+
+    [Reactive]
+    public partial string DnsttRps { get; set; }
+
+    [Reactive]
+    public partial bool DnsttCompat { get; set; }
+
+    [Reactive]
+    public partial string MasterDnsEncryption { get; set; }
+
+    [Reactive]
+    public partial string MasterDnsMode { get; set; }
+
+    [Reactive]
+    public partial string MasterDnsBalancing { get; set; }
+
+    [Reactive]
+    public partial string MasterDnsPacketDuplication { get; set; }
+
+    [Reactive]
+    public partial string SoarTcp { get; set; }
+
+    [Reactive]
     public partial string HttpHeadersJson { get; set; }
 
     [Reactive]
@@ -572,6 +611,20 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         SsrProtocolParam = protocolExtra.SsrProtocolParam ?? string.Empty;
         SsrObfs = protocolExtra.SsrObfs ?? string.Empty;
         SsrObfsParam = protocolExtra.SsrObfsParam ?? string.Empty;
+        DnsResolvers = protocolExtra.DnsResolvers ?? string.Empty;
+        DnsSmartPool = protocolExtra.DnsSmartPool != false;
+        DnsSocksPassword = protocolExtra.DnsSocksPassword ?? string.Empty;
+        DnsttRecordType = protocolExtra.DnsttRecordType ?? string.Empty;
+        DnsttUtls = protocolExtra.DnsttUtls ?? string.Empty;
+        DnsttMtu = protocolExtra.DnsttMtu?.ToString() ?? string.Empty;
+        DnsttRps = protocolExtra.DnsttRps?.ToString(
+            System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+        DnsttCompat = protocolExtra.DnsttCompat ?? false;
+        MasterDnsEncryption = protocolExtra.MasterDnsEncryption ?? string.Empty;
+        MasterDnsMode = protocolExtra.MasterDnsMode ?? string.Empty;
+        MasterDnsBalancing = protocolExtra.MasterDnsBalancing ?? string.Empty;
+        MasterDnsPacketDuplication = protocolExtra.MasterDnsPacketDuplication?.ToString() ?? string.Empty;
+        SoarTcp = protocolExtra.SoarTcp ?? string.Empty;
         HttpHeadersJson = protocolExtra.HttpHeaders ?? string.Empty;
         Hy2RealmUrl = protocolExtra.Hy2RealmUrl ?? string.Empty;
         GeckoMinPacketSize = protocolExtra.GeckoMinPacketSize.ToInt();
@@ -657,6 +710,11 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         {
             SelectedSource.Port = 443;
         }
+        // DNS tunnels are addressed by tunnel domain; the port is fixed.
+        if (Global.DnsTunnelConfigType.Contains(SelectedSource.ConfigType))
+        {
+            SelectedSource.Port = Global.DnsTunnelPort;
+        }
         var port = SelectedSource.Port.ToString();
         if (port.IsNullOrEmpty() || !Utils.IsNumeric(port)
             || SelectedSource.Port <= 0 || SelectedSource.Port >= Global.MaxPort)
@@ -680,7 +738,10 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         if (SelectedSource.ConfigType is not EConfigType.SOCKS and not EConfigType.HTTP and not EConfigType.MASQUE)
         {
             var sshKeyOnly = SelectedSource.ConfigType == EConfigType.SSH && SshPrivateKey.IsNotEmpty();
-            if (SelectedSource.Password.IsNullOrEmpty() && !sshKeyOnly)
+            // MasterDNS with encryption none has no key.
+            var masterDnsNoKey = SelectedSource.ConfigType == EConfigType.MasterDNS
+                && MasterDnsEncryption.TrimEx().Equals("none", StringComparison.OrdinalIgnoreCase);
+            if (SelectedSource.Password.IsNullOrEmpty() && !sshKeyOnly && !masterDnsNoKey)
             {
                 NoticeManager.Instance.Enqueue(ResUI.FillUUID);
                 return;
@@ -762,6 +823,22 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             SsrProtocolParam = SsrProtocolParam.NullIfEmpty(),
             SsrObfs = SsrObfs.NullIfEmpty(),
             SsrObfsParam = SsrObfsParam.NullIfEmpty(),
+            DnsResolvers = DnsResolvers.NullIfEmpty(),
+            DnsSmartPool = DnsSmartPool ? null : false,
+            DnsSocksPassword = DnsSocksPassword.NullIfEmpty(),
+            DnsttRecordType = DnsttRecordType.NullIfEmpty(),
+            DnsttUtls = DnsttUtls.NullIfEmpty(),
+            DnsttMtu = int.TryParse(DnsttMtu, out var dnsttMtu) && dnsttMtu > 0 ? dnsttMtu : null,
+            DnsttRps = double.TryParse(DnsttRps, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var dnsttRps) && dnsttRps > 0
+                ? dnsttRps : null,
+            DnsttCompat = DnsttCompat ? true : null,
+            MasterDnsEncryption = MasterDnsEncryption.NullIfEmpty(),
+            MasterDnsMode = MasterDnsMode.NullIfEmpty(),
+            MasterDnsBalancing = MasterDnsBalancing.NullIfEmpty(),
+            MasterDnsPacketDuplication = int.TryParse(MasterDnsPacketDuplication,
+                out var packetDuplication) && packetDuplication > 0 ? packetDuplication : null,
+            SoarTcp = SoarTcp.NullIfEmpty(),
             Hy2RealmUrl = realm?.ToUri().NullIfEmpty(),
             GeckoMinPacketSize = GeckoMinPacketSize > 0 ? GeckoMinPacketSize.ToString() : null,
             GeckoMaxPacketSize = GeckoMaxPacketSize > 0 ? GeckoMaxPacketSize.ToString() : null,

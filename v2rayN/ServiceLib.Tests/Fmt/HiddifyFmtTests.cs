@@ -359,4 +359,229 @@ public class HiddifyFmtTests
         await extra.SsrObfs.Should().BeEqualTo("tls1.2_ticket_auth");
         await extra.SsrObfsParam.Should().BeEqualTo("cdn.example");
     }
+
+    [Test]
+    [Arguments("dnstt://t.example.com?pubkey=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&resolver=8.8.8.8,1.1.1.1&record-type=txt&utls=Chrome&mtu=512&rps=50&dnstt-compat=1&socks-user=socks-user&socks-password=socks-pass#dnstt demo")]
+    [Arguments("dnstt://0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef@t.example.com?resolvers=8.8.8.8,1.1.1.1&record_type=txt&utls=Chrome&mtu=512&rps=50&compat=1&user=socks-user&socks_password=socks-pass#dnstt demo")]
+    public async Task ResolveConfig_Dnstt_ShouldReadLinkForms(string shareUri)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.DNSTT);
+        await resolved.Address.Should().BeEqualTo("t.example.com");
+        await resolved.Port.Should().BeEqualTo(Global.DnsTunnelPort);
+        await resolved.Password.Should()
+            .BeEqualTo("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+        await resolved.Username.Should().BeEqualTo("socks-user");
+        await resolved.Remarks.Should().BeEqualTo("dnstt demo");
+        var extra = resolved.GetProtocolExtra();
+        await extra.DnsResolvers.Should().BeEqualTo("8.8.8.8,1.1.1.1");
+        await extra.DnsSocksPassword.Should().BeEqualTo("socks-pass");
+        await extra.DnsttRecordType.Should().BeEqualTo("txt");
+        await extra.DnsttUtls.Should().BeEqualTo("Chrome");
+        await extra.DnsttMtu.Should().BeEqualTo(512);
+        await extra.DnsttRps.Should().BeEqualTo(50);
+        await extra.DnsttCompat.Should().BeTrue();
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ResolveConfig_DnsttWithoutResolvers_ShouldDefaultToAutoDiscovery()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "dnstt://t.example.com?pubkey=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.GetProtocolExtra().DnsResolvers.Should().BeEqualTo("auto");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments("masterdns://v.example.com?key=test-key&resolvers=8.8.8.8,1.1.1.1&encryption=chacha20&mode=socks5&balancing=least-loss&packet_duplication=2#masterdns demo")]
+    [Arguments("masterdns://test-key@v.example.com?resolvers=8.8.8.8,1.1.1.1&encryption=2&balancing=3&packet_duplication=2#masterdns demo")]
+    public async Task ResolveConfig_MasterDns_ShouldReadLinkForms(string shareUri)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.MasterDNS);
+        await resolved.Address.Should().BeEqualTo("v.example.com");
+        await resolved.Port.Should().BeEqualTo(Global.DnsTunnelPort);
+        await resolved.Password.Should().BeEqualTo("test-key");
+        await resolved.Remarks.Should().BeEqualTo("masterdns demo");
+        var extra = resolved.GetProtocolExtra();
+        await extra.DnsResolvers.Should().BeEqualTo("8.8.8.8,1.1.1.1");
+        await extra.MasterDnsEncryption.Should().BeEqualTo("chacha20");
+        await extra.MasterDnsBalancing.Should().BeEqualTo("least-loss");
+        await extra.MasterDnsPacketDuplication.Should().BeEqualTo(2);
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ResolveConfig_MasterDnsMultipleDomains_ShouldKeepAll()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "masterdns://v.example.com?domains=v.example.com,w.example.com&key=test-key&resolvers=8.8.8.8",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.Address.Should().BeEqualTo("v.example.com,w.example.com");
+
+        var uri = FmtHandler.GetShareUri(resolved);
+        var roundTripped = FmtHandler.ResolveConfig(uri!, out msg);
+        await roundTripped.Should().NotBeNull().Because($"uri: {uri}, msg: {msg}");
+        await roundTripped!.Address.Should().BeEqualTo("v.example.com,w.example.com");
+    }
+
+    [Test]
+    public async Task ResolveConfig_MasterDnsBase64ClientJson_ShouldReadProfile()
+    {
+        // {"DOMAINS":["v.example.com","w.example.com"],"ENCRYPTION_KEY":"test-key",
+        // "DATA_ENCRYPTION_METHOD":5,"PROTOCOL_TYPE":1,
+        // "RESOLVER_BALANCING_STRATEGY":3,"PACKET_DUPLICATION":2,
+        // "RESOLVERS":["8.8.8.8","1.1.1.1"]}
+        var resolved = FmtHandler.ResolveConfig(
+            "masterdns://eyJET01BSU5TIjogWyJ2LmV4YW1wbGUuY29tIiwgIncuZXhhbXBsZS5jb20iXSwgIkVOQ1JZUFRJT05fS0VZIjogInRlc3Qta2V5IiwgIkRBVEFfRU5DUllQVElPTl9NRVRIT0QiOiA1LCAiUFJPVE9DT0xfVFlQRSI6IDEsICJSRVNPTFZFUl9CQUxBTkNJTkdfU1RSQVRFR1kiOiAzLCAiUEFDS0VUX0RVUExJQ0FUSU9OIjogMiwgIlJFU09MVkVSUyI6IFsiOC44LjguOCIsICIxLjEuMS4xIl19#masterdns demo",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.MasterDNS);
+        await resolved.Address.Should().BeEqualTo("v.example.com,w.example.com");
+        await resolved.Password.Should().BeEqualTo("test-key");
+        await resolved.Remarks.Should().BeEqualTo("masterdns demo");
+        var extra = resolved.GetProtocolExtra();
+        await extra.DnsResolvers.Should().BeEqualTo("8.8.8.8,1.1.1.1");
+        await extra.MasterDnsEncryption.Should().BeEqualTo("aes-256-gcm");
+        await extra.MasterDnsBalancing.Should().BeEqualTo("least-loss");
+        await extra.MasterDnsPacketDuplication.Should().BeEqualTo(2);
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ResolveConfig_MasterDnsEncryptionNone_ShouldNotNeedKey()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "masterdns://v.example.com?resolvers=8.8.8.8&encryption=none", out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments("soar://t.example.com?pk=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&resolvers=8.8.8.8,1.1.1.1&tcp=auto#soar demo")]
+    [Arguments("soar://AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8@t.example.com?resolvers=8.8.8.8,1.1.1.1&tcp=auto#soar demo")]
+    public async Task ResolveConfig_Soar_ShouldReadLinkForms(string shareUri)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.Soar);
+        await resolved.Address.Should().BeEqualTo("t.example.com");
+        await resolved.Port.Should().BeEqualTo(Global.DnsTunnelPort);
+        await resolved.Password.Should().BeEqualTo("AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8");
+        await resolved.Remarks.Should().BeEqualTo("soar demo");
+        var extra = resolved.GetProtocolExtra();
+        await extra.DnsResolvers.Should().BeEqualTo("8.8.8.8,1.1.1.1");
+        await extra.SoarTcp.Should().BeEqualTo("auto");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments("soar://t.example.com?pk=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8", "auto")]
+    [Arguments("soar://t.example.com?pk=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&resolvers=8.8.8.8&country=ir", "8.8.8.8,auto")]
+    public async Task ResolveConfig_SoarDiscovery_ShouldAddAutoResolver(string shareUri, string resolvers)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        await resolved!.GetProtocolExtra().DnsResolvers.Should().BeEqualTo(resolvers);
+    }
+
+    [Test]
+    public async Task ResolveConfig_SoarWhiteDnsBase64Json_ShouldReadProfile()
+    {
+        // {"schema":"whitedns.profile","name":"soar demo","domain":"t.example.com",
+        // "public_key":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        // "resolvers":["8.8.8.8"],"soarSettings":{"tcp":"only"}}
+        var resolved = FmtHandler.ResolveConfig(
+            "soar://eyJzY2hlbWEiOiAid2hpdGVkbnMucHJvZmlsZSIsICJuYW1lIjogInNvYXIgZGVtbyIsICJkb21haW4iOiAidC5leGFtcGxlLmNvbSIsICJwdWJsaWNfa2V5IjogIkFBRUNBd1FGQmdjSUNRb0xEQTBPRHhBUkVoTVVGUllYR0JrYUd4d2RIaDgiLCAicmVzb2x2ZXJzIjogWyI4LjguOC44Il0sICJzb2FyU2V0dGluZ3MiOiB7InRjcCI6ICJvbmx5In19",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.Soar);
+        await resolved.Address.Should().BeEqualTo("t.example.com");
+        await resolved.Password.Should().BeEqualTo("AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8");
+        await resolved.Remarks.Should().BeEqualTo("soar demo");
+        var extra = resolved.GetProtocolExtra();
+        await extra.DnsResolvers.Should().BeEqualTo("8.8.8.8");
+        await extra.SoarTcp.Should().BeEqualTo("only");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments("dnst://t.example.com/dnstt/socks?pubkey=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&user=socks-user&password=socks-pass#dnst demo")]
+    [Arguments("dnst://t.example.com/vaydns/socks?pubkey=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&record-type=txt&dnstt-compat=true&user=socks-user&password=socks-pass#dnst demo")]
+    public async Task ResolveConfig_DnstDnsttSocks_ShouldImportAsDnstt(string shareUri)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.DNSTT);
+        await resolved.Address.Should().BeEqualTo("t.example.com");
+        await resolved.Password.Should()
+            .BeEqualTo("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+        await resolved.Username.Should().BeEqualTo("socks-user");
+        await resolved.GetProtocolExtra().DnsSocksPassword.Should().BeEqualTo("socks-pass");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments("dnst://v.example.com/masterdns/socks?mkey=test-key&encryption=5#dnst demo", "socks5")]
+    [Arguments("dnst://v.example.com/masterdns/custom?mkey=test-key&encryption=5&user=socks-user&password=socks-pass#dnst demo", "tcp")]
+    public async Task ResolveConfig_DnstMasterDns_ShouldImportAsMasterDns(string shareUri, string mode)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.MasterDNS);
+        await resolved.Address.Should().BeEqualTo("v.example.com");
+        await resolved.Password.Should().BeEqualTo("test-key");
+        var extra = resolved.GetProtocolExtra();
+        await extra.MasterDnsEncryption.Should().BeEqualTo("aes-256-gcm");
+        await extra.MasterDnsMode.Should().BeEqualTo(mode);
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments("dnst://t.example.com/dnstt/ssh?pubkey=0123456789abcdef&user=root")]
+    [Arguments("dnst://t.example.com/slipstream/socks?pubkey=0123456789abcdef")]
+    [Arguments("dnst://t.example.com/dnstt/shadowsocks?pubkey=0123456789abcdef&method=aes-256-gcm&password=pass")]
+    public async Task ResolveConfig_DnstUnsupportedBackendOrTransport_ShouldReturnNull(string shareUri)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out _);
+
+        await resolved.Should().BeNull().Because($"uri: {shareUri}");
+    }
+
+    [Test]
+    public async Task ResolveConfig_DnstBase64Json_ShouldReadProfile()
+    {
+        // {"tag":"dnst demo","transport":{"type":"dnstt","domain":"t.example.com",
+        // "pubkey":"0123...cdef","resolvers":["8.8.8.8"]},
+        // "backend":{"type":"socks","username":"socks-user","password":"socks-pass"}}
+        var resolved = FmtHandler.ResolveConfig(
+            "dnst://eyJ0YWciOiAiZG5zdCBkZW1vIiwgInRyYW5zcG9ydCI6IHsidHlwZSI6ICJkbnN0dCIsICJkb21haW4iOiAidC5leGFtcGxlLmNvbSIsICJwdWJrZXkiOiAiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsICJyZXNvbHZlcnMiOiBbIjguOC44LjgiXX0sICJiYWNrZW5kIjogeyJ0eXBlIjogInNvY2tzIiwgInVzZXJuYW1lIjogInNvY2tzLXVzZXIiLCAicGFzc3dvcmQiOiAic29ja3MtcGFzcyJ9fQ==",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.DNSTT);
+        await resolved.Address.Should().BeEqualTo("t.example.com");
+        await resolved.Username.Should().BeEqualTo("socks-user");
+        await resolved.Remarks.Should().BeEqualTo("dnst demo");
+        var extra = resolved.GetProtocolExtra();
+        await extra.DnsResolvers.Should().BeEqualTo("8.8.8.8");
+        await extra.DnsSocksPassword.Should().BeEqualTo("socks-pass");
+    }
 }

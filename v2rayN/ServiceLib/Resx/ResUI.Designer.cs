@@ -997,6 +997,33 @@ namespace ServiceLib.Resx {
         }
 
         /// <summary>
+        ///   Gets a localized string similar to Add [DNSTT].
+        /// </summary>
+        public static string menuAddDnsttServer {
+            get {
+                return ResourceManager.GetString("menuAddDnsttServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [MasterDNS].
+        /// </summary>
+        public static string menuAddMasterDnsServer {
+            get {
+                return ResourceManager.GetString("menuAddMasterDnsServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [Soar].
+        /// </summary>
+        public static string menuAddSoarServer {
+            get {
+                return ResourceManager.GetString("menuAddSoarServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Gets a localized string similar to PSK.
         /// </summary>
         public static string TbPsk {
@@ -1263,6 +1290,159 @@ namespace ServiceLib.Resx {
         public static string TbSsrObfsParam {
             get {
                 return ResourceManager.GetString("TbSsrObfsParam", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Resolvers (comma separated, auto = discovery).
+        /// </summary>
+        public static string TbDnsResolvers {
+            get {
+                return ResourceManager.GetString("TbDnsResolvers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Smart Resolver Pool.
+        /// </summary>
+        public static string TbDnsSmartPool {
+            get {
+                return ResourceManager.GetString("TbDnsSmartPool", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Backend SOCKS Username.
+        /// </summary>
+        public static string TbDnsSocksUsername {
+            get {
+                return ResourceManager.GetString("TbDnsSocksUsername", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Backend SOCKS Password.
+        /// </summary>
+        public static string TbDnsSocksPassword {
+            get {
+                return ResourceManager.GetString("TbDnsSocksPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Server Public Key (hex).
+        /// </summary>
+        public static string TbDnsttPubkey {
+            get {
+                return ResourceManager.GetString("TbDnsttPubkey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Record Type.
+        /// </summary>
+        public static string TbDnsttRecordType {
+            get {
+                return ResourceManager.GetString("TbDnsttRecordType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to uTLS Fingerprint (DoH/DoT).
+        /// </summary>
+        public static string TbDnsttUtls {
+            get {
+                return ResourceManager.GetString("TbDnsttUtls", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to MTU.
+        /// </summary>
+        public static string TbDnsttMtu {
+            get {
+                return ResourceManager.GetString("TbDnsttMtu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Max Queries Per Second.
+        /// </summary>
+        public static string TbDnsttRps {
+            get {
+                return ResourceManager.GetString("TbDnsttRps", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Original DNSTT Wire Format.
+        /// </summary>
+        public static string TbDnsttCompat {
+            get {
+                return ResourceManager.GetString("TbDnsttCompat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Encryption Key.
+        /// </summary>
+        public static string TbMasterDnsKey {
+            get {
+                return ResourceManager.GetString("TbMasterDnsKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Encryption.
+        /// </summary>
+        public static string TbMasterDnsEncryption {
+            get {
+                return ResourceManager.GetString("TbMasterDnsEncryption", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Mode.
+        /// </summary>
+        public static string TbMasterDnsMode {
+            get {
+                return ResourceManager.GetString("TbMasterDnsMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Resolver Balancing.
+        /// </summary>
+        public static string TbMasterDnsBalancing {
+            get {
+                return ResourceManager.GetString("TbMasterDnsBalancing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Packet Duplication.
+        /// </summary>
+        public static string TbMasterDnsPacketDuplication {
+            get {
+                return ResourceManager.GetString("TbMasterDnsPacketDuplication", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Server Public Key.
+        /// </summary>
+        public static string TbSoarPublicKey {
+            get {
+                return ResourceManager.GetString("TbSoarPublicKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to DNS over TCP.
+        /// </summary>
+        public static string TbSoarTcp {
+            get {
+                return ResourceManager.GetString("TbSoarTcp", resourceCulture);
             }
         }
 
