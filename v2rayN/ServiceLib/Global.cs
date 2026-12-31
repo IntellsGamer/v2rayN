@@ -270,7 +270,10 @@ public class Global
         { EConfigType.ShadowsocksR, "ssr://" },
         { EConfigType.DNSTT, "dnstt://" },
         { EConfigType.MasterDNS, "masterdns://" },
-        { EConfigType.Soar, "soar://" }
+        { EConfigType.Soar, "soar://" },
+        { EConfigType.Psiphon, "psiphon://" },
+        { EConfigType.Tor, "tor://" },
+        { EConfigType.WARP, "warp://" }
     };
 
     public static readonly Dictionary<EConfigType, string> ProtocolTypes = new()
@@ -300,6 +303,9 @@ public class Global
         { EConfigType.DNSTT, "dnstt" },
         { EConfigType.MasterDNS, "masterdns" },
         { EConfigType.Soar, "soar" },
+        { EConfigType.Psiphon, "psiphon" },
+        { EConfigType.Tor, "tor" },
+        { EConfigType.WARP, "warp" },
     };
 
     public static readonly List<string> VmessSecurities =
@@ -438,6 +444,9 @@ public class Global
         EConfigType.DNSTT,
         EConfigType.MasterDNS,
         EConfigType.Soar,
+        EConfigType.Psiphon,
+        EConfigType.Tor,
+        EConfigType.WARP,
         EConfigType.WireGuard,
         EConfigType.MASQUE,
         EConfigType.SOCKS,
@@ -874,6 +883,56 @@ public class Global
         "on",
         "only",
         "off"
+    ];
+
+    // Psiphon, Tor and WARP connect to a network the core reaches by
+    // itself; there is no server of the user's own, so the profile
+    // address and port may be empty. WARP may still carry a custom
+    // Cloudflare endpoint address and port.
+    public static readonly HashSet<EConfigType> ServerlessConfigType =
+    [
+        EConfigType.Psiphon,
+        EConfigType.Tor,
+        EConfigType.WARP,
+    ];
+
+    // How a Psiphon outbound reaches the Psiphon network.
+    public static readonly List<string> PsiphonProtocolModes =
+    [
+        "auto",
+        "direct",
+        "cdn",
+        "inproxy"
+    ];
+
+    // WARP tunnel kinds; empty in a profile means the core default (wg).
+    public static readonly List<string> WarpModes =
+    [
+        "auto",
+        "wg",
+        "awg",
+        "masque"
+    ];
+
+    // WARP fake-packet noise modes, as written in a warp:// link (ifpm).
+    public static readonly List<string> WarpNoiseModes =
+    [
+        "m4",
+        "random",
+        "quic",
+        "quic-mimic",
+        "dns",
+        "dns-cloudflare",
+        "sip",
+        "stun"
+    ];
+
+    // HTTP versions of the WARP MASQUE tunnel.
+    public static readonly List<string> WarpVhttpModes =
+    [
+        "auto",
+        "h3",
+        "h2"
     ];
 
     public static readonly List<string> allowSelectType =

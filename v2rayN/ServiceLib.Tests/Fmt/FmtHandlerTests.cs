@@ -32,6 +32,9 @@ public class FmtHandlerTests
         [EConfigType.DNSTT] = CreateDnsttProfile,
         [EConfigType.MasterDNS] = CreateMasterDnsProfile,
         [EConfigType.Soar] = CreateSoarProfile,
+        [EConfigType.Psiphon] = CreatePsiphonProfile,
+        [EConfigType.Tor] = CreateTorProfile,
+        [EConfigType.WARP] = CreateWarpProfile,
     };
 
     [Test]
@@ -469,6 +472,60 @@ public class FmtHandlerTests
         var sourceExtra = source.GetProtocolExtra();
         await extra.DnsResolvers.Should().BeEqualTo(sourceExtra.DnsResolvers);
         await extra.SoarTcp.Should().BeEqualTo(sourceExtra.SoarTcp);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Psiphon_ShouldRoundTripFields()
+    {
+        var source = CreatePsiphonProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.PsiphonEgressRegion.Should().BeEqualTo(sourceExtra.PsiphonEgressRegion);
+        await extra.PsiphonProtocolMode.Should().BeEqualTo(sourceExtra.PsiphonProtocolMode);
+        await extra.PsiphonSponsorId.Should().BeEqualTo(sourceExtra.PsiphonSponsorId);
+        await extra.PsiphonPropagationChannelId.Should().BeEqualTo(sourceExtra.PsiphonPropagationChannelId);
+        await extra.PsiphonConfig.Should().BeEqualTo(sourceExtra.PsiphonConfig);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Tor_ShouldRoundTripFields()
+    {
+        var source = CreateTorProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.TorBridges.Should().BeEqualTo(sourceExtra.TorBridges);
+        await extra.TorTransportPlugin.Should().BeEqualTo(sourceExtra.TorTransportPlugin);
+        await extra.TorExitNodes.Should().BeEqualTo(sourceExtra.TorExitNodes);
+        await extra.TorExecutablePath.Should().BeEqualTo(sourceExtra.TorExecutablePath);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Warp_ShouldRoundTripFields()
+    {
+        var source = CreateWarpProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.WarpMode.Should().BeEqualTo(sourceExtra.WarpMode);
+        await extra.WarpLicense.Should().BeEqualTo(sourceExtra.WarpLicense);
+        await extra.WarpMtu.Should().BeEqualTo(sourceExtra.WarpMtu);
+        await extra.WarpNoiseCount.Should().BeEqualTo(sourceExtra.WarpNoiseCount);
+        await extra.WarpNoiseSize.Should().BeEqualTo(sourceExtra.WarpNoiseSize);
+        await extra.WarpNoiseDelay.Should().BeEqualTo(sourceExtra.WarpNoiseDelay);
+        await extra.WarpNoiseMode.Should().BeEqualTo(sourceExtra.WarpNoiseMode);
+        await extra.WarpScanner.Should().BeEqualTo(sourceExtra.WarpScanner);
+        await extra.WarpVhttp.Should().BeEqualTo(sourceExtra.WarpVhttp);
     }
 
     [Test]
@@ -1064,6 +1121,75 @@ public class FmtHandlerTests
         {
             DnsResolvers = "8.8.8.8,1.1.1.1",
             SoarTcp = "auto",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreatePsiphonProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Psiphon,
+            Remarks = "psiphon demo",
+            Address = string.Empty,
+            Port = 0,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            PsiphonEgressRegion = "DE",
+            PsiphonProtocolMode = "cdn",
+            PsiphonSponsorId = "0123456789ABCDEF",
+            PsiphonPropagationChannelId = "FEDCBA9876543210",
+            PsiphonConfig = "eyJ0ZXN0IjoxfQ==",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateTorProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Tor,
+            Remarks = "tor demo",
+            Address = string.Empty,
+            Port = 0,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            TorBridges = "obfs4 192.0.2.1:443 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA cert=abc iat-mode=0\n192.0.2.2:9001 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+            TorTransportPlugin = "obfs4 exec /usr/bin/obfs4proxy",
+            TorExitNodes = "{us},{de}",
+            TorExecutablePath = "/usr/bin/tor",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateWarpProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.WARP,
+            Remarks = "warp demo",
+            Address = "162.159.192.1",
+            Port = 2408,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            WarpMode = "masque",
+            WarpLicense = "test-license-key",
+            WarpMtu = 1280,
+            WarpNoiseCount = "40-80",
+            WarpNoiseSize = "40-100",
+            WarpNoiseDelay = "4-8",
+            WarpNoiseMode = "m4",
+            WarpScanner = true,
+            WarpVhttp = "h3",
         });
 
         return item;

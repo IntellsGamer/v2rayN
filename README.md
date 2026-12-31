@@ -40,6 +40,9 @@ config and profile storage. Extract a release over an existing v2rayN install
 | DNSTT | `dnstt://` / `dnst://` | DNS tunnel, server public key, resolver list, record type, uTLS fingerprint |
 | MasterDNS | `masterdns://` / `dnst://` | DNS tunnel, encryption method and key, resolver balancing, socks5/tcp mode |
 | Soar | `soar://` | DNS tunnel, server public key, resolver discovery, DNS-over-TCP mode |
+| Psiphon | `psiphon://` | Serverless, egress region, protocol mode (auto/direct/cdn/inproxy) |
+| Tor | `tor://` | Serverless, embedded Tor, bridges and transport plugin, exit nodes |
+| WARP | `warp://` | Serverless Cloudflare WARP, auto/wg/awg/masque modes, license key, noise and endpoint scanner |
 
 ShadowTLS carries another protocol inside its TLS handshake, so a ShadowTLS
 profile holds both layers: the ShadowTLS password, version and handshake
@@ -68,11 +71,32 @@ those profiles the generated config is a `socks` outbound detouring through
 the tunnel outbound; MasterDNS in `socks5` mode and Soar connect to the
 destination themselves and need no extra layer.
 
+Psiphon, Tor and WARP are serverless: there is no server address or port
+to fill in, the core joins the network itself (WARP registers a free
+account automatically; a WARP+ license key is optional). The links this
+client reads and writes are `psiphon://DE?protocol_mode=cdn#name` (the
+host is the two-letter egress region, or `auto`; `sponsor_id`,
+`propagation_channel_id` and a base64 `config` may follow as query
+parameters), `tor://#name` (bridges, a transport plugin, exit nodes and
+an external Tor executable path may follow as `bridges`, `transport_plugin`,
+`exit_nodes` and `executable_path` query parameters), and
+`warp://<license>@auto?ifp=40-80&ifps=40-100&ifpd=4-8&ifpm=m4#name`,
+where the host is `auto`/`auto4`/`auto6` or a custom Cloudflare endpoint
+IP and port, `ifp`/`ifps`/`ifpd` are the noise count/size/delay ranges,
+`ifpm` is the noise mode (`m4`, `random`, `quic`, `quic-mimic`, `dns`,
+`dns-cloudflare`, `sip`, `stun`; the preset modes also switch on the
+endpoint scanner's noise search), and `mode` (`auto`, `wg`, `awg`,
+`masque`), `mtu`, `scanner=1` and `vhttp` (`h3`/`h2`) may follow. A
+WARP-in-WARP `&&detour=` chain on an imported link is not kept; only the
+outer profile is imported. Psiphon and Tor state lives in per-profile
+folders under the app config directory, created at config-generation
+time. Psiphon and Tor carry TCP only.
+
 Every added protocol works everywhere the built-in ones do:
 
 - **Configuration menu**: Add Snell / Mieru / Sudoku / TrustTunnel / SSH /
   ShadowQUIC / Juicity / GooseRelay / ShadowTLS / ShadowsocksR / DNSTT /
-  MasterDNS / Soar entries with full editor fields
+  MasterDNS / Soar / Psiphon / Tor / WARP entries with full editor fields
 - **Import**: Ctrl+V clipboard import, QR scan, and subscription updates all
   recognize the new share links instead of dropping them
 - **Export**: share-link generation for every added protocol

@@ -1024,6 +1024,33 @@ namespace ServiceLib.Resx {
         }
 
         /// <summary>
+        ///   Gets a localized string similar to Add [Psiphon].
+        /// </summary>
+        public static string menuAddPsiphonServer {
+            get {
+                return ResourceManager.GetString("menuAddPsiphonServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [Tor].
+        /// </summary>
+        public static string menuAddTorServer {
+            get {
+                return ResourceManager.GetString("menuAddTorServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Add [WARP].
+        /// </summary>
+        public static string menuAddWarpServer {
+            get {
+                return ResourceManager.GetString("menuAddWarpServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Gets a localized string similar to PSK.
         /// </summary>
         public static string TbPsk {
@@ -1443,6 +1470,168 @@ namespace ServiceLib.Resx {
         public static string TbSoarTcp {
             get {
                 return ResourceManager.GetString("TbSoarTcp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Egress Region (country code, empty = auto).
+        /// </summary>
+        public static string TbPsiphonEgressRegion {
+            get {
+                return ResourceManager.GetString("TbPsiphonEgressRegion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Protocol Mode.
+        /// </summary>
+        public static string TbPsiphonProtocolMode {
+            get {
+                return ResourceManager.GetString("TbPsiphonProtocolMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Sponsor ID.
+        /// </summary>
+        public static string TbPsiphonSponsorId {
+            get {
+                return ResourceManager.GetString("TbPsiphonSponsorId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Propagation Channel ID.
+        /// </summary>
+        public static string TbPsiphonPropagationChannelId {
+            get {
+                return ResourceManager.GetString("TbPsiphonPropagationChannelId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Config (base64).
+        /// </summary>
+        public static string TbPsiphonConfig {
+            get {
+                return ResourceManager.GetString("TbPsiphonConfig", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Bridges (one per line).
+        /// </summary>
+        public static string TbTorBridges {
+            get {
+                return ResourceManager.GetString("TbTorBridges", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Transport Plugin.
+        /// </summary>
+        public static string TbTorTransportPlugin {
+            get {
+                return ResourceManager.GetString("TbTorTransportPlugin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Exit Nodes (e.g. {us},{de}).
+        /// </summary>
+        public static string TbTorExitNodes {
+            get {
+                return ResourceManager.GetString("TbTorExitNodes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Tor Executable Path (empty = embedded).
+        /// </summary>
+        public static string TbTorExecutablePath {
+            get {
+                return ResourceManager.GetString("TbTorExecutablePath", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Tunnel Mode.
+        /// </summary>
+        public static string TbWarpMode {
+            get {
+                return ResourceManager.GetString("TbWarpMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to License Key (WARP+, optional).
+        /// </summary>
+        public static string TbWarpLicense {
+            get {
+                return ResourceManager.GetString("TbWarpLicense", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to MTU.
+        /// </summary>
+        public static string TbWarpMtu {
+            get {
+                return ResourceManager.GetString("TbWarpMtu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Noise Count (ifp, e.g. 40-80).
+        /// </summary>
+        public static string TbWarpNoiseCount {
+            get {
+                return ResourceManager.GetString("TbWarpNoiseCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Noise Size (ifps, e.g. 40-100).
+        /// </summary>
+        public static string TbWarpNoiseSize {
+            get {
+                return ResourceManager.GetString("TbWarpNoiseSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Noise Delay ms (ifpd, e.g. 4-8).
+        /// </summary>
+        public static string TbWarpNoiseDelay {
+            get {
+                return ResourceManager.GetString("TbWarpNoiseDelay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Noise Mode (ifpm).
+        /// </summary>
+        public static string TbWarpNoiseMode {
+            get {
+                return ResourceManager.GetString("TbWarpNoiseMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to Endpoint Scanner.
+        /// </summary>
+        public static string TbWarpScanner {
+            get {
+                return ResourceManager.GetString("TbWarpScanner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets a localized string similar to MASQUE HTTP Version.
+        /// </summary>
+        public static string TbWarpVhttp {
+            get {
+                return ResourceManager.GetString("TbWarpVhttp", resourceCulture);
             }
         }
 

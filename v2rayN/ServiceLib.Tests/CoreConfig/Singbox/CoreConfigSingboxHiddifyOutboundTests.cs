@@ -10,6 +10,22 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
 
     private static List<JsonObject> GenerateAllOutbounds(ProfileItem node)
     {
+        var root = GenerateConfigRoot(node);
+        return (root["outbounds"] as JsonArray)!
+            .OfType<JsonObject>()
+            .ToList();
+    }
+
+    private static List<JsonObject> GenerateAllEndpoints(ProfileItem node)
+    {
+        var root = GenerateConfigRoot(node);
+        return (root["endpoints"] as JsonArray ?? [])
+            .OfType<JsonObject>()
+            .ToList();
+    }
+
+    private static JsonObject GenerateConfigRoot(ProfileItem node)
+    {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
         CoreConfigTestFactory.BindAppManagerConfig(config);
         var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
@@ -19,10 +35,7 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
         {
             throw new InvalidOperationException(result.Msg ?? "config generation failed");
         }
-        var root = JsonNode.Parse(result.Data!.ToString()) as JsonObject;
-        return (root!["outbounds"] as JsonArray)!
-            .OfType<JsonObject>()
-            .ToList();
+        return (JsonNode.Parse(result.Data!.ToString()) as JsonObject)!;
     }
 
     private static ProfileItem CreateNode(EConfigType configType)
@@ -509,6 +522,146 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     }
 
     [Test]
+    public async Task Generate_Psiphon_ShouldEmitServerlessOutbound()
+    {
+        var node = CreateNode(EConfigType.Psiphon);
+        node.Address = string.Empty;
+        node.Port = 0;
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            PsiphonEgressRegion = "DE",
+            PsiphonProtocolMode = "cdn",
+            PsiphonSponsorId = "0123456789ABCDEF",
+            PsiphonPropagationChannelId = "FEDCBA9876543210",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("psiphon");
+        await outbound["egress_region"]!.GetValue<string>().Should().BeEqualTo("DE");
+        await outbound["protocol_mode"]!.GetValue<string>().Should().BeEqualTo("cdn");
+        await outbound["sponsor_id"]!.GetValue<string>().Should().BeEqualTo("0123456789ABCDEF");
+        await outbound["propagation_channel_id"]!.GetValue<string>()
+            .Should().BeEqualTo("FEDCBA9876543210");
+        var dataDirectory = outbound["data_directory"]!.GetValue<string>();
+        await dataDirectory.Replace('\\', '/').EndsWith("psiphon/n-Psiphon").Should().BeTrue()
+            .Because($"data_directory: {dataDirectory}");
+        await (outbound["server"] == null).Should().BeTrue();
+        await (outbound["server_port"] == null).Should().BeTrue();
+        await (outbound["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_Tor_ShouldEmitBridgesAsExtraArgsAndTorrc()
+    {
+        var node = CreateNode(EConfigType.Tor);
+        node.Address = string.Empty;
+        node.Port = 0;
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            TorBridges = "obfs4 192.0.2.1:443 AAAA cert=abc iat-mode=0\n192.0.2.2:9001 BBBB",
+            TorTransportPlugin = "obfs4 exec /usr/bin/obfs4proxy",
+            TorExitNodes = "{us},{de}",
+        });
+
+        var outbound = GenerateProxyOutbound(node);
+
+        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("tor");
+        var extraArgs = (outbound["extra_args"] as JsonArray)!
+            .Select(a => a!.GetValue<string>()).ToList();
+        await extraArgs.Should().BeEquivalentTo(new[]
+        {
+            "--UseBridges", "1", "--Bridge", "obfs4 192.0.2.1:443 AAAA cert=abc iat-mode=0",
+            "--Bridge", "192.0.2.2:9001 BBBB",
+        });
+        var torrc = outbound["torrc"] as JsonObject;
+        await torrc!["ClientTransportPlugin"]!.GetValue<string>()
+            .Should().BeEqualTo("obfs4 exec /usr/bin/obfs4proxy");
+        await torrc["ExitNodes"]!.GetValue<string>().Should().BeEqualTo("{us},{de}");
+        var dataDirectory = outbound["data_directory"]!.GetValue<string>();
+        await dataDirectory.Replace('\\', '/').EndsWith("tor/n-Tor").Should().BeTrue()
+            .Because($"data_directory: {dataDirectory}");
+        await (outbound["server"] == null).Should().BeTrue();
+        await (outbound["server_port"] == null).Should().BeTrue();
+        await (outbound["tls"] == null).Should().BeTrue();
+        await (outbound["executable_path"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_Warp_ShouldEmitEndpointWithNoiseScannerAndLicense()
+    {
+        var node = CreateNode(EConfigType.WARP);
+        node.Address = string.Empty;
+        node.Port = 0;
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            WarpMode = "auto",
+            WarpLicense = "test-license-key",
+            WarpMtu = 1280,
+            WarpNoiseCount = "40-80",
+            WarpNoiseSize = "40-100",
+            WarpNoiseDelay = "4-8",
+            WarpNoiseMode = "dns",
+            WarpScanner = true,
+        });
+
+        var endpoint = GenerateAllEndpoints(node)
+            .First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
+
+        await endpoint["type"]!.GetValue<string>().Should().BeEqualTo("warp");
+        await endpoint["mode"]!.GetValue<string>().Should().BeEqualTo("auto");
+        await endpoint["mtu"]!.GetValue<int>().Should().BeEqualTo(1280);
+        await endpoint["unique_identifier"]!.GetValue<string>().Should().BeEqualTo("v2rayn-n-WARP");
+        await (endpoint["profile"] as JsonObject)!["license"]!.GetValue<string>()
+            .Should().BeEqualTo("test-license-key");
+        var fakePacket = ((endpoint["noise"] as JsonObject)!["fake_packet"] as JsonObject)!;
+        await fakePacket["enabled"]!.GetValue<bool>().Should().BeTrue();
+        await fakePacket["count"]!.GetValue<string>().Should().BeEqualTo("40-80");
+        await fakePacket["size"]!.GetValue<string>().Should().BeEqualTo("40-100");
+        await fakePacket["delay"]!.GetValue<string>().Should().BeEqualTo("4-8");
+        await (fakePacket["mode"] == null).Should().BeTrue();
+        var scanner = endpoint["scanner"] as JsonObject;
+        await scanner!["enabled"]!.GetValue<bool>().Should().BeTrue();
+        await scanner["search_noise"]!.GetValue<bool>().Should().BeTrue();
+        var presets = (scanner["noise_presets"] as JsonArray)!
+            .Select(p => p!.GetValue<string>()).ToList();
+        await presets.Should().BeEquivalentTo(new[] { "dns-google" });
+        await (endpoint["server"] == null).Should().BeTrue();
+        await (endpoint["server_port"] == null).Should().BeTrue();
+        await (endpoint["masque"] == null).Should().BeTrue();
+        await (endpoint["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_WarpMasqueCustomEndpoint_ShouldEmitServerAndMasqueBlock()
+    {
+        var node = CreateNode(EConfigType.WARP);
+        node.Address = "162.159.192.1";
+        node.Port = 2408;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            WarpMode = "masque",
+            WarpVhttp = "h3",
+        });
+
+        var endpoint = GenerateAllEndpoints(node)
+            .First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
+
+        await endpoint["type"]!.GetValue<string>().Should().BeEqualTo("warp");
+        await endpoint["server"]!.GetValue<string>().Should().BeEqualTo("162.159.192.1");
+        await endpoint["server_port"]!.GetValue<int>().Should().BeEqualTo(2408);
+        await endpoint["mode"]!.GetValue<string>().Should().BeEqualTo("masque");
+        await (endpoint["masque"] as JsonObject)!["vhttp"]!.GetValue<string>()
+            .Should().BeEqualTo("h3");
+        await (endpoint["noise"] == null).Should().BeTrue();
+        await (endpoint["scanner"] == null).Should().BeTrue();
+        await (endpoint["profile"] == null).Should().BeTrue();
+    }
+
+    [Test]
     [Arguments(EConfigType.Snell)]
     [Arguments(EConfigType.Mieru)]
     [Arguments(EConfigType.GooseRelay)]
@@ -517,11 +670,21 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     [Arguments(EConfigType.DNSTT)]
     [Arguments(EConfigType.MasterDNS)]
     [Arguments(EConfigType.Soar)]
+    [Arguments(EConfigType.Psiphon)]
+    [Arguments(EConfigType.Tor)]
+    [Arguments(EConfigType.WARP)]
     public async Task GenerateSpeedtestConfig_ShouldIncludeOutboundAndAllowTest(EConfigType configType)
     {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
         CoreConfigTestFactory.BindAppManagerConfig(config);
         var node = CreateNode(configType);
+        if (Global.ServerlessConfigType.Contains(configType))
+        {
+            // Serverless profiles have no server address or port; the
+            // speed test must still include them.
+            node.Address = string.Empty;
+            node.Port = 0;
+        }
         node.SetProtocolExtra(new ProtocolExtraItem
         {
             SnellVersion = 6,
@@ -554,7 +717,9 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
         await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
         await testItem.AllowTest.Should().BeTrue();
         var root = JsonNode.Parse(result.Data!.ToString()) as JsonObject;
-        var outbound = (root!["outbounds"] as JsonArray)!
+        // WARP generates an endpoint, the rest outbounds.
+        var outbound = ((root!["outbounds"] as JsonArray) ?? [])
+            .Concat((root["endpoints"] as JsonArray) ?? [])
             .OfType<JsonObject>()
             .FirstOrDefault(o => o["type"]?.GetValue<string>() == Global.ProtocolTypes[configType]);
         await outbound.Should().NotBeNull();

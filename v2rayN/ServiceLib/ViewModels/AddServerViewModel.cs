@@ -208,6 +208,60 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial string SoarTcp { get; set; }
 
     [Reactive]
+    public partial string PsiphonEgressRegion { get; set; }
+
+    [Reactive]
+    public partial string PsiphonProtocolMode { get; set; }
+
+    [Reactive]
+    public partial string PsiphonSponsorId { get; set; }
+
+    [Reactive]
+    public partial string PsiphonPropagationChannelId { get; set; }
+
+    [Reactive]
+    public partial string PsiphonConfig { get; set; }
+
+    [Reactive]
+    public partial string TorBridges { get; set; }
+
+    [Reactive]
+    public partial string TorTransportPlugin { get; set; }
+
+    [Reactive]
+    public partial string TorExitNodes { get; set; }
+
+    [Reactive]
+    public partial string TorExecutablePath { get; set; }
+
+    [Reactive]
+    public partial string WarpMode { get; set; }
+
+    [Reactive]
+    public partial string WarpLicense { get; set; }
+
+    [Reactive]
+    public partial string WarpMtu { get; set; }
+
+    [Reactive]
+    public partial string WarpNoiseCount { get; set; }
+
+    [Reactive]
+    public partial string WarpNoiseSize { get; set; }
+
+    [Reactive]
+    public partial string WarpNoiseDelay { get; set; }
+
+    [Reactive]
+    public partial string WarpNoiseMode { get; set; }
+
+    [Reactive]
+    public partial bool WarpScanner { get; set; }
+
+    [Reactive]
+    public partial string WarpVhttp { get; set; }
+
+    [Reactive]
     public partial string HttpHeadersJson { get; set; }
 
     [Reactive]
@@ -625,6 +679,24 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         MasterDnsBalancing = protocolExtra.MasterDnsBalancing ?? string.Empty;
         MasterDnsPacketDuplication = protocolExtra.MasterDnsPacketDuplication?.ToString() ?? string.Empty;
         SoarTcp = protocolExtra.SoarTcp ?? string.Empty;
+        PsiphonEgressRegion = protocolExtra.PsiphonEgressRegion ?? string.Empty;
+        PsiphonProtocolMode = protocolExtra.PsiphonProtocolMode ?? string.Empty;
+        PsiphonSponsorId = protocolExtra.PsiphonSponsorId ?? string.Empty;
+        PsiphonPropagationChannelId = protocolExtra.PsiphonPropagationChannelId ?? string.Empty;
+        PsiphonConfig = protocolExtra.PsiphonConfig ?? string.Empty;
+        TorBridges = protocolExtra.TorBridges ?? string.Empty;
+        TorTransportPlugin = protocolExtra.TorTransportPlugin ?? string.Empty;
+        TorExitNodes = protocolExtra.TorExitNodes ?? string.Empty;
+        TorExecutablePath = protocolExtra.TorExecutablePath ?? string.Empty;
+        WarpMode = protocolExtra.WarpMode ?? string.Empty;
+        WarpLicense = protocolExtra.WarpLicense ?? string.Empty;
+        WarpMtu = protocolExtra.WarpMtu?.ToString() ?? string.Empty;
+        WarpNoiseCount = protocolExtra.WarpNoiseCount ?? string.Empty;
+        WarpNoiseSize = protocolExtra.WarpNoiseSize ?? string.Empty;
+        WarpNoiseDelay = protocolExtra.WarpNoiseDelay ?? string.Empty;
+        WarpNoiseMode = protocolExtra.WarpNoiseMode ?? string.Empty;
+        WarpScanner = protocolExtra.WarpScanner ?? false;
+        WarpVhttp = protocolExtra.WarpVhttp ?? string.Empty;
         HttpHeadersJson = protocolExtra.HttpHeaders ?? string.Empty;
         Hy2RealmUrl = protocolExtra.Hy2RealmUrl ?? string.Empty;
         GeckoMinPacketSize = protocolExtra.GeckoMinPacketSize.ToInt();
@@ -700,8 +772,12 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         }
 
         // GooseRelay may leave the Google front address empty; the core
-        // then uses its default.
-        if (SelectedSource.Address.IsNullOrEmpty() && SelectedSource.ConfigType != EConfigType.GooseRelay)
+        // then uses its default. Psiphon, Tor and WARP are serverless:
+        // no address or port is required (WARP may carry a custom
+        // Cloudflare endpoint).
+        var serverless = Global.ServerlessConfigType.Contains(SelectedSource.ConfigType);
+        if (SelectedSource.Address.IsNullOrEmpty() && SelectedSource.ConfigType != EConfigType.GooseRelay
+            && !serverless)
         {
             NoticeManager.Instance.Enqueue(ResUI.FillServerAddress);
             return;
@@ -716,8 +792,13 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             SelectedSource.Port = Global.DnsTunnelPort;
         }
         var port = SelectedSource.Port.ToString();
-        if (port.IsNullOrEmpty() || !Utils.IsNumeric(port)
-            || SelectedSource.Port <= 0 || SelectedSource.Port >= Global.MaxPort)
+        if (!serverless && (port.IsNullOrEmpty() || !Utils.IsNumeric(port)
+            || SelectedSource.Port <= 0 || SelectedSource.Port >= Global.MaxPort))
+        {
+            NoticeManager.Instance.Enqueue(ResUI.FillCorrectServerPort);
+            return;
+        }
+        if (serverless && SelectedSource.Port >= Global.MaxPort)
         {
             NoticeManager.Instance.Enqueue(ResUI.FillCorrectServerPort);
             return;
@@ -735,7 +816,8 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
                 return;
             }
         }
-        if (SelectedSource.ConfigType is not EConfigType.SOCKS and not EConfigType.HTTP and not EConfigType.MASQUE)
+        if (SelectedSource.ConfigType is not EConfigType.SOCKS and not EConfigType.HTTP and not EConfigType.MASQUE
+            && !serverless)
         {
             var sshKeyOnly = SelectedSource.ConfigType == EConfigType.SSH && SshPrivateKey.IsNotEmpty();
             // MasterDNS with encryption none has no key.
@@ -839,6 +921,24 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             MasterDnsPacketDuplication = int.TryParse(MasterDnsPacketDuplication,
                 out var packetDuplication) && packetDuplication > 0 ? packetDuplication : null,
             SoarTcp = SoarTcp.NullIfEmpty(),
+            PsiphonEgressRegion = PsiphonEgressRegion.NullIfEmpty(),
+            PsiphonProtocolMode = PsiphonProtocolMode.NullIfEmpty(),
+            PsiphonSponsorId = PsiphonSponsorId.NullIfEmpty(),
+            PsiphonPropagationChannelId = PsiphonPropagationChannelId.NullIfEmpty(),
+            PsiphonConfig = PsiphonConfig.NullIfEmpty(),
+            TorBridges = TorBridges.NullIfEmpty(),
+            TorTransportPlugin = TorTransportPlugin.NullIfEmpty(),
+            TorExitNodes = TorExitNodes.NullIfEmpty(),
+            TorExecutablePath = TorExecutablePath.NullIfEmpty(),
+            WarpMode = WarpMode.NullIfEmpty(),
+            WarpLicense = WarpLicense.NullIfEmpty(),
+            WarpMtu = int.TryParse(WarpMtu, out var warpMtu) && warpMtu > 0 ? warpMtu : null,
+            WarpNoiseCount = WarpNoiseCount.NullIfEmpty(),
+            WarpNoiseSize = WarpNoiseSize.NullIfEmpty(),
+            WarpNoiseDelay = WarpNoiseDelay.NullIfEmpty(),
+            WarpNoiseMode = WarpNoiseMode.NullIfEmpty(),
+            WarpScanner = WarpScanner ? true : null,
+            WarpVhttp = WarpVhttp.NullIfEmpty(),
             Hy2RealmUrl = realm?.ToUri().NullIfEmpty(),
             GeckoMinPacketSize = GeckoMinPacketSize > 0 ? GeckoMinPacketSize.ToString() : null,
             GeckoMaxPacketSize = GeckoMaxPacketSize > 0 ? GeckoMaxPacketSize.ToString() : null,

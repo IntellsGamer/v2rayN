@@ -1693,6 +1693,241 @@
                     </Grid>
 
                     <Grid
+                        x:Name="gridPsiphon"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbPsiphonEgressRegion}" />
+                        <TextBox
+                            x:Name="txtPsiphonEgressRegion28"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbPsiphonProtocolMode}" />
+                        <ComboBox
+                            x:Name="cmbPsiphonProtocolMode28"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbPsiphonSponsorId}" />
+                        <TextBox
+                            x:Name="txtPsiphonSponsorId28"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbPsiphonPropagationChannelId}" />
+                        <TextBox
+                            x:Name="txtPsiphonPropagationChannelId28"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbPsiphonConfig}" />
+                        <TextBox
+                            x:Name="txtPsiphonConfig28"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridTor"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbTorBridges}" />
+                        <TextBox
+                            x:Name="txtTorBridges29"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            MinHeight="60"
+                            Margin="{StaticResource Margin4}"
+                            AcceptsReturn="True"
+                            TextWrapping="Wrap" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbTorTransportPlugin}" />
+                        <TextBox
+                            x:Name="txtTorTransportPlugin29"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbTorExitNodes}" />
+                        <TextBox
+                            x:Name="txtTorExitNodes29"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbTorExecutablePath}" />
+                        <TextBox
+                            x:Name="txtTorExecutablePath29"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+                    </Grid>
+
+                    <Grid
+                        x:Name="gridWarp"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbWarpMode}" />
+                        <ComboBox
+                            x:Name="cmbWarpMode30"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbWarpLicense}" />
+                        <TextBox
+                            x:Name="txtWarpLicense30"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbWarpMtu}" />
+                        <TextBox
+                            x:Name="txtWarpMtu30"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbWarpNoiseCount}" />
+                        <TextBox
+                            x:Name="txtWarpNoiseCount30"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbWarpNoiseSize}" />
+                        <TextBox
+                            x:Name="txtWarpNoiseSize30"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="5"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbWarpNoiseDelay}" />
+                        <TextBox
+                            x:Name="txtWarpNoiseDelay30"
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="6"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbWarpNoiseMode}" />
+                        <ComboBox
+                            x:Name="cmbWarpNoiseMode30"
+                            Grid.Row="6"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+
+                        <TextBlock
+                            Grid.Row="7"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbWarpScanner}" />
+                        <ToggleSwitch
+                            x:Name="togWarpScanner30"
+                            Grid.Row="7"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left" />
+
+                        <TextBlock
+                            Grid.Row="8"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbWarpVhttp}" />
+                        <ComboBox
+                            x:Name="cmbWarpVhttp30"
+                            Grid.Row="8"
+                            Grid.Column="1"
+                            Width="220"
+                            Margin="{StaticResource Margin4}"
+                            HorizontalAlignment="Left"
+                            IsEditable="True" />
+                    </Grid>
+
+                    <Grid
                         x:Name="gridMux"
                         Grid.Row="3"
                         ColumnDefinitions="220,*">

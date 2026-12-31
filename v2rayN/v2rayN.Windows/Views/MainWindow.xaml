@@ -189,6 +189,18 @@
                                     x:Name="menuAddSoarServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddSoarServer}" />
+                                <MenuItem
+                                    x:Name="menuAddPsiphonServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddPsiphonServer}" />
+                                <MenuItem
+                                    x:Name="menuAddTorServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddTorServer}" />
+                                <MenuItem
+                                    x:Name="menuAddWarpServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddWarpServer}" />
                             </MenuItem>
                         </Menu>
                         <Separator />

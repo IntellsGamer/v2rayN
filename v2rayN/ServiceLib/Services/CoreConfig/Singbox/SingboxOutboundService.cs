@@ -150,7 +150,7 @@ public partial class CoreConfigSingboxService
                 }
             }
 
-            if (_node.ConfigType is EConfigType.WireGuard or EConfigType.MASQUE)
+            if (_node.ConfigType is EConfigType.WireGuard or EConfigType.MASQUE or EConfigType.WARP)
             {
                 var endpoint = JsonUtils.Deserialize<Endpoints4Sbox>(txtOutbound);
                 FillEndpoint(endpoint);
@@ -599,6 +599,56 @@ public partial class CoreConfigSingboxService
                         FillDnsTunnelOutbound(outbound);
                         break;
                     }
+                case EConfigType.Psiphon:
+                    {
+                        // The psiphon outbound has no server fields; the
+                        // core reaches the Psiphon network itself. The
+                        // data directory is generated under the app
+                        // config folder, one per profile, so several
+                        // Psiphon profiles do not share server lists.
+                        outbound.server = null;
+                        outbound.server_port = null;
+                        outbound.egress_region = PsiphonFmt.NormalizeRegion(protocolExtra.PsiphonEgressRegion);
+                        var protocolMode = PsiphonFmt.NormalizeProtocolMode(protocolExtra.PsiphonProtocolMode);
+                        outbound.protocol_mode = protocolMode == "auto" ? null : protocolMode;
+                        outbound.sponsor_id = protocolExtra.PsiphonSponsorId.NullIfEmpty();
+                        outbound.propagation_channel_id = protocolExtra.PsiphonPropagationChannelId.NullIfEmpty();
+                        outbound.config = protocolExtra.PsiphonConfig.NullIfEmpty();
+                        outbound.data_directory = ServerlessDataDirectory("psiphon");
+                        break;
+                    }
+                case EConfigType.Tor:
+                    {
+                        // The tor outbound has no server fields; the
+                        // embedded Tor client connects itself. Bridges
+                        // ride in extra_args because the torrc map holds
+                        // a single value per key.
+                        outbound.server = null;
+                        outbound.server_port = null;
+                        outbound.data_directory = ServerlessDataDirectory("tor");
+                        outbound.executable_path = protocolExtra.TorExecutablePath.NullIfEmpty();
+                        var bridges = TorFmt.NormalizeBridges(protocolExtra.TorBridges);
+                        if (bridges.IsNotEmpty())
+                        {
+                            outbound.extra_args = ["--UseBridges", "1"];
+                            foreach (var bridge in bridges.Split('\n'))
+                            {
+                                outbound.extra_args.Add("--Bridge");
+                                outbound.extra_args.Add(bridge);
+                            }
+                        }
+                        var torrc = new Dictionary<string, string>();
+                        if (protocolExtra.TorTransportPlugin.IsNotEmpty())
+                        {
+                            torrc["ClientTransportPlugin"] = protocolExtra.TorTransportPlugin.TrimEx();
+                        }
+                        if (protocolExtra.TorExitNodes.IsNotEmpty())
+                        {
+                            torrc["ExitNodes"] = protocolExtra.TorExitNodes.TrimEx();
+                        }
+                        outbound.torrc = torrc.Count > 0 ? torrc : null;
+                        break;
+                    }
             }
 
             FillOutboundTls(outbound);
@@ -674,6 +724,24 @@ public partial class CoreConfigSingboxService
         }
     }
 
+    /// <summary>
+    /// Writable state folder for a serverless outbound (Psiphon server
+    /// lists, Tor data), generated under the app config folder at
+    /// config time and keyed by profile so profiles never share state.
+    /// The profile itself stores no path.
+    /// </summary>
+    private string ServerlessDataDirectory(string kind)
+    {
+        var profileKey = new string((_node.IndexId ?? string.Empty)
+            .Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_')
+            .ToArray());
+        if (profileKey.IsNullOrEmpty())
+        {
+            profileKey = "default";
+        }
+        return Path.Combine(Utils.GetConfigPath(kind), profileKey);
+    }
+
     private void FillEndpoint(Endpoints4Sbox endpoint)
     {
         try
@@ -726,12 +794,117 @@ public partial class CoreConfigSingboxService
                         FillOutboundTls(endpoint);
                         break;
                     }
+                case EConfigType.WARP:
+                    {
+                        // WARP is an endpoint, not an outbound. The core
+                        // registers a free account by itself and keeps
+                        // the device in its cache file, keyed by
+                        // unique_identifier; the profile key keeps the
+                        // same device across runs and tags. server and
+                        // server_port only carry a custom Cloudflare
+                        // endpoint; "auto"/"auto4"/"auto6" and an empty
+                        // address leave the choice to Cloudflare.
+                        endpoint.server = WarpFmt.IsAutoAddress(_node.Address)
+                            ? null : _node.Address.TrimEx();
+                        endpoint.server_port = endpoint.server.IsNotEmpty() && _node.Port > 0
+                            ? _node.Port : null;
+                        endpoint.mode = WarpFmt.NormalizeMode(protocolExtra.WarpMode);
+                        endpoint.mtu = protocolExtra.WarpMtu > 0 ? protocolExtra.WarpMtu : null;
+                        endpoint.unique_identifier = _node.IndexId.IsNotEmpty()
+                            ? $"v2rayn-{_node.IndexId}" : null;
+                        if (protocolExtra.WarpLicense.IsNotEmpty())
+                        {
+                            endpoint.profile = new JsonObject
+                            {
+                                ["license"] = protocolExtra.WarpLicense.TrimEx(),
+                            };
+                        }
+                        endpoint.noise = BuildWarpNoise(protocolExtra, out var noisePreset);
+                        if (protocolExtra.WarpScanner == true || noisePreset.IsNotEmpty())
+                        {
+                            endpoint.scanner = new JsonObject { ["enabled"] = true };
+                            if (noisePreset.IsNotEmpty())
+                            {
+                                // ifpm values like dns/sip/stun name a
+                                // scanner noise preset, not a fake-packet
+                                // mode; the scanner searches with it.
+                                endpoint.scanner["search_noise"] = true;
+                                endpoint.scanner["noise_presets"] = new JsonArray(noisePreset);
+                            }
+                        }
+                        var vhttp = WarpFmt.NormalizeVhttp(protocolExtra.WarpVhttp);
+                        if (endpoint.mode == "masque"
+                            || (vhttp.IsNotEmpty() && endpoint.mode is not ("wg" or "awg")))
+                        {
+                            // An empty masque object is dropped by the
+                            // core, so defaults are written explicitly.
+                            endpoint.masque = vhttp.IsNotEmpty() && vhttp != "auto"
+                                ? new JsonObject { ["vhttp"] = vhttp }
+                                : new JsonObject { ["enabled"] = true };
+                        }
+                        break;
+                    }
             }
         }
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
         }
+    }
+
+    /// <summary>
+    /// The warp endpoint noise block from the profile's ifp/ifps/ifpd/
+    /// ifpm values. m4 is the core's default fake packet (short header
+    /// plus random bytes), random is raw random bytes and quic/quic-mimic
+    /// send QUIC Initials; dns, dns-cloudflare, sip and stun name
+    /// scanner noise presets instead and come back in
+    /// <paramref name="noisePreset" />.
+    /// </summary>
+    private static JsonObject? BuildWarpNoise(ProtocolExtraItem protocolExtra, out string? noisePreset)
+    {
+        noisePreset = null;
+        var count = WarpFmt.NormalizeRange(protocolExtra.WarpNoiseCount);
+        var size = WarpFmt.NormalizeRange(protocolExtra.WarpNoiseSize);
+        var delay = WarpFmt.NormalizeRange(protocolExtra.WarpNoiseDelay);
+        var noiseMode = WarpFmt.NormalizeNoiseMode(protocolExtra.WarpNoiseMode);
+        if (count.IsNullOrEmpty() && size.IsNullOrEmpty()
+            && delay.IsNullOrEmpty() && noiseMode.IsNullOrEmpty())
+        {
+            return null;
+        }
+
+        var fakePacket = new JsonObject { ["enabled"] = true };
+        if (count.IsNotEmpty())
+        {
+            fakePacket["count"] = count;
+        }
+        if (size.IsNotEmpty())
+        {
+            fakePacket["size"] = size;
+        }
+        if (delay.IsNotEmpty())
+        {
+            fakePacket["delay"] = delay;
+        }
+        switch (noiseMode)
+        {
+            case "random":
+                fakePacket["mode"] = "raw";
+                break;
+            case "quic":
+            case "quic-mimic":
+                fakePacket["mode"] = "quic";
+                break;
+            case "dns":
+                noisePreset = "dns-google";
+                break;
+            case "dns-cloudflare":
+            case "sip":
+            case "stun":
+                noisePreset = noiseMode;
+                break;
+        }
+        return new JsonObject { ["fake_packet"] = fakePacket };
     }
 
     private void FillOutboundMux(Outbound4Sbox outbound)
@@ -789,13 +962,15 @@ public partial class CoreConfigSingboxService
             // ShadowTLS outbound is filled with force set. DNS tunnels
             // carry no TLS object either (dnstt's utls field is a plain
             // fingerprint name for DoH/DoT resolvers), so there is no
-            // ClientHello to fragment.
+            // ClientHello to fragment. Psiphon, Tor and WARP have no
+            // TLS object either; their tunnels are the core's own.
             if (!force
                 && _node.ConfigType is EConfigType.Shadowsocks or EConfigType.SOCKS or EConfigType.WireGuard
                 or EConfigType.Snell or EConfigType.Mieru or EConfigType.Sudoku
                 or EConfigType.SSH or EConfigType.ShadowQUIC or EConfigType.GooseRelay
                 or EConfigType.ShadowTLS or EConfigType.ShadowsocksR
-                or EConfigType.DNSTT or EConfigType.MasterDNS or EConfigType.Soar)
+                or EConfigType.DNSTT or EConfigType.MasterDNS or EConfigType.Soar
+                or EConfigType.Psiphon or EConfigType.Tor or EConfigType.WARP)
             {
                 return;
             }

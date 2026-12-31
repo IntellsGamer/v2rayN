@@ -230,6 +230,24 @@ public class Outbound4Sbox : BaseServer4Sbox
     public string? balancing { get; set; }
     public int? packet_duplication { get; set; }
     public string? tcp { get; set; }
+
+    // psiphon; no server fields, the core reaches the Psiphon network
+    // itself. "config" is a base64 Psiphon config.
+    public string? egress_region { get; set; }
+    public string? protocol_mode { get; set; }
+    public string? sponsor_id { get; set; }
+    public string? propagation_channel_id { get; set; }
+    public string? config { get; set; }
+
+    // psiphon / tor
+    public string? data_directory { get; set; }
+
+    // tor; no server fields, the embedded Tor client connects itself.
+    // Bridges ride in extra_args (one --Bridge pair each) because the
+    // torrc map holds a single value per key.
+    public string? executable_path { get; set; }
+    public List<string>? extra_args { get; set; }
+    public Dictionary<string, string>? torrc { get; set; }
 }
 
 public class MieruPortBinding4Sbox
@@ -254,6 +272,18 @@ public class Endpoints4Sbox : BaseServer4Sbox
     public string? password { get; set; }
     public string? path { get; set; }
     public Dictionary<string, List<string>>? headers { get; set; }
+
+    // warp endpoint; the core registers a free account by itself, so
+    // "profile" only carries an optional license, and server/server_port
+    // (on the base class) an optional custom Cloudflare endpoint.
+    // "mode" is shared with the snell outbound field name; endpoints
+    // have their own class, so it is declared here as well.
+    public string? mode { get; set; }
+    public JsonObject? profile { get; set; }
+    public string? unique_identifier { get; set; }
+    public JsonObject? noise { get; set; }
+    public JsonObject? scanner { get; set; }
+    public JsonObject? masque { get; set; }
 }
 
 public class Peer4Sbox

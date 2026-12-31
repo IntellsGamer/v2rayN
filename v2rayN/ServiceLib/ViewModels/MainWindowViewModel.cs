@@ -46,6 +46,9 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> AddDnsttServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddMasterDnsServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddSoarServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddPsiphonServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddTorServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddWarpServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddMasqueServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomOutboundServerCmd { get; }
@@ -207,6 +210,18 @@ public partial class MainWindowViewModel : MyReactiveObject
         AddSoarServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AddServerAsync(EConfigType.Soar);
+        });
+        AddPsiphonServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.Psiphon);
+        });
+        AddTorServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.Tor);
+        });
+        AddWarpServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.WARP);
         });
         AddMasqueServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {

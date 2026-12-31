@@ -134,7 +134,8 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         var lstSelected = new List<ServerTestItem>(selecteds.Count);
         var ids = selecteds.Where(it => !it.IndexId.IsNullOrEmpty()
             && it.ConfigType != EConfigType.Custom
-            && (it.ConfigType.IsComplexType() || it.Port > 0))
+            && (it.ConfigType.IsComplexType() || it.Port > 0
+                || Global.ServerlessConfigType.Contains(it.ConfigType)))
             .Select(it => it.IndexId)
             .ToList();
         var profileMap = await ConfigDbQuery.GetProfileItemsByIndexIdsAsMap(ids);
@@ -146,7 +147,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 continue;
             }
 
-            if (!it.ConfigType.IsComplexType() && it.Port <= 0)
+            // Serverless profiles (Psiphon, Tor, WARP) have no server
+            // port; real-ping and speed tests run through the tunnel.
+            if (!it.ConfigType.IsComplexType() && it.Port <= 0
+                && !Global.ServerlessConfigType.Contains(it.ConfigType))
             {
                 continue;
             }
@@ -221,6 +225,18 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             {
                 try
                 {
+                    // A serverless profile has no server to TCP-ping;
+                    // WARP with a custom endpoint is pinged there, the
+                    // rest report no result instead of dialing nowhere.
+                    if (Global.ServerlessConfigType.Contains(item.ConfigType)
+                        && (item.Address.IsNullOrEmpty() || WarpFmt.IsAutoAddress(item.Address)
+                            || item.Port <= 0))
+                    {
+                        ProfileExManager.Instance.SetTestDelay(item.IndexId, -1);
+                        await UpdateFunc(item.IndexId, (-1).ToString());
+                        completedIds.TryAdd(item.IndexId, 0);
+                        return;
+                    }
                     var responseTime = await GetTcpingTime(item.Address, item.Port, innerCt);
 
                     ProfileExManager.Instance.SetTestDelay(item.IndexId, responseTime);

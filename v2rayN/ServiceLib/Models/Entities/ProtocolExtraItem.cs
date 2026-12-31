@@ -128,6 +128,40 @@ public record ProtocolExtraItem
     // soar
     public string? SoarTcp { get; init; }
 
+    // psiphon; serverless, the address and port stay empty. The data
+    // directory is generated under the app config folder, never stored.
+    public string? PsiphonEgressRegion { get; init; }
+    public string? PsiphonProtocolMode { get; init; }
+    public string? PsiphonSponsorId { get; init; }
+    public string? PsiphonPropagationChannelId { get; init; }
+    public string? PsiphonConfig { get; init; }
+
+    // tor; serverless, the address and port stay empty. Bridges are
+    // newline-joined bridge lines. The data directory is generated
+    // under the app config folder, never stored.
+    public string? TorBridges { get; init; }
+    public string? TorTransportPlugin { get; init; }
+    public string? TorExitNodes { get; init; }
+    public string? TorExecutablePath { get; init; }
+
+    // warp endpoint; the profile address is an optional custom
+    // Cloudflare endpoint ("auto"/"auto4"/"auto6" or empty lets
+    // Cloudflare assign one) and the port its optional port. The core
+    // registers a free account by itself; WarpLicense is an optional
+    // WARP+ license key. Noise count/size/delay are ranges ("40-80")
+    // as in a warp:// link (ifp/ifps/ifpd), WarpNoiseMode is ifpm.
+    // WarpPublicKey/WarpPrivateKey/WarpAddress above belong to the
+    // MASQUE profile type, not to this one.
+    public string? WarpMode { get; init; }
+    public string? WarpLicense { get; init; }
+    public int? WarpMtu { get; init; }
+    public string? WarpNoiseCount { get; init; }
+    public string? WarpNoiseSize { get; init; }
+    public string? WarpNoiseDelay { get; init; }
+    public string? WarpNoiseMode { get; init; }
+    public bool? WarpScanner { get; init; }
+    public string? WarpVhttp { get; init; }
+
     // group profile
     public string? GroupType { get; init; }
     public string? ChildItems { get; init; }

@@ -1950,6 +1950,15 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuAddSoarServer" xml:space="preserve">
     <value>Add [Soar]</value>
   </data>
+  <data name="menuAddPsiphonServer" xml:space="preserve">
+    <value>Add [Psiphon]</value>
+  </data>
+  <data name="menuAddTorServer" xml:space="preserve">
+    <value>Add [Tor]</value>
+  </data>
+  <data name="menuAddWarpServer" xml:space="preserve">
+    <value>Add [WARP]</value>
+  </data>
   <data name="TbPsk" xml:space="preserve">
     <value>PSK</value>
   </data>
@@ -2090,6 +2099,60 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="TbSoarTcp" xml:space="preserve">
     <value>DNS over TCP</value>
+  </data>
+  <data name="TbPsiphonEgressRegion" xml:space="preserve">
+    <value>Egress Region (country code, empty = auto)</value>
+  </data>
+  <data name="TbPsiphonProtocolMode" xml:space="preserve">
+    <value>Protocol Mode</value>
+  </data>
+  <data name="TbPsiphonSponsorId" xml:space="preserve">
+    <value>Sponsor ID</value>
+  </data>
+  <data name="TbPsiphonPropagationChannelId" xml:space="preserve">
+    <value>Propagation Channel ID</value>
+  </data>
+  <data name="TbPsiphonConfig" xml:space="preserve">
+    <value>Config (base64)</value>
+  </data>
+  <data name="TbTorBridges" xml:space="preserve">
+    <value>Bridges (one per line)</value>
+  </data>
+  <data name="TbTorTransportPlugin" xml:space="preserve">
+    <value>Transport Plugin</value>
+  </data>
+  <data name="TbTorExitNodes" xml:space="preserve">
+    <value>Exit Nodes (e.g. {us},{de})</value>
+  </data>
+  <data name="TbTorExecutablePath" xml:space="preserve">
+    <value>Tor Executable Path (empty = embedded)</value>
+  </data>
+  <data name="TbWarpMode" xml:space="preserve">
+    <value>Tunnel Mode</value>
+  </data>
+  <data name="TbWarpLicense" xml:space="preserve">
+    <value>License Key (WARP+, optional)</value>
+  </data>
+  <data name="TbWarpMtu" xml:space="preserve">
+    <value>MTU</value>
+  </data>
+  <data name="TbWarpNoiseCount" xml:space="preserve">
+    <value>Noise Count (ifp, e.g. 40-80)</value>
+  </data>
+  <data name="TbWarpNoiseSize" xml:space="preserve">
+    <value>Noise Size (ifps, e.g. 40-100)</value>
+  </data>
+  <data name="TbWarpNoiseDelay" xml:space="preserve">
+    <value>Noise Delay ms (ifpd, e.g. 4-8)</value>
+  </data>
+  <data name="TbWarpNoiseMode" xml:space="preserve">
+    <value>Noise Mode (ifpm)</value>
+  </data>
+  <data name="TbWarpScanner" xml:space="preserve">
+    <value>Endpoint Scanner</value>
+  </data>
+  <data name="TbWarpVhttp" xml:space="preserve">
+    <value>MASQUE HTTP Version</value>
   </data>
   <data name="TbFakeIPv6" xml:space="preserve">
     <value>IPv6 FakeIP</value>

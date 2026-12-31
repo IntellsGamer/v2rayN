@@ -584,4 +584,162 @@ public class HiddifyFmtTests
         await extra.DnsResolvers.Should().BeEqualTo("8.8.8.8");
         await extra.DnsSocksPassword.Should().BeEqualTo("socks-pass");
     }
+
+    [Test]
+    public async Task ResolveConfig_PsiphonAuto_ShouldBeServerless()
+    {
+        var resolved = FmtHandler.ResolveConfig("psiphon://auto#Psiphon", out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.Psiphon);
+        await resolved.Address.Should().BeEqualTo(string.Empty);
+        await resolved.Port.Should().BeEqualTo(0);
+        await resolved.Remarks.Should().BeEqualTo("Psiphon");
+        await resolved.IsValid().Should().BeTrue();
+        await resolved.GetProtocolExtra().PsiphonEgressRegion.Should().BeNull();
+    }
+
+    [Test]
+    [Arguments("psiphon://DE?protocol_mode=cdn#demo", "DE", "cdn")]
+    [Arguments("psiphon://de?protocol=inproxy#demo", "DE", "inproxy")]
+    [Arguments("psiphon://auto?egress_region=US#demo", "US", null)]
+    [Arguments("psiphon://?region=fr#demo", "FR", null)]
+    public async Task ResolveConfig_Psiphon_ShouldReadRegionAndMode(string shareUri, string region, string? mode)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        var extra = resolved!.GetProtocolExtra();
+        await extra.PsiphonEgressRegion.Should().BeEqualTo(region);
+        await extra.PsiphonProtocolMode.Should().BeEqualTo(mode);
+    }
+
+    [Test]
+    [Arguments("psiphon://DE?protocol_mode=bogus#demo")]
+    [Arguments("psiphon://DEU#demo")]
+    public async Task ResolveConfig_PsiphonInvalidValues_ShouldDropThem(string shareUri)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        var extra = resolved!.GetProtocolExtra();
+        await extra.PsiphonProtocolMode.Should().BeNull();
+        if (shareUri.Contains("DEU"))
+        {
+            await extra.PsiphonEgressRegion.Should().BeNull();
+        }
+    }
+
+    [Test]
+    public async Task ResolveConfig_TorBare_ShouldBeServerless()
+    {
+        var resolved = FmtHandler.ResolveConfig("tor://#Tor", out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.Tor);
+        await resolved.Address.Should().BeEqualTo(string.Empty);
+        await resolved.Port.Should().BeEqualTo(0);
+        await resolved.Remarks.Should().BeEqualTo("Tor");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ResolveConfig_Tor_ShouldReadBridgesAndOptions()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "tor://?bridges=obfs4%20192.0.2.1%3A443%20AAAA%20cert%3Dabc,192.0.2.2%3A9001%20BBBB"
+            + "&transport_plugin=obfs4%20exec%20%2Fusr%2Fbin%2Fobfs4proxy&exit_nodes=%7Bus%7D#demo",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        var extra = resolved!.GetProtocolExtra();
+        await extra.TorBridges.Should().BeEqualTo("obfs4 192.0.2.1:443 AAAA cert=abc\n192.0.2.2:9001 BBBB");
+        await extra.TorTransportPlugin.Should().BeEqualTo("obfs4 exec /usr/bin/obfs4proxy");
+        await extra.TorExitNodes.Should().BeEqualTo("{us}");
+    }
+
+    [Test]
+    public async Task ResolveConfig_WarpAuto_ShouldBeServerless()
+    {
+        var resolved = FmtHandler.ResolveConfig("warp://auto#WARP", out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.WARP);
+        await resolved.Address.Should().BeEqualTo(string.Empty);
+        await resolved.Port.Should().BeEqualTo(0);
+        await resolved.Remarks.Should().BeEqualTo("WARP");
+        await resolved.IsValid().Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ResolveConfig_Warp_ShouldReadLicenseEndpointAndNoise()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "warp://test-license@162.159.192.1:2408?ifp=40-80&ifps=40-100&ifpd=4-8&ifpm=m4&mode=wg&mtu=1280&scanner=1#demo",
+            out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.Address.Should().BeEqualTo("162.159.192.1");
+        await resolved.Port.Should().BeEqualTo(2408);
+        var extra = resolved.GetProtocolExtra();
+        await extra.WarpLicense.Should().BeEqualTo("test-license");
+        await extra.WarpMode.Should().BeEqualTo("wg");
+        await extra.WarpMtu.Should().BeEqualTo(1280);
+        await extra.WarpNoiseCount.Should().BeEqualTo("40-80");
+        await extra.WarpNoiseSize.Should().BeEqualTo("40-100");
+        await extra.WarpNoiseDelay.Should().BeEqualTo("4-8");
+        await extra.WarpNoiseMode.Should().BeEqualTo("m4");
+        await extra.WarpScanner.Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments("warp://auto4?ifpm=quic#demo", "auto4", "quic")]
+    [Arguments("warp://auto6?ifpm=m3#demo", "auto6", "m4")]
+    [Arguments("warp://auto?ifpm=dns-cloudflare#demo", "", "dns-cloudflare")]
+    public async Task ResolveConfig_WarpAutoFamilyAndNoiseModes(string shareUri, string address, string noiseMode)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        await resolved!.Address.Should().BeEqualTo(address);
+        await resolved.Port.Should().BeEqualTo(0);
+        await resolved.GetProtocolExtra().WarpNoiseMode.Should().BeEqualTo(noiseMode);
+    }
+
+    [Test]
+    public async Task ResolveConfig_WarpIpv6Endpoint_ShouldReadHostAndPort()
+    {
+        var resolved = FmtHandler.ResolveConfig("warp://[2606:4700:d0::a29f:c001]:2408#demo", out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.Address.Should().BeEqualTo("2606:4700:d0::a29f:c001");
+        await resolved.Port.Should().BeEqualTo(2408);
+    }
+
+    [Test]
+    public async Task ResolveConfig_WarpDetourChain_ShouldImportOuterOnly()
+    {
+        var resolved = FmtHandler.ResolveConfig(
+            "warp://auto?ifp=40-80#outer&&detour=warp://auto#inner", out var msg);
+
+        await resolved.Should().NotBeNull().Because($"msg: {msg}");
+        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.WARP);
+        await resolved.Remarks.Should().BeEqualTo("outer");
+        await resolved.GetProtocolExtra().WarpNoiseCount.Should().BeEqualTo("40-80");
+    }
+
+    [Test]
+    [Arguments("warp://auto?ifpm=bogus#demo")]
+    [Arguments("warp://auto?ifp=abc#demo")]
+    [Arguments("warp://auto?mode=bogus#demo")]
+    public async Task ResolveConfig_WarpInvalidValues_ShouldDropThem(string shareUri)
+    {
+        var resolved = FmtHandler.ResolveConfig(shareUri, out var msg);
+
+        await resolved.Should().NotBeNull().Because($"uri: {shareUri}, msg: {msg}");
+        var extra = resolved!.GetProtocolExtra();
+        await extra.WarpNoiseMode.Should().BeNull();
+        await extra.WarpNoiseCount.Should().BeNull();
+        await extra.WarpMode.Should().BeNull();
+    }
 }

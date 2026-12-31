@@ -258,6 +258,33 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
                             this.Bind(ViewModel, vm => vm.DnsSmartPool, v => v.togDnsSmartPool27.IsChecked).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.SoarTcp, v => v.cmbSoarTcp27.Text).DisposeWith(currentTypeDisposables);
                             break;
+
+                        case EConfigType.Psiphon:
+                            this.Bind(ViewModel, vm => vm.PsiphonEgressRegion, v => v.txtPsiphonEgressRegion28.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.PsiphonProtocolMode, v => v.cmbPsiphonProtocolMode28.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.PsiphonSponsorId, v => v.txtPsiphonSponsorId28.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.PsiphonPropagationChannelId, v => v.txtPsiphonPropagationChannelId28.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.PsiphonConfig, v => v.txtPsiphonConfig28.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.Tor:
+                            this.Bind(ViewModel, vm => vm.TorBridges, v => v.txtTorBridges29.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TorTransportPlugin, v => v.txtTorTransportPlugin29.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TorExitNodes, v => v.txtTorExitNodes29.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TorExecutablePath, v => v.txtTorExecutablePath29.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.WARP:
+                            this.Bind(ViewModel, vm => vm.WarpMode, v => v.cmbWarpMode30.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WarpLicense, v => v.txtWarpLicense30.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WarpMtu, v => v.txtWarpMtu30.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WarpNoiseCount, v => v.txtWarpNoiseCount30.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WarpNoiseSize, v => v.txtWarpNoiseSize30.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WarpNoiseDelay, v => v.txtWarpNoiseDelay30.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WarpNoiseMode, v => v.cmbWarpNoiseMode30.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WarpScanner, v => v.togWarpScanner30.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WarpVhttp, v => v.cmbWarpVhttp30.Text).DisposeWith(currentTypeDisposables);
+                            break;
                     }
                 })
                 .DisposeWith(disposables);
@@ -623,6 +650,45 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
                 gridFinalmask.IsVisible = false;
 
                 cmbSoarTcp27.ItemsSource = Global.SoarTcpModes;
+                break;
+
+            case EConfigType.Psiphon:
+                gridPsiphon.IsVisible = true;
+                sepa2.IsVisible = false;
+                gridTransport.IsVisible = false;
+                gridTls.IsVisible = false;
+                gridTlsMore.IsVisible = false;
+                gridRealityMore.IsVisible = false;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.IsVisible = false;
+
+                cmbPsiphonProtocolMode28.ItemsSource = Global.PsiphonProtocolModes;
+                break;
+
+            case EConfigType.Tor:
+                gridTor.IsVisible = true;
+                sepa2.IsVisible = false;
+                gridTransport.IsVisible = false;
+                gridTls.IsVisible = false;
+                gridTlsMore.IsVisible = false;
+                gridRealityMore.IsVisible = false;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.IsVisible = false;
+                break;
+
+            case EConfigType.WARP:
+                gridWarp.IsVisible = true;
+                sepa2.IsVisible = false;
+                gridTransport.IsVisible = false;
+                gridTls.IsVisible = false;
+                gridTlsMore.IsVisible = false;
+                gridRealityMore.IsVisible = false;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.IsVisible = false;
+
+                cmbWarpMode30.ItemsSource = Global.WarpModes;
+                cmbWarpNoiseMode30.ItemsSource = Global.WarpNoiseModes;
+                cmbWarpVhttp30.ItemsSource = Global.WarpVhttpModes;
                 break;
         }
 

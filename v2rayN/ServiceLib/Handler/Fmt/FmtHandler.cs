@@ -33,6 +33,9 @@ public class FmtHandler
                 EConfigType.DNSTT => DnsttFmt.ToUri(item),
                 EConfigType.MasterDNS => MasterDnsFmt.ToUri(item),
                 EConfigType.Soar => SoarFmt.ToUri(item),
+                EConfigType.Psiphon => PsiphonFmt.ToUri(item),
+                EConfigType.Tor => TorFmt.ToUri(item),
+                EConfigType.WARP => WarpFmt.ToUri(item),
                 _ => null,
             };
 
@@ -161,6 +164,18 @@ public class FmtHandler
             else if (str.StartsWith(Global.ProtocolShares[EConfigType.Soar]))
             {
                 return SoarFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Psiphon]))
+            {
+                return PsiphonFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Tor]))
+            {
+                return TorFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.WARP]))
+            {
+                return WarpFmt.Resolve(str, out msg);
             }
             else if (str.StartsWith(Global.DnstProtocolShare))
             {

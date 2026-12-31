@@ -29,6 +29,9 @@ public enum EConfigType
     DNSTT = 25,
     MasterDNS = 26,
     Soar = 27,
+    Psiphon = 28,
+    Tor = 29,
+    WARP = 30,
     PolicyGroup = 101,
     ProxyChain = 102,
 }

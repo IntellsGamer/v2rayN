@@ -85,6 +85,9 @@ public static class ConfigDbHandler
             EConfigType.DNSTT => await AddDnsttServer(item),
             EConfigType.MasterDNS => await AddMasterDnsServer(item),
             EConfigType.Soar => await AddSoarServer(item),
+            EConfigType.Psiphon => await AddPsiphonServer(item),
+            EConfigType.Tor => await AddTorServer(item),
+            EConfigType.WARP => await AddWarpServer(item),
             EConfigType.MASQUE => await AddMasqueServer(item),
             _ => -1,
         };
@@ -1264,6 +1267,138 @@ public static class ConfigDbHandler
         return 0;
     }
 
+    /// <summary>
+    /// Shared cleanup for the serverless profiles (Psiphon, Tor, WARP):
+    /// the core reaches the network by itself, so there are no
+    /// credentials or transport/TLS fields. The address and port are
+    /// only meaningful for WARP, as an optional custom Cloudflare
+    /// endpoint.
+    /// </summary>
+    private static void NormalizeServerlessCommon(ProfileItem profileItem, EConfigType configType)
+    {
+        profileItem.ConfigType = configType;
+        profileItem.CoreType = ECoreType.sing_box;
+
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = string.Empty;
+        profileItem.Password = string.Empty;
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+        profileItem.Sni = string.Empty;
+        if (profileItem.Port is < 0 or >= 65536)
+        {
+            profileItem.Port = 0;
+        }
+    }
+
+    /// <summary>
+    /// Add or edit a Psiphon server. The egress region is a two-letter
+    /// country code or empty (Psiphon chooses); the data directory is
+    /// generated under the app config folder at config time.
+    /// </summary>
+    public static async Task<int> AddPsiphonServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeServerlessCommon(profileItem, EConfigType.Psiphon);
+        profileItem.Address = string.Empty;
+        profileItem.Port = 0;
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        var region = protocolExtra.PsiphonEgressRegion?.TrimEx().NullIfEmpty();
+        var protocolMode = protocolExtra.PsiphonProtocolMode?.TrimEx().NullIfEmpty();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            PsiphonEgressRegion = PsiphonFmt.NormalizeRegion(region),
+            PsiphonProtocolMode = PsiphonFmt.NormalizeProtocolMode(protocolMode),
+            PsiphonSponsorId = protocolExtra.PsiphonSponsorId?.TrimEx().NullIfEmpty(),
+            PsiphonPropagationChannelId = protocolExtra.PsiphonPropagationChannelId?.TrimEx().NullIfEmpty(),
+            PsiphonConfig = protocolExtra.PsiphonConfig?.TrimEx().NullIfEmpty(),
+        });
+
+        if (region.IsNotEmpty() && PsiphonFmt.NormalizeRegion(region).IsNullOrEmpty()
+            || protocolMode.IsNotEmpty()
+            && PsiphonFmt.NormalizeProtocolMode(protocolMode).IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a Tor server. Bridges are newline-joined bridge
+    /// lines; the data directory is generated under the app config
+    /// folder at config time.
+    /// </summary>
+    public static async Task<int> AddTorServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeServerlessCommon(profileItem, EConfigType.Tor);
+        profileItem.Address = string.Empty;
+        profileItem.Port = 0;
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            TorBridges = TorFmt.NormalizeBridges(protocolExtra.TorBridges),
+            TorTransportPlugin = protocolExtra.TorTransportPlugin?.TrimEx().NullIfEmpty(),
+            TorExitNodes = protocolExtra.TorExitNodes?.TrimEx().NullIfEmpty(),
+            TorExecutablePath = protocolExtra.TorExecutablePath?.TrimEx().NullIfEmpty(),
+        });
+
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a WARP server. The core registers a free account by
+    /// itself; the license is an optional WARP+ key, and the address
+    /// and port an optional custom Cloudflare endpoint ("auto4"/"auto6"
+    /// keep the address family choice from a link).
+    /// </summary>
+    public static async Task<int> AddWarpServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeServerlessCommon(profileItem, EConfigType.WARP);
+        if (profileItem.Address.Equals("auto", StringComparison.OrdinalIgnoreCase))
+        {
+            profileItem.Address = string.Empty;
+        }
+        if (WarpFmt.IsAutoAddress(profileItem.Address))
+        {
+            profileItem.Port = 0;
+        }
+
+        var protocolExtra = profileItem.GetProtocolExtra();
+        var mode = protocolExtra.WarpMode?.TrimEx().NullIfEmpty();
+        var noiseMode = protocolExtra.WarpNoiseMode?.TrimEx().NullIfEmpty();
+        var vhttp = protocolExtra.WarpVhttp?.TrimEx().NullIfEmpty();
+        profileItem.SetProtocolExtra(protocolExtra with
+        {
+            WarpMode = WarpFmt.NormalizeMode(mode),
+            WarpLicense = protocolExtra.WarpLicense?.TrimEx().NullIfEmpty(),
+            WarpMtu = protocolExtra.WarpMtu > 0 ? protocolExtra.WarpMtu : null,
+            WarpNoiseCount = WarpFmt.NormalizeRange(protocolExtra.WarpNoiseCount),
+            WarpNoiseSize = WarpFmt.NormalizeRange(protocolExtra.WarpNoiseSize),
+            WarpNoiseDelay = WarpFmt.NormalizeRange(protocolExtra.WarpNoiseDelay),
+            WarpNoiseMode = WarpFmt.NormalizeNoiseMode(noiseMode),
+            WarpScanner = protocolExtra.WarpScanner == true ? true : null,
+            WarpVhttp = WarpFmt.NormalizeVhttp(vhttp),
+        });
+
+        if (mode.IsNotEmpty() && WarpFmt.NormalizeMode(mode).IsNullOrEmpty()
+            || noiseMode.IsNotEmpty() && WarpFmt.NormalizeNoiseMode(noiseMode).IsNullOrEmpty()
+            || vhttp.IsNotEmpty() && WarpFmt.NormalizeVhttp(vhttp).IsNullOrEmpty()
+            || protocolExtra.WarpNoiseCount.IsNotEmpty()
+            && WarpFmt.NormalizeRange(protocolExtra.WarpNoiseCount).IsNullOrEmpty()
+            || protocolExtra.WarpNoiseSize.IsNotEmpty()
+            && WarpFmt.NormalizeRange(protocolExtra.WarpNoiseSize).IsNullOrEmpty()
+            || protocolExtra.WarpNoiseDelay.IsNotEmpty()
+            && WarpFmt.NormalizeRange(protocolExtra.WarpNoiseDelay).IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
     public static async Task<int> AddMasqueServer(ProfileItem profileItem, bool toFile = true)
     {
         profileItem.ConfigType = EConfigType.MASQUE;
@@ -1966,9 +2101,12 @@ public static class ConfigDbHandler
 
                 // A DNS tunnel address is the tunnel domain itself; resolving
                 // it to an IP would break the tunnel, so it is never
-                // pre-resolved.
+                // pre-resolved. A serverless profile has no server address
+                // either (a WARP address is a Cloudflare endpoint the core
+                // dials as written), so it is skipped the same way.
                 if (dnsClient is not null && profileItem.Address.IsNotEmpty() && !Utils.IsIpAddress(profileItem.Address)
-                    && !Global.DnsTunnelConfigType.Contains(profileItem.ConfigType))
+                    && !Global.DnsTunnelConfigType.Contains(profileItem.ConfigType)
+                    && !Global.ServerlessConfigType.Contains(profileItem.ConfigType))
                 {
                     var address = profileItem.Address;
                     var resolvedAddress = await dnsCache.GetOrAdd(
@@ -2021,6 +2159,9 @@ public static class ConfigDbHandler
                 EConfigType.DNSTT => await AddDnsttServer(profileItem, false),
                 EConfigType.MasterDNS => await AddMasterDnsServer(profileItem, false),
                 EConfigType.Soar => await AddSoarServer(profileItem, false),
+                EConfigType.Psiphon => await AddPsiphonServer(profileItem, false),
+                EConfigType.Tor => await AddTorServer(profileItem, false),
+                EConfigType.WARP => await AddWarpServer(profileItem, false),
                 EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                 _ => -1,
             };
@@ -2392,6 +2533,9 @@ public static class ConfigDbHandler
                     EConfigType.DNSTT => await AddDnsttServer(profileItem, false),
                     EConfigType.MasterDNS => await AddMasterDnsServer(profileItem, false),
                     EConfigType.Soar => await AddSoarServer(profileItem, false),
+                    EConfigType.Psiphon => await AddPsiphonServer(profileItem, false),
+                    EConfigType.Tor => await AddTorServer(profileItem, false),
+                    EConfigType.WARP => await AddWarpServer(profileItem, false),
                     EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                     EConfigType.PolicyGroup or EConfigType.ProxyChain => await AddServerCommon(profileItem, false),
                     EConfigType.Outbound => await AddCustomOutboundServer(profileItem, true, false),

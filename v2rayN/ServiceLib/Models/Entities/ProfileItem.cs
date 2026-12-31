@@ -89,6 +89,15 @@ public class ProfileItem
             };
         }
 
+        // Psiphon, Tor and WARP connect to a network the core reaches
+        // by itself; there is no server, so an empty address and port
+        // are valid. WARP may carry a custom endpoint, whose port is
+        // optional too.
+        if (Global.ServerlessConfigType.Contains(ConfigType))
+        {
+            return Port is >= 0 and < 65536;
+        }
+
         // GooseRelay dials a Google front address; an empty address means
         // the core default, so only the port is required.
         if ((Address.IsNullOrEmpty() && ConfigType != EConfigType.GooseRelay)

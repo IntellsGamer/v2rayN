@@ -65,6 +65,9 @@
                         <MenuItem x:Name="menuAddDnsttServer" Header="{x:Static resx:ResUI.menuAddDnsttServer}" />
                         <MenuItem x:Name="menuAddMasterDnsServer" Header="{x:Static resx:ResUI.menuAddMasterDnsServer}" />
                         <MenuItem x:Name="menuAddSoarServer" Header="{x:Static resx:ResUI.menuAddSoarServer}" />
+                        <MenuItem x:Name="menuAddPsiphonServer" Header="{x:Static resx:ResUI.menuAddPsiphonServer}" />
+                        <MenuItem x:Name="menuAddTorServer" Header="{x:Static resx:ResUI.menuAddTorServer}" />
+                        <MenuItem x:Name="menuAddWarpServer" Header="{x:Static resx:ResUI.menuAddWarpServer}" />
                     </MenuItem>
 
                     <MenuItem Header="{x:Static resx:ResUI.menuSubscription}">

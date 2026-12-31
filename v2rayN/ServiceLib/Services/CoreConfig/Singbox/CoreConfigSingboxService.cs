@@ -108,7 +108,10 @@ public partial class CoreConfigSingboxService(CoreConfigContext context)
                 {
                     continue;
                 }
-                if (!it.ConfigType.IsComplexType() && it.Port <= 0)
+                // Serverless profiles (Psiphon, Tor, WARP) have no server
+                // port; they are tested through the tunnel like any other.
+                if (!it.ConfigType.IsComplexType() && it.Port <= 0
+                    && !Global.ServerlessConfigType.Contains(it.ConfigType))
                 {
                     continue;
                 }
