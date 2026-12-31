@@ -36,6 +36,12 @@ public class FmtHandler
                 EConfigType.Psiphon => PsiphonFmt.ToUri(item),
                 EConfigType.Tor => TorFmt.ToUri(item),
                 EConfigType.WARP => WarpFmt.ToUri(item),
+                EConfigType.AmneziaWG => AmneziaWgFmt.ToUri(item),
+                EConfigType.OpenVPN => OpenVpnFmt.ToUri(item),
+                EConfigType.OpenConnect => OpenConnectFmt.ToUri(item),
+                EConfigType.IKEv2 => Ikev2Fmt.ToUri(item),
+                EConfigType.SSTP => SstpFmt.ToUri(item),
+                EConfigType.Tailscale => TailscaleFmt.ToUri(item),
                 _ => null,
             };
 
@@ -176,6 +182,31 @@ public class FmtHandler
             else if (str.StartsWith(Global.ProtocolShares[EConfigType.WARP]))
             {
                 return WarpFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.AmneziaWG])
+                     || str.StartsWith(Global.AmneziaWgProtocolShare))
+            {
+                return AmneziaWgFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.OpenVPN]))
+            {
+                return OpenVpnFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.OpenConnect]))
+            {
+                return OpenConnectFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.IKEv2]))
+            {
+                return Ikev2Fmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.SSTP]))
+            {
+                return SstpFmt.Resolve(str, out msg);
+            }
+            else if (str.StartsWith(Global.ProtocolShares[EConfigType.Tailscale]))
+            {
+                return TailscaleFmt.Resolve(str, out msg);
             }
             else if (str.StartsWith(Global.DnstProtocolShare))
             {

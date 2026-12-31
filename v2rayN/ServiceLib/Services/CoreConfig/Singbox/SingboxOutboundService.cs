@@ -150,7 +150,9 @@ public partial class CoreConfigSingboxService
                 }
             }
 
-            if (_node.ConfigType is EConfigType.WireGuard or EConfigType.MASQUE or EConfigType.WARP)
+            if (_node.ConfigType is EConfigType.WireGuard or EConfigType.MASQUE or EConfigType.WARP
+                or EConfigType.AmneziaWG or EConfigType.OpenVPN or EConfigType.OpenConnect
+                or EConfigType.IKEv2 or EConfigType.SSTP or EConfigType.Tailscale)
             {
                 var endpoint = JsonUtils.Deserialize<Endpoints4Sbox>(txtOutbound);
                 FillEndpoint(endpoint);
@@ -844,12 +846,305 @@ public partial class CoreConfigSingboxService
                         }
                         break;
                     }
+                case EConfigType.AmneziaWG:
+                    {
+                        // Like the wireguard endpoint, with the awg
+                        // obfuscation block and the peer key spelled
+                        // preshared_key.
+                        endpoint.server = null;
+                        endpoint.server_port = null;
+                        endpoint.address = Utils.String2List(protocolExtra.WgInterfaceAddress)?.Select(s => s.Trim()).ToList() ?? ["10.8.0.2/32"];
+                        endpoint.private_key = _node.Password;
+                        endpoint.mtu = protocolExtra.WgMtu > 0 ? protocolExtra.WgMtu : null;
+                        endpoint.peers =
+                        [
+                            new Peer4Sbox
+                            {
+                                public_key = protocolExtra.WgPublicKey ?? string.Empty,
+                                preshared_key = protocolExtra.WgPresharedKey,
+                                reserved = ParseReserved(protocolExtra.WgReserved),
+                                address = _node.Address,
+                                port = _node.Port,
+                                allowed_ips = Utils.String2List(protocolExtra.AwgAllowedIps)?.Select(s => s.Trim()).ToList()
+                                    ?? ["0.0.0.0/0", "::/0"],
+                                persistent_keepalive_interval = protocolExtra.AwgKeepalive > 0
+                                    ? protocolExtra.AwgKeepalive : null,
+                            },
+                        ];
+                        endpoint.awg = BuildAwgBlock(protocolExtra);
+                        break;
+                    }
+                case EConfigType.OpenVPN:
+                    {
+                        // The core requires a tls object in TLS mode
+                        // and takes the .ovpn cipher as
+                        // data_ciphers_fallback there; the plain
+                        // cipher field is static-key mode only.
+                        endpoint.server = _node.Address;
+                        endpoint.server_port = _node.Port > 0 ? _node.Port : 1194;
+                        endpoint.network = OpenVpnFmt.NormalizeNetwork(protocolExtra.OvpnNetwork);
+                        endpoint.username = _node.Username.NullIfEmpty();
+                        endpoint.password = _node.Password.NullIfEmpty();
+                        endpoint.mtu = protocolExtra.OvpnMtu > 0 ? protocolExtra.OvpnMtu : null;
+                        endpoint.auth = protocolExtra.OvpnAuth.NullIfEmpty();
+                        endpoint.data_ciphers = Utils.String2List(protocolExtra.OvpnDataCiphers?
+                            .Replace(':', ','))?.Select(s => s.Trim()).ToList();
+                        endpoint.data_ciphers_fallback = protocolExtra.OvpnCipher.NullIfEmpty();
+                        var extraServers = OpenVpnFmt.SplitServers(protocolExtra.OvpnServers);
+                        if (extraServers.Count > 0)
+                        {
+                            endpoint.servers =
+                            [
+                                new JsonObject
+                                {
+                                    ["server"] = endpoint.server,
+                                    ["server_port"] = endpoint.server_port,
+                                },
+                                .. extraServers.Select(server => new JsonObject
+                                {
+                                    ["server"] = server.Host,
+                                    ["server_port"] = server.Port,
+                                    ["network"] = server.Proto.NullIfEmpty(),
+                                }),
+                            ];
+                            endpoint.server = null;
+                            endpoint.server_port = null;
+                        }
+                        endpoint.tls = new Tls4Sbox
+                        {
+                            server_name = _node.Sni.NullIfEmpty(),
+                            server_name_type = _node.Sni.IsNotEmpty() ? "name" : null,
+                            certificate = MaterialList(protocolExtra.OvpnCa),
+                            client_certificate = MaterialList(protocolExtra.OvpnCert),
+                            client_key = MaterialList(protocolExtra.OvpnKey),
+                            remote_certificate_tls = protocolExtra.OvpnRemoteCertTls.NullIfEmpty(),
+                            control_wrap = BuildOpenVpnControlWrap(protocolExtra),
+                        };
+                        break;
+                    }
+                case EConfigType.OpenConnect:
+                    {
+                        // The server field is the whole server URL
+                        // authority; there is no server_port.
+                        var path = protocolExtra.OcPath?.TrimEx();
+                        endpoint.server = $"{FormatHost(_node.Address)}:{(_node.Port > 0 ? _node.Port : 443)}"
+                            + (path.IsNotEmpty() ? (path.StartsWith('/') ? path : "/" + path) : string.Empty);
+                        endpoint.server_port = null;
+                        endpoint.flavor = OpenConnectFmt.NormalizeFlavor(protocolExtra.OcFlavor);
+                        endpoint.username = _node.Username.NullIfEmpty();
+                        endpoint.password = _node.Password.NullIfEmpty();
+                        endpoint.auth_group = protocolExtra.OcAuthGroup.NullIfEmpty();
+                        endpoint.cookie = protocolExtra.OcCookie.NullIfEmpty();
+                        endpoint.camouflage_secret = protocolExtra.OcCamouflageSecret.NullIfEmpty();
+                        endpoint.no_udp = protocolExtra.OcNoUdp == true ? true : null;
+                        endpoint.base_mtu = protocolExtra.OcBaseMtu > 0 ? protocolExtra.OcBaseMtu : null;
+                        if (protocolExtra.OcTotpSecret.IsNotEmpty())
+                        {
+                            endpoint.token = new JsonObject
+                            {
+                                ["mode"] = "totp",
+                                ["secret"] = protocolExtra.OcTotpSecret.TrimEx(),
+                            };
+                        }
+                        if (_node.Sni.IsNotEmpty() || _node.GetAllowInsecure()
+                            || protocolExtra.OcPin.IsNotEmpty() || protocolExtra.OcCa.IsNotEmpty()
+                            || protocolExtra.OcClientCert.IsNotEmpty())
+                        {
+                            endpoint.tls = new Tls4Sbox
+                            {
+                                server_name = _node.Sni.NullIfEmpty(),
+                                insecure = _node.GetAllowInsecure() ? true : null,
+                                peer_fingerprint = protocolExtra.OcPin.IsNotEmpty()
+                                    ? [protocolExtra.OcPin.TrimEx()] : null,
+                                certificate_authority = MaterialList(protocolExtra.OcCa),
+                                client_certificate = MaterialList(protocolExtra.OcClientCert),
+                                client_key = MaterialList(protocolExtra.OcClientKey),
+                            };
+                        }
+                        break;
+                    }
+                case EConfigType.IKEv2:
+                    {
+                        endpoint.server = _node.Address;
+                        endpoint.server_port = _node.Port > 0 ? _node.Port : 500;
+                        endpoint.transport = Ikev2Fmt.NormalizeTransport(protocolExtra.IkeTransport);
+                        endpoint.username = _node.Username.NullIfEmpty();
+                        endpoint.password = _node.Password.NullIfEmpty();
+                        endpoint.pre_shared_key = protocolExtra.IkePsk.NullIfEmpty();
+                        endpoint.local_id = protocolExtra.IkeLocalId.NullIfEmpty();
+                        endpoint.remote_id = protocolExtra.IkeRemoteId.NullIfEmpty();
+                        endpoint.certificate = MaterialList(protocolExtra.IkeCa);
+                        endpoint.client_certificate = MaterialList(protocolExtra.IkeClientCert);
+                        endpoint.client_key = MaterialList(protocolExtra.IkeClientKey);
+                        break;
+                    }
+                case EConfigType.SSTP:
+                    {
+                        // SSTP always runs inside TLS, so the tls
+                        // block is always on; fragment follows the
+                        // global fragment setting like other TLS
+                        // outbounds.
+                        endpoint.server = _node.Address;
+                        endpoint.server_port = _node.Port > 0 ? _node.Port : 443;
+                        endpoint.username = _node.Username.NullIfEmpty();
+                        endpoint.password = _node.Password.NullIfEmpty();
+                        endpoint.auth_methods = Utils.String2List(
+                            SstpFmt.NormalizeAuthMethods(protocolExtra.SstpAuthMethods));
+                        endpoint.mppe = protocolExtra.SstpMppe == true ? true : null;
+                        endpoint.host = protocolExtra.SstpHost.NullIfEmpty();
+                        endpoint.path = protocolExtra.SstpPath.NullIfEmpty();
+                        endpoint.identity = protocolExtra.SstpIdentity.NullIfEmpty();
+                        endpoint.tls = new Tls4Sbox
+                        {
+                            enabled = true,
+                            server_name = _node.Sni.NullIfEmpty(),
+                            insecure = _node.GetAllowInsecure(),
+                            certificate = MaterialList(protocolExtra.SstpCa),
+                            client_certificate = MaterialList(protocolExtra.SstpClientCert),
+                            client_key = MaterialList(protocolExtra.SstpClientKey),
+                            fragment = _config.CoreBasicItem.EnableFragment == true
+                                ? new Fragment4Sbox { segment = true, record = true }
+                                : null,
+                        };
+                        break;
+                    }
+                case EConfigType.Tailscale:
+                    {
+                        // Serverless: the state directory is
+                        // generated per profile under the app config
+                        // folder, never stored in the profile.
+                        endpoint.server = null;
+                        endpoint.server_port = null;
+                        endpoint.state_directory = ServerlessDataDirectory("tailscale");
+                        endpoint.auth_key = protocolExtra.TsAuthKey.NullIfEmpty();
+                        endpoint.control_url = protocolExtra.TsControlUrl.NullIfEmpty();
+                        endpoint.hostname = protocolExtra.TsHostname.NullIfEmpty();
+                        endpoint.ephemeral = protocolExtra.TsEphemeral == true ? true : null;
+                        endpoint.accept_routes = protocolExtra.TsAcceptRoutes == true ? true : null;
+                        endpoint.exit_node = protocolExtra.TsExitNode.NullIfEmpty();
+                        endpoint.exit_node_allow_lan_access = protocolExtra.TsExitNodeAllowLan == true ? true : null;
+                        endpoint.advertise_routes = Utils.String2List(protocolExtra.TsAdvertiseRoutes)?
+                            .Select(s => s.Trim()).ToList();
+                        endpoint.advertise_exit_node = protocolExtra.TsAdvertiseExitNode == true ? true : null;
+                        endpoint.advertise_tags = Utils.String2List(protocolExtra.TsAdvertiseTags)?
+                            .Select(s => s.Trim()).ToList();
+                        break;
+                    }
             }
         }
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
         }
+    }
+
+    private static List<int>? ParseReserved(string? reserved)
+    {
+        var parts = Utils.String2List(reserved);
+        if (parts == null)
+        {
+            return null;
+        }
+        var values = new List<int>();
+        foreach (var part in parts)
+        {
+            if (!int.TryParse(part.Trim(), out var value))
+            {
+                return null;
+            }
+            values.Add(value);
+        }
+        return values.Count > 0 ? values : null;
+    }
+
+    /// <summary>
+    /// The awg obfuscation block; omitted entirely when no value is
+    /// set, which the core reads as plain WireGuard framing.
+    /// </summary>
+    private static JsonObject? BuildAwgBlock(ProtocolExtraItem extra)
+    {
+        var block = new JsonObject();
+        void AddInt(string key, int? value)
+        {
+            if (value > 0)
+            {
+                block[key] = value.Value;
+            }
+        }
+        void AddText(string key, string? value)
+        {
+            if (value.IsNotEmpty())
+            {
+                block[key] = value.TrimEx();
+            }
+        }
+        AddInt("jc", extra.AwgJc);
+        AddInt("jmin", extra.AwgJmin);
+        AddInt("jmax", extra.AwgJmax);
+        AddInt("s1", extra.AwgS1);
+        AddInt("s2", extra.AwgS2);
+        AddInt("s3", extra.AwgS3);
+        AddInt("s4", extra.AwgS4);
+        AddText("h1", extra.AwgH1);
+        AddText("h2", extra.AwgH2);
+        AddText("h3", extra.AwgH3);
+        AddText("h4", extra.AwgH4);
+        AddText("i1", extra.AwgI1);
+        AddText("i2", extra.AwgI2);
+        AddText("i3", extra.AwgI3);
+        AddText("i4", extra.AwgI4);
+        AddText("i5", extra.AwgI5);
+        return block.Count > 0 ? block : null;
+    }
+
+    /// <summary>
+    /// PEM or static-key text as the core's listable material field:
+    /// one entry per line.
+    /// </summary>
+    private static List<string>? MaterialList(string? material)
+    {
+        if (material.IsNullOrEmpty())
+        {
+            return null;
+        }
+        var lines = material.Replace("\r\n", "\n").Split('\n')
+            .Select(line => line.TrimEnd())
+            .Where(line => line.IsNotEmpty())
+            .ToList();
+        return lines.Count > 0 ? lines : null;
+    }
+
+    private static JsonObject? BuildOpenVpnControlWrap(ProtocolExtraItem extra)
+    {
+        var (type, key) = extra.OvpnTlsAuthKey.IsNotEmpty()
+            ? ("tls_auth", extra.OvpnTlsAuthKey)
+            : extra.OvpnTlsCryptKey.IsNotEmpty()
+                ? ("tls_crypt", extra.OvpnTlsCryptKey)
+                : extra.OvpnTlsCryptV2Key.IsNotEmpty()
+                    ? ("tls_crypt_v2", extra.OvpnTlsCryptV2Key)
+                    : (null, null);
+        if (type == null || key == null)
+        {
+            return null;
+        }
+        var wrap = new JsonObject
+        {
+            ["type"] = type,
+            ["key"] = new JsonArray(MaterialList(key)!.Select(line => (JsonNode)line).ToArray()),
+        };
+        // Direction is a tls-auth notion only in the core.
+        var direction = OpenVpnFmt.NormalizeKeyDirection(extra.OvpnKeyDirection);
+        if (type == "tls_auth" && direction.IsNotEmpty())
+        {
+            wrap["direction"] = direction;
+        }
+        return wrap;
+    }
+
+    private static string FormatHost(string address)
+    {
+        var host = address.TrimEx();
+        return Utils.IsIpv6(host) && !host.StartsWith('[') ? $"[{host}]" : host;
     }
 
     /// <summary>
@@ -970,7 +1265,9 @@ public partial class CoreConfigSingboxService
                 or EConfigType.SSH or EConfigType.ShadowQUIC or EConfigType.GooseRelay
                 or EConfigType.ShadowTLS or EConfigType.ShadowsocksR
                 or EConfigType.DNSTT or EConfigType.MasterDNS or EConfigType.Soar
-                or EConfigType.Psiphon or EConfigType.Tor or EConfigType.WARP)
+                or EConfigType.Psiphon or EConfigType.Tor or EConfigType.WARP
+                or EConfigType.AmneziaWG or EConfigType.OpenVPN or EConfigType.OpenConnect
+                or EConfigType.IKEv2 or EConfigType.SSTP or EConfigType.Tailscale)
             {
                 return;
             }

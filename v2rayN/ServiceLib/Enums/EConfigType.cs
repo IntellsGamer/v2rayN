@@ -32,6 +32,12 @@ public enum EConfigType
     Psiphon = 28,
     Tor = 29,
     WARP = 30,
+    AmneziaWG = 31,
+    OpenVPN = 32,
+    OpenConnect = 33,
+    IKEv2 = 34,
+    SSTP = 35,
+    Tailscale = 36,
     PolicyGroup = 101,
     ProxyChain = 102,
 }

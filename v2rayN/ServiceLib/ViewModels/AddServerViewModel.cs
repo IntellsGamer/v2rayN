@@ -262,6 +262,192 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial string WarpVhttp { get; set; }
 
     [Reactive]
+    public partial string AwgJc { get; set; }
+
+    [Reactive]
+    public partial string AwgJmin { get; set; }
+
+    [Reactive]
+    public partial string AwgJmax { get; set; }
+
+    [Reactive]
+    public partial string AwgS1 { get; set; }
+
+    [Reactive]
+    public partial string AwgS2 { get; set; }
+
+    [Reactive]
+    public partial string AwgS3 { get; set; }
+
+    [Reactive]
+    public partial string AwgS4 { get; set; }
+
+    [Reactive]
+    public partial string AwgH1 { get; set; }
+
+    [Reactive]
+    public partial string AwgH2 { get; set; }
+
+    [Reactive]
+    public partial string AwgH3 { get; set; }
+
+    [Reactive]
+    public partial string AwgH4 { get; set; }
+
+    [Reactive]
+    public partial string AwgI1 { get; set; }
+
+    [Reactive]
+    public partial string AwgAllowedIps { get; set; }
+
+    [Reactive]
+    public partial string AwgKeepalive { get; set; }
+
+    [Reactive]
+    public partial string OvpnNetwork { get; set; }
+
+    [Reactive]
+    public partial string OvpnServers { get; set; }
+
+    [Reactive]
+    public partial string OvpnCa { get; set; }
+
+    [Reactive]
+    public partial string OvpnCert { get; set; }
+
+    [Reactive]
+    public partial string OvpnKey { get; set; }
+
+    [Reactive]
+    public partial string OvpnCipher { get; set; }
+
+    [Reactive]
+    public partial string OvpnDataCiphers { get; set; }
+
+    [Reactive]
+    public partial string OvpnAuth { get; set; }
+
+    [Reactive]
+    public partial string OvpnTlsAuthKey { get; set; }
+
+    [Reactive]
+    public partial string OvpnTlsCryptKey { get; set; }
+
+    [Reactive]
+    public partial string OvpnKeyDirection { get; set; }
+
+    [Reactive]
+    public partial string OcFlavor { get; set; }
+
+    [Reactive]
+    public partial string OcAuthGroup { get; set; }
+
+    [Reactive]
+    public partial string OcCookie { get; set; }
+
+    [Reactive]
+    public partial string OcCamouflageSecret { get; set; }
+
+    [Reactive]
+    public partial string OcPath { get; set; }
+
+    [Reactive]
+    public partial bool OcNoUdp { get; set; }
+
+    [Reactive]
+    public partial string OcPin { get; set; }
+
+    [Reactive]
+    public partial string OcCa { get; set; }
+
+    [Reactive]
+    public partial string OcClientCert { get; set; }
+
+    [Reactive]
+    public partial string OcClientKey { get; set; }
+
+    [Reactive]
+    public partial string OcBaseMtu { get; set; }
+
+    [Reactive]
+    public partial string OcTotpSecret { get; set; }
+
+    [Reactive]
+    public partial string IkePsk { get; set; }
+
+    [Reactive]
+    public partial string IkeLocalId { get; set; }
+
+    [Reactive]
+    public partial string IkeRemoteId { get; set; }
+
+    [Reactive]
+    public partial string IkeCa { get; set; }
+
+    [Reactive]
+    public partial string IkeClientCert { get; set; }
+
+    [Reactive]
+    public partial string IkeClientKey { get; set; }
+
+    [Reactive]
+    public partial string IkeTransport { get; set; }
+
+    [Reactive]
+    public partial string SstpAuthMethods { get; set; }
+
+    [Reactive]
+    public partial bool SstpMppe { get; set; }
+
+    [Reactive]
+    public partial string SstpHost { get; set; }
+
+    [Reactive]
+    public partial string SstpPath { get; set; }
+
+    [Reactive]
+    public partial string SstpIdentity { get; set; }
+
+    [Reactive]
+    public partial string SstpCa { get; set; }
+
+    [Reactive]
+    public partial string SstpClientCert { get; set; }
+
+    [Reactive]
+    public partial string SstpClientKey { get; set; }
+
+    [Reactive]
+    public partial string TsAuthKey { get; set; }
+
+    [Reactive]
+    public partial string TsControlUrl { get; set; }
+
+    [Reactive]
+    public partial string TsHostname { get; set; }
+
+    [Reactive]
+    public partial string TsExitNode { get; set; }
+
+    [Reactive]
+    public partial bool TsExitNodeAllowLan { get; set; }
+
+    [Reactive]
+    public partial bool TsAcceptRoutes { get; set; }
+
+    [Reactive]
+    public partial bool TsEphemeral { get; set; }
+
+    [Reactive]
+    public partial string TsAdvertiseRoutes { get; set; }
+
+    [Reactive]
+    public partial string TsAdvertiseTags { get; set; }
+
+    [Reactive]
+    public partial bool TsAdvertiseExitNode { get; set; }
+
+    [Reactive]
     public partial string HttpHeadersJson { get; set; }
 
     [Reactive]
@@ -697,6 +883,68 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         WarpNoiseMode = protocolExtra.WarpNoiseMode ?? string.Empty;
         WarpScanner = protocolExtra.WarpScanner ?? false;
         WarpVhttp = protocolExtra.WarpVhttp ?? string.Empty;
+        AwgJc = protocolExtra.AwgJc?.ToString() ?? string.Empty;
+        AwgJmin = protocolExtra.AwgJmin?.ToString() ?? string.Empty;
+        AwgJmax = protocolExtra.AwgJmax?.ToString() ?? string.Empty;
+        AwgS1 = protocolExtra.AwgS1?.ToString() ?? string.Empty;
+        AwgS2 = protocolExtra.AwgS2?.ToString() ?? string.Empty;
+        AwgS3 = protocolExtra.AwgS3?.ToString() ?? string.Empty;
+        AwgS4 = protocolExtra.AwgS4?.ToString() ?? string.Empty;
+        AwgH1 = protocolExtra.AwgH1 ?? string.Empty;
+        AwgH2 = protocolExtra.AwgH2 ?? string.Empty;
+        AwgH3 = protocolExtra.AwgH3 ?? string.Empty;
+        AwgH4 = protocolExtra.AwgH4 ?? string.Empty;
+        AwgI1 = protocolExtra.AwgI1 ?? string.Empty;
+        AwgAllowedIps = protocolExtra.AwgAllowedIps ?? string.Empty;
+        AwgKeepalive = protocolExtra.AwgKeepalive?.ToString() ?? string.Empty;
+        OvpnNetwork = protocolExtra.OvpnNetwork ?? string.Empty;
+        OvpnServers = protocolExtra.OvpnServers ?? string.Empty;
+        OvpnCa = protocolExtra.OvpnCa ?? string.Empty;
+        OvpnCert = protocolExtra.OvpnCert ?? string.Empty;
+        OvpnKey = protocolExtra.OvpnKey ?? string.Empty;
+        OvpnCipher = protocolExtra.OvpnCipher ?? string.Empty;
+        OvpnDataCiphers = protocolExtra.OvpnDataCiphers ?? string.Empty;
+        OvpnAuth = protocolExtra.OvpnAuth ?? string.Empty;
+        OvpnTlsAuthKey = protocolExtra.OvpnTlsAuthKey ?? string.Empty;
+        OvpnTlsCryptKey = protocolExtra.OvpnTlsCryptKey ?? string.Empty;
+        OvpnKeyDirection = protocolExtra.OvpnKeyDirection ?? string.Empty;
+        OcFlavor = protocolExtra.OcFlavor ?? string.Empty;
+        OcAuthGroup = protocolExtra.OcAuthGroup ?? string.Empty;
+        OcCookie = protocolExtra.OcCookie ?? string.Empty;
+        OcCamouflageSecret = protocolExtra.OcCamouflageSecret ?? string.Empty;
+        OcPath = protocolExtra.OcPath ?? string.Empty;
+        OcNoUdp = protocolExtra.OcNoUdp ?? false;
+        OcPin = protocolExtra.OcPin ?? string.Empty;
+        OcCa = protocolExtra.OcCa ?? string.Empty;
+        OcClientCert = protocolExtra.OcClientCert ?? string.Empty;
+        OcClientKey = protocolExtra.OcClientKey ?? string.Empty;
+        OcBaseMtu = protocolExtra.OcBaseMtu?.ToString() ?? string.Empty;
+        OcTotpSecret = protocolExtra.OcTotpSecret ?? string.Empty;
+        IkePsk = protocolExtra.IkePsk ?? string.Empty;
+        IkeLocalId = protocolExtra.IkeLocalId ?? string.Empty;
+        IkeRemoteId = protocolExtra.IkeRemoteId ?? string.Empty;
+        IkeCa = protocolExtra.IkeCa ?? string.Empty;
+        IkeClientCert = protocolExtra.IkeClientCert ?? string.Empty;
+        IkeClientKey = protocolExtra.IkeClientKey ?? string.Empty;
+        IkeTransport = protocolExtra.IkeTransport ?? string.Empty;
+        SstpAuthMethods = protocolExtra.SstpAuthMethods ?? string.Empty;
+        SstpMppe = protocolExtra.SstpMppe ?? false;
+        SstpHost = protocolExtra.SstpHost ?? string.Empty;
+        SstpPath = protocolExtra.SstpPath ?? string.Empty;
+        SstpIdentity = protocolExtra.SstpIdentity ?? string.Empty;
+        SstpCa = protocolExtra.SstpCa ?? string.Empty;
+        SstpClientCert = protocolExtra.SstpClientCert ?? string.Empty;
+        SstpClientKey = protocolExtra.SstpClientKey ?? string.Empty;
+        TsAuthKey = protocolExtra.TsAuthKey ?? string.Empty;
+        TsControlUrl = protocolExtra.TsControlUrl ?? string.Empty;
+        TsHostname = protocolExtra.TsHostname ?? string.Empty;
+        TsExitNode = protocolExtra.TsExitNode ?? string.Empty;
+        TsExitNodeAllowLan = protocolExtra.TsExitNodeAllowLan ?? false;
+        TsAcceptRoutes = protocolExtra.TsAcceptRoutes ?? false;
+        TsEphemeral = protocolExtra.TsEphemeral ?? false;
+        TsAdvertiseRoutes = protocolExtra.TsAdvertiseRoutes ?? string.Empty;
+        TsAdvertiseTags = protocolExtra.TsAdvertiseTags ?? string.Empty;
+        TsAdvertiseExitNode = protocolExtra.TsAdvertiseExitNode ?? false;
         HttpHeadersJson = protocolExtra.HttpHeaders ?? string.Empty;
         Hy2RealmUrl = protocolExtra.Hy2RealmUrl ?? string.Empty;
         GeckoMinPacketSize = protocolExtra.GeckoMinPacketSize.ToInt();
@@ -823,7 +1071,17 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             // MasterDNS with encryption none has no key.
             var masterDnsNoKey = SelectedSource.ConfigType == EConfigType.MasterDNS
                 && MasterDnsEncryption.TrimEx().Equals("none", StringComparison.OrdinalIgnoreCase);
-            if (SelectedSource.Password.IsNullOrEmpty() && !sshKeyOnly && !masterDnsNoKey)
+            // VPN endpoints may authenticate with a certificate, a
+            // session cookie or a pre-shared key instead of a password.
+            var vpnNoPassword = SelectedSource.ConfigType switch
+            {
+                EConfigType.OpenVPN => OvpnCert.IsNotEmpty(),
+                EConfigType.OpenConnect => OcCookie.IsNotEmpty() || OcClientCert.IsNotEmpty(),
+                EConfigType.IKEv2 => IkePsk.IsNotEmpty() || IkeClientCert.IsNotEmpty(),
+                EConfigType.SSTP => SstpClientCert.IsNotEmpty(),
+                _ => false,
+            };
+            if (SelectedSource.Password.IsNullOrEmpty() && !sshKeyOnly && !masterDnsNoKey && !vpnNoPassword)
             {
                 NoticeManager.Instance.Enqueue(ResUI.FillUUID);
                 return;
@@ -939,6 +1197,68 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             WarpNoiseMode = WarpNoiseMode.NullIfEmpty(),
             WarpScanner = WarpScanner ? true : null,
             WarpVhttp = WarpVhttp.NullIfEmpty(),
+            AwgJc = int.TryParse(AwgJc, out var awgJc) && awgJc > 0 ? awgJc : null,
+            AwgJmin = int.TryParse(AwgJmin, out var awgJmin) && awgJmin > 0 ? awgJmin : null,
+            AwgJmax = int.TryParse(AwgJmax, out var awgJmax) && awgJmax > 0 ? awgJmax : null,
+            AwgS1 = int.TryParse(AwgS1, out var awgS1) && awgS1 > 0 ? awgS1 : null,
+            AwgS2 = int.TryParse(AwgS2, out var awgS2) && awgS2 > 0 ? awgS2 : null,
+            AwgS3 = int.TryParse(AwgS3, out var awgS3) && awgS3 > 0 ? awgS3 : null,
+            AwgS4 = int.TryParse(AwgS4, out var awgS4) && awgS4 > 0 ? awgS4 : null,
+            AwgH1 = AwgH1.NullIfEmpty(),
+            AwgH2 = AwgH2.NullIfEmpty(),
+            AwgH3 = AwgH3.NullIfEmpty(),
+            AwgH4 = AwgH4.NullIfEmpty(),
+            AwgI1 = AwgI1.NullIfEmpty(),
+            AwgAllowedIps = AwgAllowedIps.NullIfEmpty(),
+            AwgKeepalive = int.TryParse(AwgKeepalive, out var awgKeepalive) && awgKeepalive > 0 ? awgKeepalive : null,
+            OvpnNetwork = OvpnNetwork.NullIfEmpty(),
+            OvpnServers = OvpnServers.NullIfEmpty(),
+            OvpnCa = OvpnCa.NullIfEmpty(),
+            OvpnCert = OvpnCert.NullIfEmpty(),
+            OvpnKey = OvpnKey.NullIfEmpty(),
+            OvpnCipher = OvpnCipher.NullIfEmpty(),
+            OvpnDataCiphers = OvpnDataCiphers.NullIfEmpty(),
+            OvpnAuth = OvpnAuth.NullIfEmpty(),
+            OvpnTlsAuthKey = OvpnTlsAuthKey.NullIfEmpty(),
+            OvpnTlsCryptKey = OvpnTlsCryptKey.NullIfEmpty(),
+            OvpnKeyDirection = OvpnKeyDirection.NullIfEmpty(),
+            OcFlavor = OcFlavor.NullIfEmpty(),
+            OcAuthGroup = OcAuthGroup.NullIfEmpty(),
+            OcCookie = OcCookie.NullIfEmpty(),
+            OcCamouflageSecret = OcCamouflageSecret.NullIfEmpty(),
+            OcPath = OcPath.NullIfEmpty(),
+            OcNoUdp = OcNoUdp ? true : null,
+            OcPin = OcPin.NullIfEmpty(),
+            OcCa = OcCa.NullIfEmpty(),
+            OcClientCert = OcClientCert.NullIfEmpty(),
+            OcClientKey = OcClientKey.NullIfEmpty(),
+            OcBaseMtu = int.TryParse(OcBaseMtu, out var ocBaseMtu) && ocBaseMtu > 0 ? ocBaseMtu : null,
+            OcTotpSecret = OcTotpSecret.NullIfEmpty(),
+            IkePsk = IkePsk.NullIfEmpty(),
+            IkeLocalId = IkeLocalId.NullIfEmpty(),
+            IkeRemoteId = IkeRemoteId.NullIfEmpty(),
+            IkeCa = IkeCa.NullIfEmpty(),
+            IkeClientCert = IkeClientCert.NullIfEmpty(),
+            IkeClientKey = IkeClientKey.NullIfEmpty(),
+            IkeTransport = IkeTransport.NullIfEmpty(),
+            SstpAuthMethods = SstpAuthMethods.NullIfEmpty(),
+            SstpMppe = SstpMppe ? true : null,
+            SstpHost = SstpHost.NullIfEmpty(),
+            SstpPath = SstpPath.NullIfEmpty(),
+            SstpIdentity = SstpIdentity.NullIfEmpty(),
+            SstpCa = SstpCa.NullIfEmpty(),
+            SstpClientCert = SstpClientCert.NullIfEmpty(),
+            SstpClientKey = SstpClientKey.NullIfEmpty(),
+            TsAuthKey = TsAuthKey.NullIfEmpty(),
+            TsControlUrl = TsControlUrl.NullIfEmpty(),
+            TsHostname = TsHostname.NullIfEmpty(),
+            TsExitNode = TsExitNode.NullIfEmpty(),
+            TsExitNodeAllowLan = TsExitNodeAllowLan ? true : null,
+            TsAcceptRoutes = TsAcceptRoutes ? true : null,
+            TsEphemeral = TsEphemeral ? true : null,
+            TsAdvertiseRoutes = TsAdvertiseRoutes.NullIfEmpty(),
+            TsAdvertiseTags = TsAdvertiseTags.NullIfEmpty(),
+            TsAdvertiseExitNode = TsAdvertiseExitNode ? true : null,
             Hy2RealmUrl = realm?.ToUri().NullIfEmpty(),
             GeckoMinPacketSize = GeckoMinPacketSize > 0 ? GeckoMinPacketSize.ToString() : null,
             GeckoMaxPacketSize = GeckoMaxPacketSize > 0 ? GeckoMaxPacketSize.ToString() : null,

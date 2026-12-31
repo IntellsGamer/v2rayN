@@ -167,6 +167,51 @@ public class ProfileItem
                 }
 
                 break;
+
+            case EConfigType.AmneziaWG:
+                // The password is the private key; the peer public key
+                // and the tunnel interface address are required too.
+                if (Password.IsNullOrEmpty()
+                    || GetProtocolExtra().WgPublicKey.IsNullOrEmpty()
+                    || GetProtocolExtra().WgInterfaceAddress.IsNullOrEmpty())
+                {
+                    return false;
+                }
+
+                break;
+
+            case EConfigType.OpenConnect:
+                // A login needs a username, a session cookie, or a
+                // client certificate.
+                if (Username.IsNullOrEmpty()
+                    && GetProtocolExtra().OcCookie.IsNullOrEmpty()
+                    && GetProtocolExtra().OcClientCert.IsNullOrEmpty())
+                {
+                    return false;
+                }
+
+                break;
+
+            case EConfigType.IKEv2:
+                // EAP username/password, a pre-shared key, or a
+                // client certificate.
+                if (Username.IsNullOrEmpty()
+                    && GetProtocolExtra().IkePsk.IsNullOrEmpty()
+                    && GetProtocolExtra().IkeClientCert.IsNullOrEmpty())
+                {
+                    return false;
+                }
+
+                break;
+
+            case EConfigType.SSTP:
+                if (Username.IsNullOrEmpty()
+                    && GetProtocolExtra().SstpClientCert.IsNullOrEmpty())
+                {
+                    return false;
+                }
+
+                break;
         }
 
         if ((ConfigType is EConfigType.VLESS or EConfigType.Trojan)

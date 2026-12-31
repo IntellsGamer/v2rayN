@@ -63,6 +63,12 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.AddPsiphonServerCmd, v => v.menuAddPsiphonServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddTorServerCmd, v => v.menuAddTorServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddWarpServerCmd, v => v.menuAddWarpServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddAmneziaWgServerCmd, v => v.menuAddAmneziaWgServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddOpenVpnServerCmd, v => v.menuAddOpenVpnServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddOpenConnectServerCmd, v => v.menuAddOpenConnectServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddIkev2ServerCmd, v => v.menuAddIkev2Server).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddSstpServerCmd, v => v.menuAddSstpServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddTailscaleServerCmd, v => v.menuAddTailscaleServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddMasqueServerCmd, v => v.menuAddMasqueServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddCustomServerCmd, v => v.menuAddCustomServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddCustomOutboundServerCmd, v => v.menuAddCustomOutboundServer).DisposeWith(disposables);

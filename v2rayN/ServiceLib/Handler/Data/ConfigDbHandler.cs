@@ -88,6 +88,12 @@ public static class ConfigDbHandler
             EConfigType.Psiphon => await AddPsiphonServer(item),
             EConfigType.Tor => await AddTorServer(item),
             EConfigType.WARP => await AddWarpServer(item),
+            EConfigType.AmneziaWG => await AddAmneziaWgServer(item),
+            EConfigType.OpenVPN => await AddOpenVpnServer(item),
+            EConfigType.OpenConnect => await AddOpenConnectServer(item),
+            EConfigType.IKEv2 => await AddIkev2Server(item),
+            EConfigType.SSTP => await AddSstpServer(item),
+            EConfigType.Tailscale => await AddTailscaleServer(item),
             EConfigType.MASQUE => await AddMasqueServer(item),
             _ => -1,
         };
@@ -1399,6 +1405,256 @@ public static class ConfigDbHandler
         return 0;
     }
 
+    /// <summary>
+    /// Shared cleanup for the VPN endpoint profiles: they run only on
+    /// the sing-box core and carry no transport fields. The TLS fields
+    /// stay for OpenConnect/SSTP (server name, skip verification) and
+    /// OpenVPN (verify-x509-name).
+    /// </summary>
+    private static void NormalizeVpnEndpointCommon(ProfileItem profileItem, EConfigType configType)
+    {
+        profileItem.ConfigType = configType;
+        profileItem.CoreType = ECoreType.sing_box;
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Username = profileItem.Username.TrimEx();
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+        profileItem.Sni = profileItem.Sni.TrimEx();
+    }
+
+    /// <summary>
+    /// Add or edit an AmneziaWG server: WireGuard keys and interface
+    /// address plus the obfuscation values of the awg block.
+    /// </summary>
+    public static async Task<int> AddAmneziaWgServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeVpnEndpointCommon(profileItem, EConfigType.AmneziaWG);
+        profileItem.Username = string.Empty;
+        profileItem.Sni = string.Empty;
+        profileItem.AllowInsecure = string.Empty;
+
+        var extra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(extra with
+        {
+            WgPublicKey = extra.WgPublicKey?.TrimEx().NullIfEmpty(),
+            WgPresharedKey = extra.WgPresharedKey?.TrimEx().NullIfEmpty(),
+            WgInterfaceAddress = extra.WgInterfaceAddress?.TrimEx().NullIfEmpty(),
+            WgReserved = extra.WgReserved?.TrimEx().NullIfEmpty(),
+            WgMtu = extra.WgMtu > 0 ? extra.WgMtu : null,
+            WgDns = extra.WgDns?.TrimEx().NullIfEmpty(),
+            AwgJc = extra.AwgJc > 0 ? extra.AwgJc : null,
+            AwgJmin = extra.AwgJmin > 0 ? extra.AwgJmin : null,
+            AwgJmax = extra.AwgJmax > 0 ? extra.AwgJmax : null,
+            AwgS1 = extra.AwgS1 > 0 ? extra.AwgS1 : null,
+            AwgS2 = extra.AwgS2 > 0 ? extra.AwgS2 : null,
+            AwgS3 = extra.AwgS3 > 0 ? extra.AwgS3 : null,
+            AwgS4 = extra.AwgS4 > 0 ? extra.AwgS4 : null,
+            AwgH1 = extra.AwgH1?.TrimEx().NullIfEmpty(),
+            AwgH2 = extra.AwgH2?.TrimEx().NullIfEmpty(),
+            AwgH3 = extra.AwgH3?.TrimEx().NullIfEmpty(),
+            AwgH4 = extra.AwgH4?.TrimEx().NullIfEmpty(),
+            AwgI1 = extra.AwgI1?.TrimEx().NullIfEmpty(),
+            AwgI2 = extra.AwgI2?.TrimEx().NullIfEmpty(),
+            AwgI3 = extra.AwgI3?.TrimEx().NullIfEmpty(),
+            AwgI4 = extra.AwgI4?.TrimEx().NullIfEmpty(),
+            AwgI5 = extra.AwgI5?.TrimEx().NullIfEmpty(),
+            AwgAllowedIps = extra.AwgAllowedIps?.TrimEx().NullIfEmpty(),
+            AwgKeepalive = extra.AwgKeepalive > 0 ? extra.AwgKeepalive : null,
+        });
+
+        if (!profileItem.IsValid()
+            || extra.AwgJmin > 0 && extra.AwgJmax > 0 && extra.AwgJmax < extra.AwgJmin)
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit an OpenVPN server. The ca/cert/key and control
+    /// wrap keys are PEM or static-key text.
+    /// </summary>
+    public static async Task<int> AddOpenVpnServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeVpnEndpointCommon(profileItem, EConfigType.OpenVPN);
+        profileItem.AllowInsecure = string.Empty;
+        if (profileItem.Port <= 0)
+        {
+            profileItem.Port = 1194;
+        }
+
+        var extra = profileItem.GetProtocolExtra();
+        var network = extra.OvpnNetwork?.TrimEx().NullIfEmpty();
+        profileItem.SetProtocolExtra(extra with
+        {
+            OvpnNetwork = OpenVpnFmt.NormalizeNetwork(network),
+            OvpnServers = extra.OvpnServers?.TrimEx().NullIfEmpty(),
+            OvpnCa = extra.OvpnCa?.Trim().NullIfEmpty(),
+            OvpnCert = extra.OvpnCert?.Trim().NullIfEmpty(),
+            OvpnKey = extra.OvpnKey?.Trim().NullIfEmpty(),
+            OvpnCipher = extra.OvpnCipher?.TrimEx().NullIfEmpty(),
+            OvpnDataCiphers = extra.OvpnDataCiphers?.TrimEx().NullIfEmpty(),
+            OvpnAuth = extra.OvpnAuth?.TrimEx().NullIfEmpty(),
+            OvpnTlsAuthKey = extra.OvpnTlsAuthKey?.Trim().NullIfEmpty(),
+            OvpnTlsCryptKey = extra.OvpnTlsCryptKey?.Trim().NullIfEmpty(),
+            OvpnTlsCryptV2Key = extra.OvpnTlsCryptV2Key?.Trim().NullIfEmpty(),
+            OvpnKeyDirection = OpenVpnFmt.NormalizeKeyDirection(extra.OvpnKeyDirection),
+            OvpnRemoteCertTls = extra.OvpnRemoteCertTls?.TrimEx().ToLowerInvariant().NullIfEmpty(),
+            OvpnMtu = extra.OvpnMtu > 0 ? extra.OvpnMtu : null,
+        });
+
+        if (profileItem.Address.IsNullOrEmpty()
+            || network.IsNotEmpty() && OpenVpnFmt.NormalizeNetwork(network).IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit an OpenConnect server.
+    /// </summary>
+    public static async Task<int> AddOpenConnectServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeVpnEndpointCommon(profileItem, EConfigType.OpenConnect);
+        if (profileItem.Port <= 0)
+        {
+            profileItem.Port = 443;
+        }
+
+        var extra = profileItem.GetProtocolExtra();
+        var flavor = extra.OcFlavor?.TrimEx().NullIfEmpty();
+        profileItem.SetProtocolExtra(extra with
+        {
+            OcFlavor = OpenConnectFmt.NormalizeFlavor(flavor),
+            OcAuthGroup = extra.OcAuthGroup?.TrimEx().NullIfEmpty(),
+            OcCookie = extra.OcCookie?.TrimEx().NullIfEmpty(),
+            OcCamouflageSecret = extra.OcCamouflageSecret?.TrimEx().NullIfEmpty(),
+            OcPath = extra.OcPath?.TrimEx().NullIfEmpty(),
+            OcNoUdp = extra.OcNoUdp == true ? true : null,
+            OcPin = extra.OcPin?.TrimEx().NullIfEmpty(),
+            OcCa = extra.OcCa?.Trim().NullIfEmpty(),
+            OcClientCert = extra.OcClientCert?.Trim().NullIfEmpty(),
+            OcClientKey = extra.OcClientKey?.Trim().NullIfEmpty(),
+            OcBaseMtu = extra.OcBaseMtu > 0 ? extra.OcBaseMtu : null,
+            OcTotpSecret = extra.OcTotpSecret?.TrimEx().NullIfEmpty(),
+        });
+
+        if (!profileItem.IsValid()
+            || flavor.IsNotEmpty() && OpenConnectFmt.NormalizeFlavor(flavor).IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit an IKEv2 server.
+    /// </summary>
+    public static async Task<int> AddIkev2Server(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeVpnEndpointCommon(profileItem, EConfigType.IKEv2);
+        profileItem.Sni = string.Empty;
+        profileItem.AllowInsecure = string.Empty;
+        if (profileItem.Port <= 0)
+        {
+            profileItem.Port = 500;
+        }
+
+        var extra = profileItem.GetProtocolExtra();
+        var transport = extra.IkeTransport?.TrimEx().NullIfEmpty();
+        profileItem.SetProtocolExtra(extra with
+        {
+            IkePsk = extra.IkePsk?.TrimEx().NullIfEmpty(),
+            IkeLocalId = extra.IkeLocalId?.TrimEx().NullIfEmpty(),
+            IkeRemoteId = extra.IkeRemoteId?.TrimEx().NullIfEmpty(),
+            IkeCa = extra.IkeCa?.Trim().NullIfEmpty(),
+            IkeClientCert = extra.IkeClientCert?.Trim().NullIfEmpty(),
+            IkeClientKey = extra.IkeClientKey?.Trim().NullIfEmpty(),
+            IkeTransport = Ikev2Fmt.NormalizeTransport(transport),
+        });
+
+        if (!profileItem.IsValid()
+            || transport.IsNotEmpty() && Ikev2Fmt.NormalizeTransport(transport).IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit an SSTP server.
+    /// </summary>
+    public static async Task<int> AddSstpServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeVpnEndpointCommon(profileItem, EConfigType.SSTP);
+        if (profileItem.Port <= 0)
+        {
+            profileItem.Port = 443;
+        }
+
+        var extra = profileItem.GetProtocolExtra();
+        var authMethods = extra.SstpAuthMethods?.TrimEx().NullIfEmpty();
+        profileItem.SetProtocolExtra(extra with
+        {
+            SstpAuthMethods = SstpFmt.NormalizeAuthMethods(authMethods),
+            SstpMppe = extra.SstpMppe == true ? true : null,
+            SstpHost = extra.SstpHost?.TrimEx().NullIfEmpty(),
+            SstpPath = extra.SstpPath?.TrimEx().NullIfEmpty(),
+            SstpIdentity = extra.SstpIdentity?.TrimEx().NullIfEmpty(),
+            SstpCa = extra.SstpCa?.Trim().NullIfEmpty(),
+            SstpClientCert = extra.SstpClientCert?.Trim().NullIfEmpty(),
+            SstpClientKey = extra.SstpClientKey?.Trim().NullIfEmpty(),
+        });
+
+        if (!profileItem.IsValid()
+            || authMethods.IsNotEmpty() && SstpFmt.NormalizeAuthMethods(authMethods).IsNullOrEmpty())
+        {
+            return -1;
+        }
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
+    /// <summary>
+    /// Add or edit a Tailscale server. Serverless: the auth key joins
+    /// the tailnet and the state directory is generated per profile
+    /// at config time, never stored.
+    /// </summary>
+    public static async Task<int> AddTailscaleServer(ProfileItem profileItem, bool toFile = true)
+    {
+        NormalizeVpnEndpointCommon(profileItem, EConfigType.Tailscale);
+        profileItem.Address = string.Empty;
+        profileItem.Port = 0;
+        profileItem.Username = string.Empty;
+        profileItem.Password = string.Empty;
+        profileItem.Sni = string.Empty;
+        profileItem.AllowInsecure = string.Empty;
+
+        var extra = profileItem.GetProtocolExtra();
+        profileItem.SetProtocolExtra(extra with
+        {
+            TsAuthKey = extra.TsAuthKey?.TrimEx().NullIfEmpty(),
+            TsControlUrl = extra.TsControlUrl?.TrimEx().NullIfEmpty(),
+            TsHostname = extra.TsHostname?.TrimEx().NullIfEmpty(),
+            TsExitNode = extra.TsExitNode?.TrimEx().NullIfEmpty(),
+            TsExitNodeAllowLan = extra.TsExitNodeAllowLan == true ? true : null,
+            TsAcceptRoutes = extra.TsAcceptRoutes == true ? true : null,
+            TsEphemeral = extra.TsEphemeral == true ? true : null,
+            TsAdvertiseRoutes = extra.TsAdvertiseRoutes?.TrimEx().NullIfEmpty(),
+            TsAdvertiseTags = extra.TsAdvertiseTags?.TrimEx().NullIfEmpty(),
+            TsAdvertiseExitNode = extra.TsAdvertiseExitNode == true ? true : null,
+        });
+
+        await AddServerCommon(profileItem, toFile);
+        return 0;
+    }
+
     public static async Task<int> AddMasqueServer(ProfileItem profileItem, bool toFile = true)
     {
         profileItem.ConfigType = EConfigType.MASQUE;
@@ -2106,7 +2362,8 @@ public static class ConfigDbHandler
                 // dials as written), so it is skipped the same way.
                 if (dnsClient is not null && profileItem.Address.IsNotEmpty() && !Utils.IsIpAddress(profileItem.Address)
                     && !Global.DnsTunnelConfigType.Contains(profileItem.ConfigType)
-                    && !Global.ServerlessConfigType.Contains(profileItem.ConfigType))
+                    && !Global.ServerlessConfigType.Contains(profileItem.ConfigType)
+                    && !Global.VpnEndpointConfigType.Contains(profileItem.ConfigType))
                 {
                     var address = profileItem.Address;
                     var resolvedAddress = await dnsCache.GetOrAdd(
@@ -2162,6 +2419,12 @@ public static class ConfigDbHandler
                 EConfigType.Psiphon => await AddPsiphonServer(profileItem, false),
                 EConfigType.Tor => await AddTorServer(profileItem, false),
                 EConfigType.WARP => await AddWarpServer(profileItem, false),
+                EConfigType.AmneziaWG => await AddAmneziaWgServer(profileItem, false),
+                EConfigType.OpenVPN => await AddOpenVpnServer(profileItem, false),
+                EConfigType.OpenConnect => await AddOpenConnectServer(profileItem, false),
+                EConfigType.IKEv2 => await AddIkev2Server(profileItem, false),
+                EConfigType.SSTP => await AddSstpServer(profileItem, false),
+                EConfigType.Tailscale => await AddTailscaleServer(profileItem, false),
                 EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                 _ => -1,
             };
@@ -2471,7 +2734,11 @@ public static class ConfigDbHandler
         {
             return -1;
         }
-        var lstServer = WireguardFmt.ResolveConfig(strData);
+        // A .conf carrying AmneziaWG values imports as AmneziaWG.
+        var isAmnezia = AmneziaWgFmt.HasAmneziaValues(strData);
+        var lstServer = isAmnezia
+            ? AmneziaWgFmt.ResolveConfig(strData)
+            : WireguardFmt.ResolveConfig(strData);
         if (lstServer?.Count > 0)
         {
             var counter = 0;
@@ -2479,7 +2746,10 @@ public static class ConfigDbHandler
             {
                 item.Subid = subid;
                 item.IsSub = isSub;
-                if (await AddWireguardServer(item) == 0)
+                var added = isAmnezia
+                    ? await AddAmneziaWgServer(item)
+                    : await AddWireguardServer(item);
+                if (added == 0)
                 {
                     counter++;
                 }
@@ -2488,6 +2758,30 @@ public static class ConfigDbHandler
             return counter;
         }
         return -1;
+    }
+
+    private static async Task<int> AddBatchServers4OpenVpn(string strData, string subid, bool isSub)
+    {
+        if (strData.IsNullOrEmpty()
+            || !strData.Contains("remote ", StringComparison.OrdinalIgnoreCase)
+            || !(strData.Contains("client", StringComparison.OrdinalIgnoreCase)
+                 || strData.Contains("dev tun", StringComparison.OrdinalIgnoreCase)))
+        {
+            return -1;
+        }
+        var item = OpenVpnFmt.ParseProfile(strData);
+        if (item == null)
+        {
+            return -1;
+        }
+        item.Subid = subid;
+        item.IsSub = isSub;
+        if (await AddOpenVpnServer(item) != 0)
+        {
+            return -1;
+        }
+        await SaveConfig();
+        return 1;
     }
 
     private static async Task<int> AddBatchServers4InnerUri(string strData, string subid, bool isSub)
@@ -2536,6 +2830,12 @@ public static class ConfigDbHandler
                     EConfigType.Psiphon => await AddPsiphonServer(profileItem, false),
                     EConfigType.Tor => await AddTorServer(profileItem, false),
                     EConfigType.WARP => await AddWarpServer(profileItem, false),
+                    EConfigType.AmneziaWG => await AddAmneziaWgServer(profileItem, false),
+                    EConfigType.OpenVPN => await AddOpenVpnServer(profileItem, false),
+                    EConfigType.OpenConnect => await AddOpenConnectServer(profileItem, false),
+                    EConfigType.IKEv2 => await AddIkev2Server(profileItem, false),
+                    EConfigType.SSTP => await AddSstpServer(profileItem, false),
+                    EConfigType.Tailscale => await AddTailscaleServer(profileItem, false),
                     EConfigType.MASQUE => await AddMasqueServer(profileItem, false),
                     EConfigType.PolicyGroup or EConfigType.ProxyChain => await AddServerCommon(profileItem, false),
                     EConfigType.Outbound => await AddCustomOutboundServer(profileItem, true, false),
@@ -2604,6 +2904,12 @@ public static class ConfigDbHandler
         if (counter < 1)
         {
             counter = await AddBatchServers4Wireguard(strData, subid, isSub);
+        }
+
+        //maybe openvpn profile
+        if (counter < 1)
+        {
+            counter = await AddBatchServers4OpenVpn(strData, subid, isSub);
         }
 
         //May be standard uri mixed with internal uri

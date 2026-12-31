@@ -35,6 +35,12 @@ public class FmtHandlerTests
         [EConfigType.Psiphon] = CreatePsiphonProfile,
         [EConfigType.Tor] = CreateTorProfile,
         [EConfigType.WARP] = CreateWarpProfile,
+        [EConfigType.AmneziaWG] = CreateAmneziaWgProfile,
+        [EConfigType.OpenVPN] = CreateOpenVpnProfile,
+        [EConfigType.OpenConnect] = CreateOpenConnectProfile,
+        [EConfigType.IKEv2] = CreateIkev2Profile,
+        [EConfigType.SSTP] = CreateSstpProfile,
+        [EConfigType.Tailscale] = CreateTailscaleProfile,
     };
 
     [Test]
@@ -526,6 +532,162 @@ public class FmtHandlerTests
         await extra.WarpNoiseMode.Should().BeEqualTo(sourceExtra.WarpNoiseMode);
         await extra.WarpScanner.Should().BeEqualTo(sourceExtra.WarpScanner);
         await extra.WarpVhttp.Should().BeEqualTo(sourceExtra.WarpVhttp);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_AmneziaWg_ShouldRoundTripFields()
+    {
+        var source = CreateAmneziaWgProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.WgPublicKey.Should().BeEqualTo(sourceExtra.WgPublicKey);
+        await extra.WgPresharedKey.Should().BeEqualTo(sourceExtra.WgPresharedKey);
+        await extra.WgInterfaceAddress.Should().BeEqualTo(sourceExtra.WgInterfaceAddress);
+        await extra.AwgAllowedIps.Should().BeEqualTo(sourceExtra.AwgAllowedIps);
+        await extra.WgReserved.Should().BeEqualTo(sourceExtra.WgReserved);
+        await extra.WgMtu.Should().BeEqualTo(sourceExtra.WgMtu);
+        await extra.WgDns.Should().BeEqualTo(sourceExtra.WgDns);
+        await extra.AwgKeepalive.Should().BeEqualTo(sourceExtra.AwgKeepalive);
+        await extra.AwgJc.Should().BeEqualTo(sourceExtra.AwgJc);
+        await extra.AwgJmin.Should().BeEqualTo(sourceExtra.AwgJmin);
+        await extra.AwgJmax.Should().BeEqualTo(sourceExtra.AwgJmax);
+        await extra.AwgS1.Should().BeEqualTo(sourceExtra.AwgS1);
+        await extra.AwgS2.Should().BeEqualTo(sourceExtra.AwgS2);
+        await extra.AwgS3.Should().BeEqualTo(sourceExtra.AwgS3);
+        await extra.AwgS4.Should().BeEqualTo(sourceExtra.AwgS4);
+        await extra.AwgH1.Should().BeEqualTo(sourceExtra.AwgH1);
+        await extra.AwgH2.Should().BeEqualTo(sourceExtra.AwgH2);
+        await extra.AwgH3.Should().BeEqualTo(sourceExtra.AwgH3);
+        await extra.AwgH4.Should().BeEqualTo(sourceExtra.AwgH4);
+        await extra.AwgI1.Should().BeEqualTo(sourceExtra.AwgI1);
+        await AssertExportContains(source, "jc=4", "jmin=40", "jmax=70", "s1=15", "s2=18");
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_OpenVpn_ShouldRoundTripFields()
+    {
+        var source = CreateOpenVpnProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        await resolved.Sni.Should().BeEqualTo(source.Sni);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.OvpnNetwork.Should().BeEqualTo(sourceExtra.OvpnNetwork);
+        await extra.OvpnServers.Should().BeEqualTo(sourceExtra.OvpnServers);
+        await extra.OvpnCa.Should().BeEqualTo(sourceExtra.OvpnCa);
+        await extra.OvpnCert.Should().BeEqualTo(sourceExtra.OvpnCert);
+        await extra.OvpnKey.Should().BeEqualTo(sourceExtra.OvpnKey);
+        await extra.OvpnCipher.Should().BeEqualTo(sourceExtra.OvpnCipher);
+        await extra.OvpnDataCiphers.Should().BeEqualTo(sourceExtra.OvpnDataCiphers);
+        await extra.OvpnAuth.Should().BeEqualTo(sourceExtra.OvpnAuth);
+        await extra.OvpnTlsAuthKey.Should().BeEqualTo(sourceExtra.OvpnTlsAuthKey);
+        await extra.OvpnKeyDirection.Should().BeEqualTo(sourceExtra.OvpnKeyDirection);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_OpenConnect_ShouldRoundTripFields()
+    {
+        var source = CreateOpenConnectProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        await resolved.Sni.Should().BeEqualTo(source.Sni);
+        await resolved.GetAllowInsecure().Should().BeTrue();
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.OcFlavor.Should().BeEqualTo(sourceExtra.OcFlavor);
+        await extra.OcAuthGroup.Should().BeEqualTo(sourceExtra.OcAuthGroup);
+        await extra.OcPath.Should().BeEqualTo(sourceExtra.OcPath);
+        await extra.OcCookie.Should().BeEqualTo(sourceExtra.OcCookie);
+        await extra.OcCamouflageSecret.Should().BeEqualTo(sourceExtra.OcCamouflageSecret);
+        await extra.OcNoUdp.Should().BeEqualTo(sourceExtra.OcNoUdp);
+        await extra.OcPin.Should().BeEqualTo(sourceExtra.OcPin);
+        await extra.OcCa.Should().BeEqualTo(sourceExtra.OcCa);
+        await extra.OcClientCert.Should().BeEqualTo(sourceExtra.OcClientCert);
+        await extra.OcClientKey.Should().BeEqualTo(sourceExtra.OcClientKey);
+        await extra.OcBaseMtu.Should().BeEqualTo(sourceExtra.OcBaseMtu);
+        await extra.OcTotpSecret.Should().BeEqualTo(sourceExtra.OcTotpSecret);
+        await AssertExportContains(source, "flavor=gp", "group=staff", "insecure=1", "no_udp=1");
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Ikev2_ShouldRoundTripFields()
+    {
+        var source = CreateIkev2Profile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.IkePsk.Should().BeEqualTo(sourceExtra.IkePsk);
+        await extra.IkeLocalId.Should().BeEqualTo(sourceExtra.IkeLocalId);
+        await extra.IkeRemoteId.Should().BeEqualTo(sourceExtra.IkeRemoteId);
+        await extra.IkeTransport.Should().BeEqualTo(sourceExtra.IkeTransport);
+        await extra.IkeCa.Should().BeEqualTo(sourceExtra.IkeCa);
+        await extra.IkeClientCert.Should().BeEqualTo(sourceExtra.IkeClientCert);
+        await extra.IkeClientKey.Should().BeEqualTo(sourceExtra.IkeClientKey);
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Sstp_ShouldRoundTripFields()
+    {
+        var source = CreateSstpProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        await resolved.Username.Should().BeEqualTo(source.Username);
+        await resolved.Password.Should().BeEqualTo(source.Password);
+        await resolved.Sni.Should().BeEqualTo(source.Sni);
+        await resolved.GetAllowInsecure().Should().BeTrue();
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.SstpAuthMethods.Should().BeEqualTo(sourceExtra.SstpAuthMethods);
+        await extra.SstpMppe.Should().BeEqualTo(sourceExtra.SstpMppe);
+        await extra.SstpHost.Should().BeEqualTo(sourceExtra.SstpHost);
+        await extra.SstpPath.Should().BeEqualTo(sourceExtra.SstpPath);
+        await extra.SstpIdentity.Should().BeEqualTo(sourceExtra.SstpIdentity);
+        await extra.SstpCa.Should().BeEqualTo(sourceExtra.SstpCa);
+        await extra.SstpClientCert.Should().BeEqualTo(sourceExtra.SstpClientCert);
+        await extra.SstpClientKey.Should().BeEqualTo(sourceExtra.SstpClientKey);
+        await AssertExportContains(source, "insecure=1", "mppe=1");
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Tailscale_ShouldRoundTripFields()
+    {
+        var source = CreateTailscaleProfile();
+
+        var resolved = await ExportThenImport(source);
+
+        await AssertCommonShareFields(source, resolved);
+        var extra = resolved.GetProtocolExtra();
+        var sourceExtra = source.GetProtocolExtra();
+        await extra.TsAuthKey.Should().BeEqualTo(sourceExtra.TsAuthKey);
+        await extra.TsControlUrl.Should().BeEqualTo(sourceExtra.TsControlUrl);
+        await extra.TsHostname.Should().BeEqualTo(sourceExtra.TsHostname);
+        await extra.TsExitNode.Should().BeEqualTo(sourceExtra.TsExitNode);
+        await extra.TsExitNodeAllowLan.Should().BeEqualTo(sourceExtra.TsExitNodeAllowLan);
+        await extra.TsAcceptRoutes.Should().BeEqualTo(sourceExtra.TsAcceptRoutes);
+        await extra.TsEphemeral.Should().BeEqualTo(sourceExtra.TsEphemeral);
+        await extra.TsAdvertiseRoutes.Should().BeEqualTo(sourceExtra.TsAdvertiseRoutes);
+        await extra.TsAdvertiseTags.Should().BeEqualTo(sourceExtra.TsAdvertiseTags);
+        await extra.TsAdvertiseExitNode.Should().BeEqualTo(sourceExtra.TsAdvertiseExitNode);
     }
 
     [Test]
@@ -1190,6 +1352,194 @@ public class FmtHandlerTests
             WarpNoiseMode = "m4",
             WarpScanner = true,
             WarpVhttp = "h3",
+        });
+
+        return item;
+    }
+
+    private const string TestCaPem = "-----BEGIN CERTIFICATE-----\nMIIBtestCA==\n-----END CERTIFICATE-----";
+    private const string TestCertPem = "-----BEGIN CERTIFICATE-----\nMIIBtestCert==\n-----END CERTIFICATE-----";
+    private const string TestKeyPem = "-----BEGIN PRIVATE KEY-----\nMIIBtestKey==\n-----END PRIVATE KEY-----";
+    private const string TestStaticKey = "-----BEGIN OpenVPN Static key V1-----\n0123456789abcdef\n-----END OpenVPN Static key V1-----";
+
+    private static ProfileItem CreateAmneziaWgProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.AmneziaWG,
+            Remarks = "awg demo",
+            Address = "awg.example.com",
+            Port = 51820,
+            Password = CreateWireguardKey(0x01),
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            WgPublicKey = CreateWireguardKey(0x02),
+            WgPresharedKey = CreateWireguardKey(0x03),
+            WgInterfaceAddress = "10.8.0.2/32",
+            AwgAllowedIps = "0.0.0.0/0,::/0",
+            WgReserved = "1,2,3",
+            WgMtu = 1280,
+            WgDns = "1.1.1.1",
+            AwgKeepalive = 25,
+            AwgJc = 4,
+            AwgJmin = 40,
+            AwgJmax = 70,
+            AwgS1 = 15,
+            AwgS2 = 18,
+            AwgS3 = 20,
+            AwgS4 = 22,
+            AwgH1 = "100-200",
+            AwgH2 = "300",
+            AwgH3 = "400-500",
+            AwgH4 = "600",
+            AwgI1 = "<b 0x1234>",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateOpenVpnProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.OpenVPN,
+            Remarks = "openvpn demo",
+            Address = "vpn.example.com",
+            Port = 1194,
+            Username = "ovpn-user",
+            Password = "ovpn-pass",
+            Sni = "vpn.example.com",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            OvpnNetwork = "udp",
+            OvpnServers = "backup.example.com:1195:tcp",
+            OvpnCa = TestCaPem,
+            OvpnCert = TestCertPem,
+            OvpnKey = TestKeyPem,
+            OvpnCipher = "AES-256-GCM",
+            OvpnDataCiphers = "AES-256-GCM:AES-128-GCM",
+            OvpnAuth = "SHA256",
+            OvpnTlsAuthKey = TestStaticKey,
+            OvpnKeyDirection = "client",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateOpenConnectProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.OpenConnect,
+            Remarks = "openconnect demo",
+            Address = "oc.example.com",
+            Port = 8443,
+            Username = "oc-user",
+            Password = "oc-pass",
+            Sni = "oc.example.com",
+            AllowInsecure = Global.StringTrue,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            OcFlavor = "gp",
+            OcAuthGroup = "staff",
+            OcPath = "/ssl-vpn",
+            OcCookie = "session-cookie",
+            OcCamouflageSecret = "camo-secret",
+            OcNoUdp = true,
+            OcPin = "pin-sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            OcCa = TestCaPem,
+            OcClientCert = TestCertPem,
+            OcClientKey = TestKeyPem,
+            OcBaseMtu = 1300,
+            OcTotpSecret = "JBSWY3DPEHPK3PXP",
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateIkev2Profile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.IKEv2,
+            Remarks = "ikev2 demo",
+            Address = "ike.example.com",
+            Port = 500,
+            Username = "ike-user",
+            Password = "ike-pass",
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            IkePsk = "ike-psk",
+            IkeLocalId = "client.example.com",
+            IkeRemoteId = "ike.example.com",
+            IkeTransport = "udp_encapsulation",
+            IkeCa = TestCaPem,
+            IkeClientCert = TestCertPem,
+            IkeClientKey = TestKeyPem,
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateSstpProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.SSTP,
+            Remarks = "sstp demo",
+            Address = "sstp.example.com",
+            Port = 443,
+            Username = "sstp-user",
+            Password = "sstp-pass",
+            Sni = "sstp.example.com",
+            AllowInsecure = Global.StringTrue,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SstpAuthMethods = "mschapv2,mschap",
+            SstpMppe = true,
+            SstpHost = "sstp.example.com",
+            SstpPath = "/sra_{BA195980-CD49-458b-9E23-C84EE0ADCD75}/",
+            SstpIdentity = "sstp-user",
+            SstpCa = TestCaPem,
+            SstpClientCert = TestCertPem,
+            SstpClientKey = TestKeyPem,
+        });
+
+        return item;
+    }
+
+    private static ProfileItem CreateTailscaleProfile()
+    {
+        var item = new ProfileItem
+        {
+            ConfigType = EConfigType.Tailscale,
+            Remarks = "tailscale demo",
+            Address = string.Empty,
+            Port = 0,
+        };
+
+        item.SetProtocolExtra(new ProtocolExtraItem
+        {
+            TsAuthKey = "tskey-auth-test",
+            TsControlUrl = "https://headscale.example.com",
+            TsHostname = "v2rayn-node",
+            TsExitNode = "exit-node-1",
+            TsExitNodeAllowLan = true,
+            TsAcceptRoutes = true,
+            TsEphemeral = true,
+            TsAdvertiseRoutes = "192.168.1.0/24",
+            TsAdvertiseTags = "tag:proxy",
+            TsAdvertiseExitNode = true,
         });
 
         return item;

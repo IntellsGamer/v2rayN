@@ -43,6 +43,12 @@ config and profile storage. Extract a release over an existing v2rayN install
 | Psiphon | `psiphon://` | Serverless, egress region, protocol mode (auto/direct/cdn/inproxy) |
 | Tor | `tor://` | Serverless, embedded Tor, bridges and transport plugin, exit nodes |
 | WARP | `warp://` | Serverless Cloudflare WARP, auto/wg/awg/masque modes, license key, noise and endpoint scanner |
+| AmneziaWG | `awg://` / `amneziawg://` | WireGuard with junk packets (Jc/Jmin/Jmax), padding (S1-S4), header ranges (H1-H4) and I1 |
+| OpenVPN | `ovpn://` | Username/password and/or CA/client certificate/key, tls-auth/tls-crypt, multiple remotes |
+| OpenConnect | `openconnect://` | AnyConnect/GlobalProtect/Fortinet/F5/Pulse/NC flavors, auth group, cookie, client certificate, TOTP |
+| IKEv2 | `ikev2://` | Username/password (EAP), pre-shared key, or client certificate; UDP, NAT-T encapsulation or TCP |
+| SSTP | `sstp://` | Username/password or client certificate, auth methods, MPPE |
+| Tailscale | `tailscale://` | Serverless, auth key or existing login state, control URL (Headscale), exit node |
 
 ShadowTLS carries another protocol inside its TLS handshake, so a ShadowTLS
 profile holds both layers: the ShadowTLS password, version and handshake
@@ -92,11 +98,48 @@ outer profile is imported. Psiphon and Tor state lives in per-profile
 folders under the app config directory, created at config-generation
 time. Psiphon and Tor carry TCP only.
 
+AmneziaWG, OpenVPN, OpenConnect, IKEv2, SSTP and Tailscale run as
+sing-box endpoints. AmneziaWG links mirror the WireGuard link with junk
+parameters added:
+`awg://<private-key>@host:port?publickey=…&presharedkey=…&address=10.8.0.2/32&allowedips=0.0.0.0/0,::/0&mtu=1280&keepalive=25&jc=4&jmin=40&jmax=70&s1=15&s2=18&h1=…&h2=…&h3=…&h4=…#name`.
+On import, `amneziawg://` (or `awg://`) links carrying a base64 `.conf`
+file, and pasted `.conf` text with AmneziaWG values, are also recognized.
+OpenVPN links carry a whole `.ovpn` profile:
+`ovpn://<base64url of the .ovpn file>#name`; pasted `.ovpn` text imports
+the same way. The parser reads `remote` (all of them), `proto`, inline
+`<ca>`/`<cert>`/`<key>`/`<tls-auth>`/`<tls-crypt>` blocks, inline
+`<auth-user-pass>` credentials, `cipher`, `data-ciphers`, `auth`,
+`key-direction`, `remote-cert-tls` and `tun-mtu`; directives without a
+core counterpart (scripts, routes, DNS options, compression, proxy
+settings, certificate file paths) are not kept. Export writes a
+self-contained `.ovpn` with inline blocks and encodes it the same way.
+
+OpenConnect and SSTP links follow the ray2sing forms:
+`openconnect://user:pass@host:port/path?flavor=anyconnect&group=name&sni=name&insecure=1&pin=pin-sha256:…&no_udp=1&secret=…&bmtu=1300#name`
+and `sstp://user:pass@host:port?sni=name&insecure=1&auth=mschapv2,mschap&mppe=1&host=name#name`;
+both also accept `ca`/`cert`/`key` query parameters holding
+base64url-encoded PEM, and OpenConnect accepts a stored session `cookie`
+and a `totp` secret. There is no standard IKEv2 or Tailscale share link,
+so this client reads and writes
+`ikev2://user:pass@host:500?psk=…&local_id=…&remote_id=…&transport=udp&ca=…&cert=…&key=…#name`
+and `tailscale://<auth-key>@?control_url=https://…&hostname=name&exit_node=name&accept_routes=1&ephemeral=1#name`
+(certificate parameters are base64url-encoded PEM; Tailscale also accepts
+`exit_node_allow_lan`, `advertise_routes`, `advertise_tags` and
+`advertise_exit_node`). Tailscale is serverless like Psiphon/Tor/WARP:
+its state directory is generated per profile under the app config
+directory at config-generation time and never stored in the profile.
+Interactive sign-in flows cannot run inside a profile: OpenConnect
+SSO/browser authentication, IKEv2 certificate enrollment and Tailscale
+browser login must happen elsewhere first; the profile then carries the
+resulting cookie, certificate/key, or auth key (or reuses existing
+Tailscale login state).
+
 Every added protocol works everywhere the built-in ones do:
 
 - **Configuration menu**: Add Snell / Mieru / Sudoku / TrustTunnel / SSH /
   ShadowQUIC / Juicity / GooseRelay / ShadowTLS / ShadowsocksR / DNSTT /
-  MasterDNS / Soar / Psiphon / Tor / WARP entries with full editor fields
+  MasterDNS / Soar / Psiphon / Tor / WARP / AmneziaWG / OpenVPN /
+  OpenConnect / IKEv2 / SSTP / Tailscale entries with full editor fields
 - **Import**: Ctrl+V clipboard import, QR scan, and subscription updates all
   recognize the new share links instead of dropping them
 - **Export**: share-link generation for every added protocol

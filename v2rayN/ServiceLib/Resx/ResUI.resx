@@ -2154,6 +2154,189 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="TbWarpVhttp" xml:space="preserve">
     <value>MASQUE HTTP Version</value>
   </data>
+  <data name="menuAddAmneziaWgServer" xml:space="preserve">
+    <value>Add [AmneziaWG]</value>
+  </data>
+  <data name="menuAddOpenVpnServer" xml:space="preserve">
+    <value>Add [OpenVPN]</value>
+  </data>
+  <data name="menuAddOpenConnectServer" xml:space="preserve">
+    <value>Add [OpenConnect]</value>
+  </data>
+  <data name="menuAddIkev2Server" xml:space="preserve">
+    <value>Add [IKEv2]</value>
+  </data>
+  <data name="menuAddSstpServer" xml:space="preserve">
+    <value>Add [SSTP]</value>
+  </data>
+  <data name="menuAddTailscaleServer" xml:space="preserve">
+    <value>Add [Tailscale]</value>
+  </data>
+  <data name="TbVpnUsername" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="TbVpnPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="TbVpnCa" xml:space="preserve">
+    <value>CA Certificate (PEM)</value>
+  </data>
+  <data name="TbVpnCert" xml:space="preserve">
+    <value>Client Certificate (PEM)</value>
+  </data>
+  <data name="TbVpnKey" xml:space="preserve">
+    <value>Client Key (PEM)</value>
+  </data>
+  <data name="TbAwgPrivateKey" xml:space="preserve">
+    <value>Private Key</value>
+  </data>
+  <data name="TbAwgInterfaceAddress" xml:space="preserve">
+    <value>Interface Address (e.g. 10.8.0.2/32)</value>
+  </data>
+  <data name="TbAwgAllowedIps" xml:space="preserve">
+    <value>Allowed IPs (empty = all)</value>
+  </data>
+  <data name="TbAwgReserved" xml:space="preserve">
+    <value>Reserved (e.g. 1, 2, 3)</value>
+  </data>
+  <data name="TbAwgDns" xml:space="preserve">
+    <value>DNS</value>
+  </data>
+  <data name="TbAwgKeepalive" xml:space="preserve">
+    <value>Persistent Keepalive (seconds)</value>
+  </data>
+  <data name="TbAwgJc" xml:space="preserve">
+    <value>Jc (junk packet count)</value>
+  </data>
+  <data name="TbAwgJmin" xml:space="preserve">
+    <value>Jmin (junk packet min size)</value>
+  </data>
+  <data name="TbAwgJmax" xml:space="preserve">
+    <value>Jmax (junk packet max size)</value>
+  </data>
+  <data name="TbAwgS1" xml:space="preserve">
+    <value>S1 (init padding)</value>
+  </data>
+  <data name="TbAwgS2" xml:space="preserve">
+    <value>S2 (response padding)</value>
+  </data>
+  <data name="TbAwgS3" xml:space="preserve">
+    <value>S3 (cookie padding)</value>
+  </data>
+  <data name="TbAwgS4" xml:space="preserve">
+    <value>S4 (transport padding)</value>
+  </data>
+  <data name="TbAwgH1" xml:space="preserve">
+    <value>H1 (init header, number or range)</value>
+  </data>
+  <data name="TbAwgH2" xml:space="preserve">
+    <value>H2 (response header)</value>
+  </data>
+  <data name="TbAwgH3" xml:space="preserve">
+    <value>H3 (cookie header)</value>
+  </data>
+  <data name="TbAwgH4" xml:space="preserve">
+    <value>H4 (transport header)</value>
+  </data>
+  <data name="TbAwgI1" xml:space="preserve">
+    <value>I1 (signature packet)</value>
+  </data>
+  <data name="TbOvpnServers" xml:space="preserve">
+    <value>Extra Remotes (host:port, comma separated)</value>
+  </data>
+  <data name="TbOvpnCipher" xml:space="preserve">
+    <value>Cipher (e.g. AES-256-GCM)</value>
+  </data>
+  <data name="TbOvpnDataCiphers" xml:space="preserve">
+    <value>Data Ciphers (colon separated)</value>
+  </data>
+  <data name="TbOvpnAuth" xml:space="preserve">
+    <value>Auth (e.g. SHA256)</value>
+  </data>
+  <data name="TbOvpnTlsAuthKey" xml:space="preserve">
+    <value>tls-auth Key</value>
+  </data>
+  <data name="TbOvpnTlsCryptKey" xml:space="preserve">
+    <value>tls-crypt Key</value>
+  </data>
+  <data name="TbOvpnKeyDirection" xml:space="preserve">
+    <value>Key Direction (client/server)</value>
+  </data>
+  <data name="TbOcFlavor" xml:space="preserve">
+    <value>Server Flavor</value>
+  </data>
+  <data name="TbOcAuthGroup" xml:space="preserve">
+    <value>Auth Group</value>
+  </data>
+  <data name="TbOcCookie" xml:space="preserve">
+    <value>Session Cookie</value>
+  </data>
+  <data name="TbOcCamouflageSecret" xml:space="preserve">
+    <value>Camouflage Secret (ocserv)</value>
+  </data>
+  <data name="TbOcNoUdp" xml:space="preserve">
+    <value>Disable UDP (DTLS)</value>
+  </data>
+  <data name="TbOcPin" xml:space="preserve">
+    <value>Server Certificate Pin (pin-sha256:…)</value>
+  </data>
+  <data name="TbOcBaseMtu" xml:space="preserve">
+    <value>Base MTU</value>
+  </data>
+  <data name="TbOcTotpSecret" xml:space="preserve">
+    <value>TOTP Secret</value>
+  </data>
+  <data name="TbIkeLocalId" xml:space="preserve">
+    <value>Local ID</value>
+  </data>
+  <data name="TbIkeRemoteId" xml:space="preserve">
+    <value>Remote ID</value>
+  </data>
+  <data name="TbIkeTransport" xml:space="preserve">
+    <value>Transport</value>
+  </data>
+  <data name="TbSstpAuthMethods" xml:space="preserve">
+    <value>Auth Methods (comma separated)</value>
+  </data>
+  <data name="TbSstpMppe" xml:space="preserve">
+    <value>MPPE Encryption</value>
+  </data>
+  <data name="TbSstpHost" xml:space="preserve">
+    <value>HTTP Host</value>
+  </data>
+  <data name="TbSstpIdentity" xml:space="preserve">
+    <value>Identity</value>
+  </data>
+  <data name="TbTsAuthKey" xml:space="preserve">
+    <value>Auth Key</value>
+  </data>
+  <data name="TbTsControlUrl" xml:space="preserve">
+    <value>Control URL (Headscale, empty = Tailscale)</value>
+  </data>
+  <data name="TbTsHostname" xml:space="preserve">
+    <value>Hostname</value>
+  </data>
+  <data name="TbTsExitNode" xml:space="preserve">
+    <value>Exit Node</value>
+  </data>
+  <data name="TbTsExitNodeAllowLan" xml:space="preserve">
+    <value>Exit Node: Allow LAN Access</value>
+  </data>
+  <data name="TbTsAcceptRoutes" xml:space="preserve">
+    <value>Accept Routes</value>
+  </data>
+  <data name="TbTsEphemeral" xml:space="preserve">
+    <value>Ephemeral Node</value>
+  </data>
+  <data name="TbTsAdvertiseRoutes" xml:space="preserve">
+    <value>Advertise Routes (CIDR, comma separated)</value>
+  </data>
+  <data name="TbTsAdvertiseTags" xml:space="preserve">
+    <value>Advertise Tags (comma separated)</value>
+  </data>
+  <data name="TbTsAdvertiseExitNode" xml:space="preserve">
+    <value>Advertise as Exit Node</value>
+  </data>
   <data name="TbFakeIPv6" xml:space="preserve">
     <value>IPv6 FakeIP</value>
   </data>

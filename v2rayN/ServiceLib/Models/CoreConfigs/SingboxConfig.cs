@@ -284,6 +284,62 @@ public class Endpoints4Sbox : BaseServer4Sbox
     public JsonObject? noise { get; set; }
     public JsonObject? scanner { get; set; }
     public JsonObject? masque { get; set; }
+
+    // amneziawg endpoint; the obfuscation block. Peers ride in the
+    // peers list above, with preshared_key set instead of the
+    // wireguard endpoint's pre_shared_key.
+    public JsonObject? awg { get; set; }
+
+    // openvpn-client endpoint; "network" is the transport protocol
+    // (udp/tcp/…), servers the remote list when there is more than
+    // one. The tls block rides in the inherited tls field, whose
+    // extra members below carry the OpenVPN shapes.
+    public string? network { get; set; }
+    public List<JsonObject>? servers { get; set; }
+    public string? cipher { get; set; }
+    public List<string>? data_ciphers { get; set; }
+    public string? data_ciphers_fallback { get; set; }
+    public string? auth { get; set; }
+
+    // openconnect endpoint; server (on the base class) is the whole
+    // server URL authority, there is no server_port.
+    public string? flavor { get; set; }
+    public string? auth_group { get; set; }
+    public string? cookie { get; set; }
+    public string? camouflage_secret { get; set; }
+    public bool? no_udp { get; set; }
+    public int? base_mtu { get; set; }
+    public JsonObject? token { get; set; }
+
+    // ikev2-client endpoint; hides the dialer transport object,
+    // which endpoints never carry
+    public new string? transport { get; set; }
+    public string? local_id { get; set; }
+    public string? remote_id { get; set; }
+    public List<string>? certificate { get; set; }
+    public string? pre_shared_key { get; set; }
+    public List<string>? client_certificate { get; set; }
+    public List<string>? client_key { get; set; }
+
+    // sstp-client endpoint; host/path/username/password above
+    public List<string>? auth_methods { get; set; }
+    public bool? mppe { get; set; }
+    public string? host { get; set; }
+    public string? identity { get; set; }
+
+    // tailscale endpoint; state_directory is generated per profile
+    // at config time, never stored in the profile.
+    public string? state_directory { get; set; }
+    public string? auth_key { get; set; }
+    public string? control_url { get; set; }
+    public bool? ephemeral { get; set; }
+    public string? hostname { get; set; }
+    public bool? accept_routes { get; set; }
+    public string? exit_node { get; set; }
+    public bool? exit_node_allow_lan_access { get; set; }
+    public List<string>? advertise_routes { get; set; }
+    public bool? advertise_exit_node { get; set; }
+    public List<string>? advertise_tags { get; set; }
 }
 
 public class Peer4Sbox
@@ -292,6 +348,9 @@ public class Peer4Sbox
     public int port { get; set; }
     public string public_key { get; set; }
     public string? pre_shared_key { get; set; }
+
+    // amneziawg peer spelling of the same key
+    public string? preshared_key { get; set; }
     public List<string> allowed_ips { get; set; }
     public int? persistent_keepalive_interval { get; set; }
     public List<int>? reserved { get; set; }
@@ -299,7 +358,9 @@ public class Peer4Sbox
 
 public class Tls4Sbox
 {
-    public bool enabled { get; set; }
+    // Nullable so the OpenVPN/OpenConnect tls blocks, which have no
+    // enabled member, can omit it.
+    public bool? enabled { get; set; }
     public string? server_name { get; set; }
     public bool? insecure { get; set; }
     public List<string>? alpn { get; set; }
@@ -309,6 +370,19 @@ public class Tls4Sbox
     public List<string>? certificate_sha256 { get; set; }
     public List<string>? certificate { get; set; }
     public Ech4Sbox? ech { get; set; }
+
+    // client certificate material (sstp/openvpn/openconnect tls)
+    public List<string>? client_certificate { get; set; }
+    public List<string>? client_key { get; set; }
+
+    // openvpn tls
+    public string? server_name_type { get; set; }
+    public List<string>? peer_fingerprint { get; set; }
+    public string? remote_certificate_tls { get; set; }
+    public JsonObject? control_wrap { get; set; }
+
+    // openconnect tls
+    public List<string>? certificate_authority { get; set; }
 }
 
 public class Ech4Sbox

@@ -273,8 +273,18 @@ public class Global
         { EConfigType.Soar, "soar://" },
         { EConfigType.Psiphon, "psiphon://" },
         { EConfigType.Tor, "tor://" },
-        { EConfigType.WARP, "warp://" }
+        { EConfigType.WARP, "warp://" },
+        { EConfigType.AmneziaWG, "awg://" },
+        { EConfigType.OpenVPN, "ovpn://" },
+        { EConfigType.OpenConnect, "openconnect://" },
+        { EConfigType.IKEv2, "ikev2://" },
+        { EConfigType.SSTP, "sstp://" },
+        { EConfigType.Tailscale, "tailscale://" }
     };
+
+    // AmneziaWG config-file link written by other clients: the whole
+    // wg-quick style .conf, base64url-encoded.
+    public const string AmneziaWgProtocolShare = "amneziawg://";
 
     public static readonly Dictionary<EConfigType, string> ProtocolTypes = new()
     {
@@ -306,6 +316,12 @@ public class Global
         { EConfigType.Psiphon, "psiphon" },
         { EConfigType.Tor, "tor" },
         { EConfigType.WARP, "warp" },
+        { EConfigType.AmneziaWG, "awg" },
+        { EConfigType.OpenVPN, "openvpn-client" },
+        { EConfigType.OpenConnect, "openconnect" },
+        { EConfigType.IKEv2, "ikev2-client" },
+        { EConfigType.SSTP, "sstp-client" },
+        { EConfigType.Tailscale, "tailscale" },
     };
 
     public static readonly List<string> VmessSecurities =
@@ -447,6 +463,12 @@ public class Global
         EConfigType.Psiphon,
         EConfigType.Tor,
         EConfigType.WARP,
+        EConfigType.AmneziaWG,
+        EConfigType.OpenVPN,
+        EConfigType.OpenConnect,
+        EConfigType.IKEv2,
+        EConfigType.SSTP,
+        EConfigType.Tailscale,
         EConfigType.WireGuard,
         EConfigType.MASQUE,
         EConfigType.SOCKS,
@@ -885,15 +907,72 @@ public class Global
         "off"
     ];
 
-    // Psiphon, Tor and WARP connect to a network the core reaches by
-    // itself; there is no server of the user's own, so the profile
-    // address and port may be empty. WARP may still carry a custom
-    // Cloudflare endpoint address and port.
+    // Psiphon, Tor, WARP and Tailscale connect to a network the core
+    // reaches by itself; there is no server of the user's own, so the
+    // profile address and port may be empty. WARP may still carry a
+    // custom Cloudflare endpoint address and port.
     public static readonly HashSet<EConfigType> ServerlessConfigType =
     [
         EConfigType.Psiphon,
         EConfigType.Tor,
         EConfigType.WARP,
+        EConfigType.Tailscale,
+    ];
+
+    // VPN endpoint profiles: the core dials the server as written and
+    // verifies certificates or identities against its name, so a
+    // subscription import must never pre-resolve the address to an IP.
+    public static readonly HashSet<EConfigType> VpnEndpointConfigType =
+    [
+        EConfigType.AmneziaWG,
+        EConfigType.OpenVPN,
+        EConfigType.OpenConnect,
+        EConfigType.IKEv2,
+        EConfigType.SSTP,
+        EConfigType.Tailscale,
+    ];
+
+    // OpenVPN transport protocols (the .ovpn proto directive).
+    public static readonly List<string> OpenVpnNetworks =
+    [
+        "udp",
+        "tcp",
+        "udp4",
+        "udp6",
+        "tcp4",
+        "tcp6"
+    ];
+
+    // OpenConnect server flavors.
+    public static readonly List<string> OpenConnectFlavors =
+    [
+        "anyconnect",
+        "gp",
+        "fortinet",
+        "f5",
+        "pulse",
+        "nc"
+    ];
+
+    // IKEv2 transports.
+    public static readonly List<string> Ikev2Transports =
+    [
+        "udp",
+        "udp_encapsulation",
+        "tcp"
+    ];
+
+    // SSTP PPP authentication methods.
+    public static readonly List<string> SstpAuthMethods =
+    [
+        "mschapv2",
+        "eap-mschapv2",
+        "peap",
+        "mschap",
+        "chap",
+        "pap",
+        "eap-tls",
+        "eap-md5"
     ];
 
     // How a Psiphon outbound reaches the Psiphon network.

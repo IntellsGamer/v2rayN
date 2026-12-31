@@ -1927,6 +1927,194 @@
                             IsEditable="True" />
                     </Grid>
 
+                    <Grid x:Name="gridAmneziaWg" Grid.Row="2" ColumnDefinitions="220,*" IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgPrivateKey}" />
+                        <TextBox x:Name="txtAwgPrivateKey31" Grid.Row="0" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbPublicKey}" />
+                        <TextBox x:Name="txtAwgPublicKey31" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbPreSharedKey}" />
+                        <TextBox x:Name="txtAwgPresharedKey31" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgInterfaceAddress}" />
+                        <TextBox x:Name="txtAwgInterfaceAddress31" Grid.Row="3" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgAllowedIps}" />
+                        <TextBox x:Name="txtAwgAllowedIps31" Grid.Row="4" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgReserved}" />
+                        <TextBox x:Name="txtAwgReserved31" Grid.Row="5" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbWarpMtu}" />
+                        <TextBox x:Name="txtAwgMtu31" Grid.Row="6" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgDns}" />
+                        <TextBox x:Name="txtAwgDns31" Grid.Row="7" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgKeepalive}" />
+                        <TextBox x:Name="txtAwgKeepalive31" Grid.Row="8" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="9" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgJc}" />
+                        <TextBox x:Name="txtAwgJc31" Grid.Row="9" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="10" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgJmin}" />
+                        <TextBox x:Name="txtAwgJmin31" Grid.Row="10" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="11" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgJmax}" />
+                        <TextBox x:Name="txtAwgJmax31" Grid.Row="11" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="12" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgS1}" />
+                        <TextBox x:Name="txtAwgS131" Grid.Row="12" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="13" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgS2}" />
+                        <TextBox x:Name="txtAwgS231" Grid.Row="13" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="14" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgS3}" />
+                        <TextBox x:Name="txtAwgS331" Grid.Row="14" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="15" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgS4}" />
+                        <TextBox x:Name="txtAwgS431" Grid.Row="15" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="16" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgH1}" />
+                        <TextBox x:Name="txtAwgH131" Grid.Row="16" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="17" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgH2}" />
+                        <TextBox x:Name="txtAwgH231" Grid.Row="17" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="18" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgH3}" />
+                        <TextBox x:Name="txtAwgH331" Grid.Row="18" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="19" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgH4}" />
+                        <TextBox x:Name="txtAwgH431" Grid.Row="19" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="20" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAwgI1}" />
+                        <TextBox x:Name="txtAwgI131" Grid.Row="20" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                    </Grid>
+
+                    <Grid x:Name="gridOpenVpn" Grid.Row="2" ColumnDefinitions="220,*" IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnUsername}" />
+                        <TextBox x:Name="txtOvpnUsername32" Grid.Row="0" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnPassword}" />
+                        <TextBox x:Name="txtOvpnPassword32" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbNetwork}" />
+                        <ComboBox x:Name="cmbOvpnNetwork32" Grid.Row="2" Grid.Column="1" Width="220" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" IsEditable="True" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOvpnServers}" />
+                        <TextBox x:Name="txtOvpnServers32" Grid.Row="3" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnCa}" />
+                        <TextBox x:Name="txtOvpnCa32" Grid.Row="4" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnCert}" />
+                        <TextBox x:Name="txtOvpnCert32" Grid.Row="5" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnKey}" />
+                        <TextBox x:Name="txtOvpnKey32" Grid.Row="6" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOvpnCipher}" />
+                        <TextBox x:Name="txtOvpnCipher32" Grid.Row="7" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOvpnDataCiphers}" />
+                        <TextBox x:Name="txtOvpnDataCiphers32" Grid.Row="8" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="9" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOvpnAuth}" />
+                        <TextBox x:Name="txtOvpnAuth32" Grid.Row="9" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="10" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOvpnTlsAuthKey}" />
+                        <TextBox x:Name="txtOvpnTlsAuthKey32" Grid.Row="10" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="11" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOvpnTlsCryptKey}" />
+                        <TextBox x:Name="txtOvpnTlsCryptKey32" Grid.Row="11" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="12" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOvpnKeyDirection}" />
+                        <TextBox x:Name="txtOvpnKeyDirection32" Grid.Row="12" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="13" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbSNI}" />
+                        <TextBox x:Name="txtOvpnSni32" Grid.Row="13" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                    </Grid>
+
+                    <Grid x:Name="gridOpenConnect" Grid.Row="2" ColumnDefinitions="220,*" IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnUsername}" />
+                        <TextBox x:Name="txtOcUsername33" Grid.Row="0" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnPassword}" />
+                        <TextBox x:Name="txtOcPassword33" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOcFlavor}" />
+                        <ComboBox x:Name="cmbOcFlavor33" Grid.Row="2" Grid.Column="1" Width="220" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" IsEditable="True" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOcAuthGroup}" />
+                        <TextBox x:Name="txtOcAuthGroup33" Grid.Row="3" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbPath}" />
+                        <TextBox x:Name="txtOcPath33" Grid.Row="4" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOcCookie}" />
+                        <TextBox x:Name="txtOcCookie33" Grid.Row="5" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOcCamouflageSecret}" />
+                        <TextBox x:Name="txtOcCamouflageSecret33" Grid.Row="6" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOcNoUdp}" />
+                        <ToggleSwitch x:Name="togOcNoUdp33" Grid.Row="7" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbSNI}" />
+                        <TextBox x:Name="txtOcSni33" Grid.Row="8" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="9" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAllowInsecure}" />
+                        <ToggleSwitch x:Name="togOcAllowInsecure33" Grid.Row="9" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Row="10" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOcPin}" />
+                        <TextBox x:Name="txtOcPin33" Grid.Row="10" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="11" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnCa}" />
+                        <TextBox x:Name="txtOcCa33" Grid.Row="11" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="12" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnCert}" />
+                        <TextBox x:Name="txtOcClientCert33" Grid.Row="12" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="13" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnKey}" />
+                        <TextBox x:Name="txtOcClientKey33" Grid.Row="13" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="14" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOcBaseMtu}" />
+                        <TextBox x:Name="txtOcBaseMtu33" Grid.Row="14" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="15" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbOcTotpSecret}" />
+                        <TextBox x:Name="txtOcTotpSecret33" Grid.Row="15" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                    </Grid>
+
+                    <Grid x:Name="gridIkev2" Grid.Row="2" ColumnDefinitions="220,*" IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnUsername}" />
+                        <TextBox x:Name="txtIkeUsername34" Grid.Row="0" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnPassword}" />
+                        <TextBox x:Name="txtIkePassword34" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbPsk}" />
+                        <TextBox x:Name="txtIkePsk34" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbIkeLocalId}" />
+                        <TextBox x:Name="txtIkeLocalId34" Grid.Row="3" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbIkeRemoteId}" />
+                        <TextBox x:Name="txtIkeRemoteId34" Grid.Row="4" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbIkeTransport}" />
+                        <ComboBox x:Name="cmbIkeTransport34" Grid.Row="5" Grid.Column="1" Width="220" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" IsEditable="True" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnCa}" />
+                        <TextBox x:Name="txtIkeCa34" Grid.Row="6" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnCert}" />
+                        <TextBox x:Name="txtIkeClientCert34" Grid.Row="7" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnKey}" />
+                        <TextBox x:Name="txtIkeClientKey34" Grid.Row="8" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                    </Grid>
+
+                    <Grid x:Name="gridSstp" Grid.Row="2" ColumnDefinitions="220,*" IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnUsername}" />
+                        <TextBox x:Name="txtSstpUsername35" Grid.Row="0" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnPassword}" />
+                        <TextBox x:Name="txtSstpPassword35" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbSstpAuthMethods}" />
+                        <TextBox x:Name="txtSstpAuthMethods35" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbSstpMppe}" />
+                        <ToggleSwitch x:Name="togSstpMppe35" Grid.Row="3" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbSstpHost}" />
+                        <TextBox x:Name="txtSstpHost35" Grid.Row="4" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbPath}" />
+                        <TextBox x:Name="txtSstpPath35" Grid.Row="5" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbSstpIdentity}" />
+                        <TextBox x:Name="txtSstpIdentity35" Grid.Row="6" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbSNI}" />
+                        <TextBox x:Name="txtSstpSni35" Grid.Row="7" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbAllowInsecure}" />
+                        <ToggleSwitch x:Name="togSstpAllowInsecure35" Grid.Row="8" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Row="9" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnCa}" />
+                        <TextBox x:Name="txtSstpCa35" Grid.Row="9" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="10" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnCert}" />
+                        <TextBox x:Name="txtSstpClientCert35" Grid.Row="10" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="11" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbVpnKey}" />
+                        <TextBox x:Name="txtSstpClientKey35" Grid.Row="11" Grid.Column="1" MinHeight="60" Margin="{StaticResource Margin4}" AcceptsReturn="True" TextWrapping="Wrap" />
+                    </Grid>
+
+                    <Grid x:Name="gridTailscale" Grid.Row="2" ColumnDefinitions="220,*" IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsAuthKey}" />
+                        <TextBox x:Name="txtTsAuthKey36" Grid.Row="0" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsControlUrl}" />
+                        <TextBox x:Name="txtTsControlUrl36" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsHostname}" />
+                        <TextBox x:Name="txtTsHostname36" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsExitNode}" />
+                        <TextBox x:Name="txtTsExitNode36" Grid.Row="3" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsExitNodeAllowLan}" />
+                        <ToggleSwitch x:Name="togTsExitNodeAllowLan36" Grid.Row="4" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsAcceptRoutes}" />
+                        <ToggleSwitch x:Name="togTsAcceptRoutes36" Grid.Row="5" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsEphemeral}" />
+                        <ToggleSwitch x:Name="togTsEphemeral36" Grid.Row="6" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsAdvertiseRoutes}" />
+                        <TextBox x:Name="txtTsAdvertiseRoutes36" Grid.Row="7" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsAdvertiseTags}" />
+                        <TextBox x:Name="txtTsAdvertiseTags36" Grid.Row="8" Grid.Column="1" Margin="{StaticResource Margin4}" />
+                        <TextBlock Grid.Row="9" Grid.Column="0" Classes="FormLabel" Text="{x:Static resx:ResUI.TbTsAdvertiseExitNode}" />
+                        <ToggleSwitch x:Name="togTsAdvertiseExitNode36" Grid.Row="9" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                    </Grid>
+
                     <Grid
                         x:Name="gridMux"
                         Grid.Row="3"

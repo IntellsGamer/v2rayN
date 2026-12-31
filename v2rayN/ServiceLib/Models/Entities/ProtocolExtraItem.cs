@@ -162,6 +162,107 @@ public record ProtocolExtraItem
     public bool? WarpScanner { get; init; }
     public string? WarpVhttp { get; init; }
 
+    // amneziawg endpoint; the WireGuard fields above carry the keys,
+    // interface address, reserved bytes, MTU and DNS, the profile
+    // address/port the peer endpoint and the password the private
+    // key. These are the obfuscation values of the awg block; h1-h4
+    // are a number or a "min-max" range, i1-i5 signature packets.
+    public int? AwgJc { get; init; }
+    public int? AwgJmin { get; init; }
+    public int? AwgJmax { get; init; }
+    public int? AwgS1 { get; init; }
+    public int? AwgS2 { get; init; }
+    public int? AwgS3 { get; init; }
+    public int? AwgS4 { get; init; }
+    public string? AwgH1 { get; init; }
+    public string? AwgH2 { get; init; }
+    public string? AwgH3 { get; init; }
+    public string? AwgH4 { get; init; }
+    public string? AwgI1 { get; init; }
+    public string? AwgI2 { get; init; }
+    public string? AwgI3 { get; init; }
+    public string? AwgI4 { get; init; }
+    public string? AwgI5 { get; init; }
+    public string? AwgAllowedIps { get; init; }
+    public int? AwgKeepalive { get; init; }
+
+    // openvpn-client endpoint; the profile address/port are the first
+    // remote and username/password the auth-user-pass credentials.
+    // OvpnServers holds further remotes, comma-joined as
+    // host:port[:proto]. Ca/cert/key and the tls-auth/tls-crypt keys
+    // are PEM or static-key text as written in a .ovpn file. Cipher
+    // is the .ovpn cipher directive; in TLS mode the core takes it
+    // as data_ciphers_fallback, never as the static-key cipher.
+    public string? OvpnNetwork { get; init; }
+    public string? OvpnServers { get; init; }
+    public string? OvpnCa { get; init; }
+    public string? OvpnCert { get; init; }
+    public string? OvpnKey { get; init; }
+    public string? OvpnCipher { get; init; }
+    public string? OvpnDataCiphers { get; init; }
+    public string? OvpnAuth { get; init; }
+    public string? OvpnTlsAuthKey { get; init; }
+    public string? OvpnTlsCryptKey { get; init; }
+    public string? OvpnTlsCryptV2Key { get; init; }
+    public string? OvpnKeyDirection { get; init; }
+    public string? OvpnRemoteCertTls { get; init; }
+    public int? OvpnMtu { get; init; }
+
+    // openconnect endpoint; the profile address/port/path are the
+    // server URL parts and username/password the login. The cookie
+    // is a session cookie from an earlier (possibly interactive)
+    // login; the core cannot run SSO/browser flows itself.
+    public string? OcFlavor { get; init; }
+    public string? OcAuthGroup { get; init; }
+    public string? OcCookie { get; init; }
+    public string? OcCamouflageSecret { get; init; }
+    public string? OcPath { get; init; }
+    public bool? OcNoUdp { get; init; }
+    public string? OcPin { get; init; }
+    public string? OcCa { get; init; }
+    public string? OcClientCert { get; init; }
+    public string? OcClientKey { get; init; }
+    public int? OcBaseMtu { get; init; }
+    public string? OcTotpSecret { get; init; }
+
+    // ikev2-client endpoint; username/password are the EAP
+    // credentials, IkePsk the pre-shared key. Ca/client cert/key are
+    // PEM text for certificate authentication.
+    public string? IkePsk { get; init; }
+    public string? IkeLocalId { get; init; }
+    public string? IkeRemoteId { get; init; }
+    public string? IkeCa { get; init; }
+    public string? IkeClientCert { get; init; }
+    public string? IkeClientKey { get; init; }
+    public string? IkeTransport { get; init; }
+
+    // sstp-client endpoint; username/password are the PPP
+    // credentials. Auth methods are comma-joined.
+    public string? SstpAuthMethods { get; init; }
+    public bool? SstpMppe { get; init; }
+    public string? SstpHost { get; init; }
+    public string? SstpPath { get; init; }
+    public string? SstpIdentity { get; init; }
+    public string? SstpCa { get; init; }
+    public string? SstpClientCert { get; init; }
+    public string? SstpClientKey { get; init; }
+
+    // tailscale endpoint; serverless, the address and port stay
+    // empty. The state directory is generated under the app config
+    // folder at config time, never stored. Without an auth key the
+    // core can only reuse an existing login state; the interactive
+    // browser login is not part of a profile.
+    public string? TsAuthKey { get; init; }
+    public string? TsControlUrl { get; init; }
+    public string? TsHostname { get; init; }
+    public string? TsExitNode { get; init; }
+    public bool? TsExitNodeAllowLan { get; init; }
+    public bool? TsAcceptRoutes { get; init; }
+    public bool? TsEphemeral { get; init; }
+    public string? TsAdvertiseRoutes { get; init; }
+    public string? TsAdvertiseTags { get; init; }
+    public bool? TsAdvertiseExitNode { get; init; }
+
     // group profile
     public string? GroupType { get; init; }
     public string? ChildItems { get; init; }

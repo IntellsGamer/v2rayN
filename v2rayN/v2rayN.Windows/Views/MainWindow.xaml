@@ -201,6 +201,30 @@
                                     x:Name="menuAddWarpServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddWarpServer}" />
+                                <MenuItem
+                                    x:Name="menuAddAmneziaWgServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddAmneziaWgServer}" />
+                                <MenuItem
+                                    x:Name="menuAddOpenVpnServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddOpenVpnServer}" />
+                                <MenuItem
+                                    x:Name="menuAddOpenConnectServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddOpenConnectServer}" />
+                                <MenuItem
+                                    x:Name="menuAddIkev2Server"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddIkev2Server}" />
+                                <MenuItem
+                                    x:Name="menuAddSstpServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddSstpServer}" />
+                                <MenuItem
+                                    x:Name="menuAddTailscaleServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.menuAddTailscaleServer}" />
                             </MenuItem>
                         </Menu>
                         <Separator />

@@ -661,6 +661,234 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
         await (endpoint["profile"] == null).Should().BeTrue();
     }
 
+    private static JsonObject GenerateProxyEndpoint(ProfileItem node)
+    {
+        return GenerateAllEndpoints(node)
+            .First(o => o["tag"]?.GetValue<string>() == Global.ProxyTag);
+    }
+
+    [Test]
+    public async Task Generate_AmneziaWg_ShouldEmitAwgEndpointWithJunkParams()
+    {
+        var node = CreateNode(EConfigType.AmneziaWG);
+        node.Address = "awg.example.com";
+        node.Port = 51820;
+        node.Password = Convert.ToBase64String(Enumerable.Repeat((byte)0x01, 32).ToArray());
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            WgPublicKey = Convert.ToBase64String(Enumerable.Repeat((byte)0x02, 32).ToArray()),
+            WgPresharedKey = Convert.ToBase64String(Enumerable.Repeat((byte)0x03, 32).ToArray()),
+            WgInterfaceAddress = "10.8.0.2/32",
+            AwgAllowedIps = "0.0.0.0/0,::/0",
+            WgMtu = 1280,
+            AwgKeepalive = 25,
+            AwgJc = 4,
+            AwgJmin = 40,
+            AwgJmax = 70,
+            AwgS1 = 15,
+            AwgS2 = 18,
+            AwgH1 = "100-200",
+            AwgH2 = "300",
+            AwgH3 = "400",
+            AwgH4 = "500",
+        });
+
+        var endpoint = GenerateProxyEndpoint(node);
+
+        await endpoint["type"]!.GetValue<string>().Should().BeEqualTo("awg");
+        await endpoint["private_key"]!.GetValue<string>().Should().BeEqualTo(node.Password);
+        await endpoint["mtu"]!.GetValue<int>().Should().BeEqualTo(1280);
+        var awg = (endpoint["awg"] as JsonObject)!;
+        await awg["jc"]!.GetValue<int>().Should().BeEqualTo(4);
+        await awg["jmin"]!.GetValue<int>().Should().BeEqualTo(40);
+        await awg["jmax"]!.GetValue<int>().Should().BeEqualTo(70);
+        await awg["s1"]!.GetValue<int>().Should().BeEqualTo(15);
+        await awg["s2"]!.GetValue<int>().Should().BeEqualTo(18);
+        await awg["h1"]!.GetValue<string>().Should().BeEqualTo("100-200");
+        var peer = ((endpoint["peers"] as JsonArray)![0] as JsonObject)!;
+        await peer["address"]!.GetValue<string>().Should().BeEqualTo("awg.example.com");
+        await peer["port"]!.GetValue<int>().Should().BeEqualTo(51820);
+        await peer["preshared_key"]!.GetValue<string>()
+            .Should().BeEqualTo(node.GetProtocolExtra().WgPresharedKey);
+        await (peer["pre_shared_key"] == null).Should().BeTrue();
+        await peer["persistent_keepalive_interval"]!.GetValue<int>().Should().BeEqualTo(25);
+        await (endpoint["server"] == null).Should().BeTrue();
+        await (endpoint["server_port"] == null).Should().BeTrue();
+        await (endpoint["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_OpenVpn_ShouldEmitClientEndpointWithTlsBlock()
+    {
+        var node = CreateNode(EConfigType.OpenVPN);
+        node.Address = "vpn.example.com";
+        node.Port = 1194;
+        node.Sni = "vpn.example.com";
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            OvpnNetwork = "udp",
+            OvpnServers = "backup.example.com:1195:tcp",
+            OvpnCa = "-----BEGIN CERTIFICATE-----\nMIIBtestCA==\n-----END CERTIFICATE-----",
+            OvpnCipher = "AES-256-GCM",
+            OvpnDataCiphers = "AES-256-GCM:AES-128-GCM",
+            OvpnAuth = "SHA256",
+            OvpnTlsAuthKey = "-----BEGIN OpenVPN Static key V1-----\n0123456789abcdef\n-----END OpenVPN Static key V1-----",
+            OvpnKeyDirection = "client",
+        });
+
+        var endpoint = GenerateProxyEndpoint(node);
+
+        await endpoint["type"]!.GetValue<string>().Should().BeEqualTo("openvpn-client");
+        await endpoint["network"]!.GetValue<string>().Should().BeEqualTo("udp");
+        await endpoint["username"]!.GetValue<string>().Should().BeEqualTo("user");
+        await endpoint["data_ciphers_fallback"]!.GetValue<string>().Should().BeEqualTo("AES-256-GCM");
+        await (endpoint["cipher"] == null).Should().BeTrue();
+        await endpoint["auth"]!.GetValue<string>().Should().BeEqualTo("SHA256");
+        var servers = (endpoint["servers"] as JsonArray)!;
+        await servers.Count.Should().BeEqualTo(2);
+        await (endpoint["server"] == null).Should().BeTrue();
+        var tls = (endpoint["tls"] as JsonObject)!;
+        await (tls["enabled"] == null).Should().BeTrue();
+        await tls["server_name"]!.GetValue<string>().Should().BeEqualTo("vpn.example.com");
+        await ((tls["certificate"] as JsonArray)!.Count > 0).Should().BeTrue();
+        var wrap = (tls["control_wrap"] as JsonObject)!;
+        await wrap["type"]!.GetValue<string>().Should().BeEqualTo("tls_auth");
+        await wrap["direction"]!.GetValue<string>().Should().BeEqualTo("client");
+    }
+
+    [Test]
+    public async Task Generate_OpenConnect_ShouldEmitAuthorityServerWithoutPort()
+    {
+        var node = CreateNode(EConfigType.OpenConnect);
+        node.Address = "oc.example.com";
+        node.Port = 8443;
+        node.Sni = "oc.example.com";
+        node.AllowInsecure = Global.StringTrue;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            OcFlavor = "gp",
+            OcAuthGroup = "staff",
+            OcPath = "/ssl-vpn",
+            OcNoUdp = true,
+            OcBaseMtu = 1300,
+            OcTotpSecret = "JBSWY3DPEHPK3PXP",
+        });
+
+        var endpoint = GenerateProxyEndpoint(node);
+
+        await endpoint["type"]!.GetValue<string>().Should().BeEqualTo("openconnect");
+        await endpoint["server"]!.GetValue<string>().Should().BeEqualTo("oc.example.com:8443/ssl-vpn");
+        await (endpoint["server_port"] == null).Should().BeTrue();
+        await endpoint["flavor"]!.GetValue<string>().Should().BeEqualTo("gp");
+        await endpoint["auth_group"]!.GetValue<string>().Should().BeEqualTo("staff");
+        await endpoint["no_udp"]!.GetValue<bool>().Should().BeTrue();
+        await endpoint["base_mtu"]!.GetValue<int>().Should().BeEqualTo(1300);
+        var token = (endpoint["token"] as JsonObject)!;
+        await token["mode"]!.GetValue<string>().Should().BeEqualTo("totp");
+        var tls = (endpoint["tls"] as JsonObject)!;
+        await (tls["enabled"] == null).Should().BeTrue();
+        await tls["insecure"]!.GetValue<bool>().Should().BeTrue();
+        await tls["server_name"]!.GetValue<string>().Should().BeEqualTo("oc.example.com");
+    }
+
+    [Test]
+    public async Task Generate_Ikev2_ShouldEmitClientEndpoint()
+    {
+        var node = CreateNode(EConfigType.IKEv2);
+        node.Address = "ike.example.com";
+        node.Port = 500;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            IkePsk = "ike-psk",
+            IkeLocalId = "client.example.com",
+            IkeRemoteId = "ike.example.com",
+            IkeTransport = "udp_encapsulation",
+            IkeCa = "-----BEGIN CERTIFICATE-----\nMIIBtestCA==\n-----END CERTIFICATE-----",
+        });
+
+        var endpoint = GenerateProxyEndpoint(node);
+
+        await endpoint["type"]!.GetValue<string>().Should().BeEqualTo("ikev2-client");
+        await endpoint["server"]!.GetValue<string>().Should().BeEqualTo("ike.example.com");
+        await endpoint["server_port"]!.GetValue<int>().Should().BeEqualTo(500);
+        await endpoint["transport"]!.GetValue<string>().Should().BeEqualTo("udp_encapsulation");
+        await endpoint["pre_shared_key"]!.GetValue<string>().Should().BeEqualTo("ike-psk");
+        await endpoint["local_id"]!.GetValue<string>().Should().BeEqualTo("client.example.com");
+        await endpoint["remote_id"]!.GetValue<string>().Should().BeEqualTo("ike.example.com");
+        await ((endpoint["certificate"] as JsonArray)!.Count > 0).Should().BeTrue();
+        await (endpoint["tls"] == null).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Generate_Sstp_ShouldEmitClientEndpointWithTls()
+    {
+        var node = CreateNode(EConfigType.SSTP);
+        node.Address = "sstp.example.com";
+        node.Port = 443;
+        node.Sni = "sstp.example.com";
+        node.AllowInsecure = Global.StringTrue;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            SstpAuthMethods = "mschapv2,mschap",
+            SstpMppe = true,
+            SstpHost = "sstp.example.com",
+            SstpIdentity = "sstp-user",
+        });
+
+        var endpoint = GenerateProxyEndpoint(node);
+
+        await endpoint["type"]!.GetValue<string>().Should().BeEqualTo("sstp-client");
+        await endpoint["server"]!.GetValue<string>().Should().BeEqualTo("sstp.example.com");
+        await endpoint["server_port"]!.GetValue<int>().Should().BeEqualTo(443);
+        var methods = (endpoint["auth_methods"] as JsonArray)!
+            .Select(m => m!.GetValue<string>()).ToList();
+        await methods.Should().BeEquivalentTo(new[] { "mschapv2", "mschap" });
+        await endpoint["mppe"]!.GetValue<bool>().Should().BeTrue();
+        await endpoint["host"]!.GetValue<string>().Should().BeEqualTo("sstp.example.com");
+        var tls = (endpoint["tls"] as JsonObject)!;
+        await tls["enabled"]!.GetValue<bool>().Should().BeTrue();
+        await tls["insecure"]!.GetValue<bool>().Should().BeTrue();
+        await tls["server_name"]!.GetValue<string>().Should().BeEqualTo("sstp.example.com");
+    }
+
+    [Test]
+    public async Task Generate_Tailscale_ShouldEmitServerlessEndpointWithStateDirectory()
+    {
+        var node = CreateNode(EConfigType.Tailscale);
+        node.Address = string.Empty;
+        node.Port = 0;
+        node.StreamSecurity = Global.StreamSecurity;
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            TsAuthKey = "tskey-auth-test",
+            TsControlUrl = "https://headscale.example.com",
+            TsHostname = "v2rayn-node",
+            TsExitNode = "exit-node-1",
+            TsExitNodeAllowLan = true,
+            TsAcceptRoutes = true,
+            TsEphemeral = true,
+        });
+
+        var endpoint = GenerateProxyEndpoint(node);
+
+        await endpoint["type"]!.GetValue<string>().Should().BeEqualTo("tailscale");
+        await endpoint["auth_key"]!.GetValue<string>().Should().BeEqualTo("tskey-auth-test");
+        await endpoint["control_url"]!.GetValue<string>().Should().BeEqualTo("https://headscale.example.com");
+        await endpoint["hostname"]!.GetValue<string>().Should().BeEqualTo("v2rayn-node");
+        await endpoint["exit_node"]!.GetValue<string>().Should().BeEqualTo("exit-node-1");
+        await endpoint["exit_node_allow_lan_access"]!.GetValue<bool>().Should().BeTrue();
+        await endpoint["accept_routes"]!.GetValue<bool>().Should().BeTrue();
+        await endpoint["ephemeral"]!.GetValue<bool>().Should().BeTrue();
+        var stateDirectory = endpoint["state_directory"]!.GetValue<string>();
+        await stateDirectory.Contains("tailscale").Should().BeTrue()
+            .Because($"state_directory: {stateDirectory}");
+        await (endpoint["server"] == null).Should().BeTrue();
+        await (endpoint["server_port"] == null).Should().BeTrue();
+        await (endpoint["tls"] == null).Should().BeTrue();
+    }
+
     [Test]
     [Arguments(EConfigType.Snell)]
     [Arguments(EConfigType.Mieru)]
@@ -673,6 +901,12 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     [Arguments(EConfigType.Psiphon)]
     [Arguments(EConfigType.Tor)]
     [Arguments(EConfigType.WARP)]
+    [Arguments(EConfigType.AmneziaWG)]
+    [Arguments(EConfigType.OpenVPN)]
+    [Arguments(EConfigType.OpenConnect)]
+    [Arguments(EConfigType.IKEv2)]
+    [Arguments(EConfigType.SSTP)]
+    [Arguments(EConfigType.Tailscale)]
     public async Task GenerateSpeedtestConfig_ShouldIncludeOutboundAndAllowTest(EConfigType configType)
     {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
@@ -700,6 +934,15 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
             DnsResolvers = "8.8.8.8",
             MasterDnsEncryption = "xor",
             MasterDnsMode = "socks5",
+            WgPublicKey = Convert.ToBase64String(Enumerable.Repeat((byte)0x02, 32).ToArray()),
+            WgInterfaceAddress = "10.8.0.2/32",
+            AwgJc = 4,
+            AwgJmin = 40,
+            AwgJmax = 70,
+            OcFlavor = "anyconnect",
+            IkeTransport = "udp",
+            SstpAuthMethods = "mschapv2",
+            TsAuthKey = "tskey-auth-test",
         });
         var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
         var testItem = new ServerTestItem

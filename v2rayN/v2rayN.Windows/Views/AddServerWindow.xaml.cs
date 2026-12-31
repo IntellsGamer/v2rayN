@@ -284,6 +284,106 @@ public partial class AddServerWindow
                             this.Bind(ViewModel, vm => vm.WarpScanner, v => v.togWarpScanner30.IsChecked).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.WarpVhttp, v => v.cmbWarpVhttp30.Text).DisposeWith(currentTypeDisposables);
                             break;
+
+                        case EConfigType.AmneziaWG:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtAwgPrivateKey31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WgPublicKey, v => v.txtAwgPublicKey31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WgPresharedKey, v => v.txtAwgPresharedKey31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WgInterfaceAddress, v => v.txtAwgInterfaceAddress31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgAllowedIps, v => v.txtAwgAllowedIps31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WgReserved, v => v.txtAwgReserved31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WgMtu, v => v.txtAwgMtu31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.WgDns, v => v.txtAwgDns31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgKeepalive, v => v.txtAwgKeepalive31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgJc, v => v.txtAwgJc31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgJmin, v => v.txtAwgJmin31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgJmax, v => v.txtAwgJmax31.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgS1, v => v.txtAwgS131.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgS2, v => v.txtAwgS231.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgS3, v => v.txtAwgS331.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgS4, v => v.txtAwgS431.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgH1, v => v.txtAwgH131.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgH2, v => v.txtAwgH231.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgH3, v => v.txtAwgH331.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgH4, v => v.txtAwgH431.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AwgI1, v => v.txtAwgI131.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.OpenVPN:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtOvpnUsername32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtOvpnPassword32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnNetwork, v => v.cmbOvpnNetwork32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnServers, v => v.txtOvpnServers32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnCa, v => v.txtOvpnCa32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnCert, v => v.txtOvpnCert32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnKey, v => v.txtOvpnKey32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnCipher, v => v.txtOvpnCipher32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnDataCiphers, v => v.txtOvpnDataCiphers32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnAuth, v => v.txtOvpnAuth32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnTlsAuthKey, v => v.txtOvpnTlsAuthKey32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnTlsCryptKey, v => v.txtOvpnTlsCryptKey32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OvpnKeyDirection, v => v.txtOvpnKeyDirection32.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Sni, v => v.txtOvpnSni32.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.OpenConnect:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtOcUsername33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtOcPassword33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcFlavor, v => v.cmbOcFlavor33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcAuthGroup, v => v.txtOcAuthGroup33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcPath, v => v.txtOcPath33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcCookie, v => v.txtOcCookie33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcCamouflageSecret, v => v.txtOcCamouflageSecret33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcNoUdp, v => v.togOcNoUdp33.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Sni, v => v.txtOcSni33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AllowInsecure, v => v.togOcAllowInsecure33.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcPin, v => v.txtOcPin33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcCa, v => v.txtOcCa33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcClientCert, v => v.txtOcClientCert33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcClientKey, v => v.txtOcClientKey33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcBaseMtu, v => v.txtOcBaseMtu33.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.OcTotpSecret, v => v.txtOcTotpSecret33.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.IKEv2:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtIkeUsername34.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtIkePassword34.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.IkePsk, v => v.txtIkePsk34.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.IkeLocalId, v => v.txtIkeLocalId34.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.IkeRemoteId, v => v.txtIkeRemoteId34.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.IkeTransport, v => v.cmbIkeTransport34.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.IkeCa, v => v.txtIkeCa34.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.IkeClientCert, v => v.txtIkeClientCert34.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.IkeClientKey, v => v.txtIkeClientKey34.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.SSTP:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Username, v => v.txtSstpUsername35.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtSstpPassword35.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SstpAuthMethods, v => v.txtSstpAuthMethods35.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SstpMppe, v => v.togSstpMppe35.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SstpHost, v => v.txtSstpHost35.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SstpPath, v => v.txtSstpPath35.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SstpIdentity, v => v.txtSstpIdentity35.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Sni, v => v.txtSstpSni35.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.AllowInsecure, v => v.togSstpAllowInsecure35.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SstpCa, v => v.txtSstpCa35.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SstpClientCert, v => v.txtSstpClientCert35.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.SstpClientKey, v => v.txtSstpClientKey35.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.Tailscale:
+                            this.Bind(ViewModel, vm => vm.TsAuthKey, v => v.txtTsAuthKey36.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsControlUrl, v => v.txtTsControlUrl36.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsHostname, v => v.txtTsHostname36.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsExitNode, v => v.txtTsExitNode36.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsExitNodeAllowLan, v => v.togTsExitNodeAllowLan36.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsAcceptRoutes, v => v.togTsAcceptRoutes36.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsEphemeral, v => v.togTsEphemeral36.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsAdvertiseRoutes, v => v.txtTsAdvertiseRoutes36.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsAdvertiseTags, v => v.txtTsAdvertiseTags36.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsAdvertiseExitNode, v => v.togTsAdvertiseExitNode36.IsChecked).DisposeWith(currentTypeDisposables);
+                            break;
                     }
                 })
                 .DisposeWith(disposables);
@@ -690,6 +790,75 @@ public partial class AddServerWindow
                 cmbWarpMode30.ItemsSource = Global.WarpModes;
                 cmbWarpNoiseMode30.ItemsSource = Global.WarpNoiseModes;
                 cmbWarpVhttp30.ItemsSource = Global.WarpVhttpModes;
+                break;
+
+            case EConfigType.AmneziaWG:
+                gridAmneziaWg.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                break;
+
+            case EConfigType.OpenVPN:
+                gridOpenVpn.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                cmbOvpnNetwork32.ItemsSource = Global.OpenVpnNetworks;
+                break;
+
+            case EConfigType.OpenConnect:
+                gridOpenConnect.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                cmbOcFlavor33.ItemsSource = Global.OpenConnectFlavors;
+                break;
+
+            case EConfigType.IKEv2:
+                gridIkev2.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                cmbIkeTransport34.ItemsSource = Global.Ikev2Transports;
+                break;
+
+            case EConfigType.SSTP:
+                gridSstp.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                break;
+
+            case EConfigType.Tailscale:
+                gridTailscale.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridTlsMore.Visibility = Visibility.Collapsed;
+                gridRealityMore.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
+                gridFinalmask.Visibility = Visibility.Collapsed;
                 break;
         }
 

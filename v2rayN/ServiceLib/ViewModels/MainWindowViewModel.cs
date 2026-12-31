@@ -49,6 +49,12 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> AddPsiphonServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddTorServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddWarpServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddAmneziaWgServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddOpenVpnServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddOpenConnectServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddIkev2ServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddSstpServerCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddTailscaleServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddMasqueServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddCustomOutboundServerCmd { get; }
@@ -222,6 +228,30 @@ public partial class MainWindowViewModel : MyReactiveObject
         AddWarpServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AddServerAsync(EConfigType.WARP);
+        });
+        AddAmneziaWgServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.AmneziaWG);
+        });
+        AddOpenVpnServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.OpenVPN);
+        });
+        AddOpenConnectServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.OpenConnect);
+        });
+        AddIkev2ServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.IKEv2);
+        });
+        AddSstpServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.SSTP);
+        });
+        AddTailscaleServerCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AddServerAsync(EConfigType.Tailscale);
         });
         AddMasqueServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {

@@ -68,6 +68,12 @@
                         <MenuItem x:Name="menuAddPsiphonServer" Header="{x:Static resx:ResUI.menuAddPsiphonServer}" />
                         <MenuItem x:Name="menuAddTorServer" Header="{x:Static resx:ResUI.menuAddTorServer}" />
                         <MenuItem x:Name="menuAddWarpServer" Header="{x:Static resx:ResUI.menuAddWarpServer}" />
+                        <MenuItem x:Name="menuAddAmneziaWgServer" Header="{x:Static resx:ResUI.menuAddAmneziaWgServer}" />
+                        <MenuItem x:Name="menuAddOpenVpnServer" Header="{x:Static resx:ResUI.menuAddOpenVpnServer}" />
+                        <MenuItem x:Name="menuAddOpenConnectServer" Header="{x:Static resx:ResUI.menuAddOpenConnectServer}" />
+                        <MenuItem x:Name="menuAddIkev2Server" Header="{x:Static resx:ResUI.menuAddIkev2Server}" />
+                        <MenuItem x:Name="menuAddSstpServer" Header="{x:Static resx:ResUI.menuAddSstpServer}" />
+                        <MenuItem x:Name="menuAddTailscaleServer" Header="{x:Static resx:ResUI.menuAddTailscaleServer}" />
                     </MenuItem>
 
                     <MenuItem Header="{x:Static resx:ResUI.menuSubscription}">

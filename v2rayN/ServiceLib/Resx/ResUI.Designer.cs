@@ -1635,6 +1635,68 @@ namespace ServiceLib.Resx {
             }
         }
 
+        public static string menuAddAmneziaWgServer => ResourceManager.GetString("menuAddAmneziaWgServer", resourceCulture);
+        public static string menuAddOpenVpnServer => ResourceManager.GetString("menuAddOpenVpnServer", resourceCulture);
+        public static string menuAddOpenConnectServer => ResourceManager.GetString("menuAddOpenConnectServer", resourceCulture);
+        public static string menuAddIkev2Server => ResourceManager.GetString("menuAddIkev2Server", resourceCulture);
+        public static string menuAddSstpServer => ResourceManager.GetString("menuAddSstpServer", resourceCulture);
+        public static string menuAddTailscaleServer => ResourceManager.GetString("menuAddTailscaleServer", resourceCulture);
+        public static string TbVpnUsername => ResourceManager.GetString("TbVpnUsername", resourceCulture);
+        public static string TbVpnPassword => ResourceManager.GetString("TbVpnPassword", resourceCulture);
+        public static string TbVpnCa => ResourceManager.GetString("TbVpnCa", resourceCulture);
+        public static string TbVpnCert => ResourceManager.GetString("TbVpnCert", resourceCulture);
+        public static string TbVpnKey => ResourceManager.GetString("TbVpnKey", resourceCulture);
+        public static string TbAwgPrivateKey => ResourceManager.GetString("TbAwgPrivateKey", resourceCulture);
+        public static string TbAwgInterfaceAddress => ResourceManager.GetString("TbAwgInterfaceAddress", resourceCulture);
+        public static string TbAwgAllowedIps => ResourceManager.GetString("TbAwgAllowedIps", resourceCulture);
+        public static string TbAwgReserved => ResourceManager.GetString("TbAwgReserved", resourceCulture);
+        public static string TbAwgDns => ResourceManager.GetString("TbAwgDns", resourceCulture);
+        public static string TbAwgKeepalive => ResourceManager.GetString("TbAwgKeepalive", resourceCulture);
+        public static string TbAwgJc => ResourceManager.GetString("TbAwgJc", resourceCulture);
+        public static string TbAwgJmin => ResourceManager.GetString("TbAwgJmin", resourceCulture);
+        public static string TbAwgJmax => ResourceManager.GetString("TbAwgJmax", resourceCulture);
+        public static string TbAwgS1 => ResourceManager.GetString("TbAwgS1", resourceCulture);
+        public static string TbAwgS2 => ResourceManager.GetString("TbAwgS2", resourceCulture);
+        public static string TbAwgS3 => ResourceManager.GetString("TbAwgS3", resourceCulture);
+        public static string TbAwgS4 => ResourceManager.GetString("TbAwgS4", resourceCulture);
+        public static string TbAwgH1 => ResourceManager.GetString("TbAwgH1", resourceCulture);
+        public static string TbAwgH2 => ResourceManager.GetString("TbAwgH2", resourceCulture);
+        public static string TbAwgH3 => ResourceManager.GetString("TbAwgH3", resourceCulture);
+        public static string TbAwgH4 => ResourceManager.GetString("TbAwgH4", resourceCulture);
+        public static string TbAwgI1 => ResourceManager.GetString("TbAwgI1", resourceCulture);
+        public static string TbOvpnServers => ResourceManager.GetString("TbOvpnServers", resourceCulture);
+        public static string TbOvpnCipher => ResourceManager.GetString("TbOvpnCipher", resourceCulture);
+        public static string TbOvpnDataCiphers => ResourceManager.GetString("TbOvpnDataCiphers", resourceCulture);
+        public static string TbOvpnAuth => ResourceManager.GetString("TbOvpnAuth", resourceCulture);
+        public static string TbOvpnTlsAuthKey => ResourceManager.GetString("TbOvpnTlsAuthKey", resourceCulture);
+        public static string TbOvpnTlsCryptKey => ResourceManager.GetString("TbOvpnTlsCryptKey", resourceCulture);
+        public static string TbOvpnKeyDirection => ResourceManager.GetString("TbOvpnKeyDirection", resourceCulture);
+        public static string TbOcFlavor => ResourceManager.GetString("TbOcFlavor", resourceCulture);
+        public static string TbOcAuthGroup => ResourceManager.GetString("TbOcAuthGroup", resourceCulture);
+        public static string TbOcCookie => ResourceManager.GetString("TbOcCookie", resourceCulture);
+        public static string TbOcCamouflageSecret => ResourceManager.GetString("TbOcCamouflageSecret", resourceCulture);
+        public static string TbOcNoUdp => ResourceManager.GetString("TbOcNoUdp", resourceCulture);
+        public static string TbOcPin => ResourceManager.GetString("TbOcPin", resourceCulture);
+        public static string TbOcBaseMtu => ResourceManager.GetString("TbOcBaseMtu", resourceCulture);
+        public static string TbOcTotpSecret => ResourceManager.GetString("TbOcTotpSecret", resourceCulture);
+        public static string TbIkeLocalId => ResourceManager.GetString("TbIkeLocalId", resourceCulture);
+        public static string TbIkeRemoteId => ResourceManager.GetString("TbIkeRemoteId", resourceCulture);
+        public static string TbIkeTransport => ResourceManager.GetString("TbIkeTransport", resourceCulture);
+        public static string TbSstpAuthMethods => ResourceManager.GetString("TbSstpAuthMethods", resourceCulture);
+        public static string TbSstpMppe => ResourceManager.GetString("TbSstpMppe", resourceCulture);
+        public static string TbSstpHost => ResourceManager.GetString("TbSstpHost", resourceCulture);
+        public static string TbSstpIdentity => ResourceManager.GetString("TbSstpIdentity", resourceCulture);
+        public static string TbTsAuthKey => ResourceManager.GetString("TbTsAuthKey", resourceCulture);
+        public static string TbTsControlUrl => ResourceManager.GetString("TbTsControlUrl", resourceCulture);
+        public static string TbTsHostname => ResourceManager.GetString("TbTsHostname", resourceCulture);
+        public static string TbTsExitNode => ResourceManager.GetString("TbTsExitNode", resourceCulture);
+        public static string TbTsExitNodeAllowLan => ResourceManager.GetString("TbTsExitNodeAllowLan", resourceCulture);
+        public static string TbTsAcceptRoutes => ResourceManager.GetString("TbTsAcceptRoutes", resourceCulture);
+        public static string TbTsEphemeral => ResourceManager.GetString("TbTsEphemeral", resourceCulture);
+        public static string TbTsAdvertiseRoutes => ResourceManager.GetString("TbTsAdvertiseRoutes", resourceCulture);
+        public static string TbTsAdvertiseTags => ResourceManager.GetString("TbTsAdvertiseTags", resourceCulture);
+        public static string TbTsAdvertiseExitNode => ResourceManager.GetString("TbTsAdvertiseExitNode", resourceCulture);
+
         /// <summary>
         ///   查找类似 Add [NaïveProxy] 的本地化字符串。
         /// </summary>
