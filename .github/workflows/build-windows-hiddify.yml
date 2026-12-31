@@ -14,7 +14,7 @@ permissions:
 
 env:
   # hiddify-sing-box (sing-box fork) source revision bundled as the sing-box core.
-  HIDDIFY_SING_BOX_REF: fabfa4d37db2e5ff9075c3e7ba4f435263ea7ce9
+  HIDDIFY_SING_BOX_REF: e068b20ba5f205609f4b4bb521c32d073b482098
   SING_BOX_VERSION: 1.15.0
   # Upstream default tags (release/DEFAULT_BUILD_TAGS*) plus the extra protocol
   # tags. with_naive_outbound/with_purego keep the existing naive profiles working.
@@ -144,6 +144,9 @@ jobs:
           EOF
           cat > check/juicity.json <<'EOF'
           {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"juicity","tag":"proxy","server":"127.0.0.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","password":"pass","congestion_control":"bbr","tls":{"enabled":true,"server_name":"example.com","insecure":true,"alpn":["h3"]}},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
+          EOF
+          cat > check/gooserelay.json <<'EOF'
+          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"gooserelay","tag":"proxy","script_keys":["deploymentid"],"tunnel_key":"0000000000000000000000000000000000000000000000000000000000000000","google_host":"216.239.38.120:443","sni":["www.google.com"]},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
           EOF
           cat > check/regression.json <<'EOF'
           {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"vless","tag":"proxy","server":"127.0.0.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","packet_encoding":"xudp","tls":{"enabled":true,"server_name":"example.com","insecure":true}},{"type":"tuic","tag":"tuic-out","server":"127.0.0.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","password":"pass","congestion_control":"bbr","tls":{"enabled":true,"server_name":"example.com","insecure":true,"alpn":["h3"]}},{"type":"anytls","tag":"anytls-out","server":"127.0.0.1","server_port":443,"password":"pass","tls":{"enabled":true,"server_name":"example.com","insecure":true}},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
