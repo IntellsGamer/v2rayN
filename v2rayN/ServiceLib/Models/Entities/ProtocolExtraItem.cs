@@ -93,13 +93,6 @@ public record ProtocolExtraItem
     public string? ShadowTlsInnerMethod { get; init; }
     public string? ShadowTlsInnerPassword { get; init; }
 
-    // shadowsocksr
-    public string? SsrMethod { get; init; }
-    public string? SsrProtocol { get; init; }
-    public string? SsrProtocolParam { get; init; }
-    public string? SsrObfs { get; init; }
-    public string? SsrObfsParam { get; init; }
-
     // dns tunnels (dnstt/masterdns/soar); the profile address is the tunnel
     // domain (masterdns: comma-joined domains) and the password field holds
     // the server key (dnstt pubkey, masterdns key, soar public key).

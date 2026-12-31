@@ -298,69 +298,6 @@ public class HiddifyFmtTests
     }
 
     [Test]
-    public async Task ResolveConfig_ShadowsocksR_ShouldReadStandardLink()
-    {
-        // ssr.example:8388:auth_aes128_md5:aes-256-cfb:tls1.2_ticket_auth:
-        // base64url(ssr-pass)/?obfsparam=base64url(cdn.example)
-        // &protoparam=base64url(12345:abc)&remarks=base64url(ssr demo)
-        // &group=base64url(group1), the whole payload base64url-encoded.
-        var resolved = FmtHandler.ResolveConfig(
-            "ssr://c3NyLmV4YW1wbGU6ODM4ODphdXRoX2FlczEyOF9tZDU6YWVzLTI1Ni1jZmI6dGxzMS4yX3RpY2tldF9hdXRoOmMzTnlMWEJoYzNNLz9vYmZzcGFyYW09WTJSdUxtVjRZVzF3YkdVJnByb3RvcGFyYW09TVRJek5EVTZZV0pqJnJlbWFya3M9YzNOeUlHUmxiVzgmZ3JvdXA9WjNKdmRYQXg",
-            out var msg);
-
-        await resolved.Should().NotBeNull().Because($"msg: {msg}");
-        await resolved!.ConfigType.Should().BeEqualTo(EConfigType.ShadowsocksR);
-        await resolved.Address.Should().BeEqualTo("ssr.example");
-        await resolved.Port.Should().BeEqualTo(8388);
-        await resolved.Password.Should().BeEqualTo("ssr-pass");
-        await resolved.Remarks.Should().BeEqualTo("ssr demo");
-        var extra = resolved.GetProtocolExtra();
-        await extra.SsrMethod.Should().BeEqualTo("aes-256-cfb");
-        await extra.SsrProtocol.Should().BeEqualTo("auth_aes128_md5");
-        await extra.SsrProtocolParam.Should().BeEqualTo("12345:abc");
-        await extra.SsrObfs.Should().BeEqualTo("tls1.2_ticket_auth");
-        await extra.SsrObfsParam.Should().BeEqualTo("cdn.example");
-        await resolved.IsValid().Should().BeTrue();
-    }
-
-    [Test]
-    public async Task ShadowsocksRShareUri_ShouldRoundTrip()
-    {
-        var source = new ProfileItem
-        {
-            ConfigType = EConfigType.ShadowsocksR,
-            Remarks = "ssr demo",
-            Address = "ssr.example",
-            Port = 8388,
-            Password = "ssr-pass",
-        };
-        source.SetProtocolExtra(new ProtocolExtraItem
-        {
-            SsrMethod = "aes-256-cfb",
-            SsrProtocol = "auth_aes128_md5",
-            SsrProtocolParam = "12345:abc",
-            SsrObfs = "tls1.2_ticket_auth",
-            SsrObfsParam = "cdn.example",
-        });
-
-        var uri = FmtHandler.GetShareUri(source);
-        await uri!.StartsWith("ssr://").Should().BeTrue();
-        var resolved = FmtHandler.ResolveConfig(uri, out var msg);
-
-        await resolved.Should().NotBeNull().Because($"uri: {uri}, msg: {msg}");
-        await resolved!.Address.Should().BeEqualTo("ssr.example");
-        await resolved.Port.Should().BeEqualTo(8388);
-        await resolved.Password.Should().BeEqualTo("ssr-pass");
-        await resolved.Remarks.Should().BeEqualTo("ssr demo");
-        var extra = resolved.GetProtocolExtra();
-        await extra.SsrMethod.Should().BeEqualTo("aes-256-cfb");
-        await extra.SsrProtocol.Should().BeEqualTo("auth_aes128_md5");
-        await extra.SsrProtocolParam.Should().BeEqualTo("12345:abc");
-        await extra.SsrObfs.Should().BeEqualTo("tls1.2_ticket_auth");
-        await extra.SsrObfsParam.Should().BeEqualTo("cdn.example");
-    }
-
-    [Test]
     [Arguments("dnstt://t.example.com?pubkey=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&resolver=8.8.8.8,1.1.1.1&record-type=txt&utls=Chrome&mtu=512&rps=50&dnstt-compat=1&socks-user=socks-user&socks-password=socks-pass#dnstt demo")]
     [Arguments("dnstt://0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef@t.example.com?resolvers=8.8.8.8,1.1.1.1&record_type=txt&utls=Chrome&mtu=512&rps=50&compat=1&user=socks-user&socks_password=socks-pass#dnstt demo")]
     public async Task ResolveConfig_Dnstt_ShouldReadLinkForms(string shareUri)

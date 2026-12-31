@@ -325,32 +325,6 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     }
 
     [Test]
-    public async Task Generate_ShadowsocksR_ShouldEmitProtocolAndObfsFields()
-    {
-        var node = CreateNode(EConfigType.ShadowsocksR);
-        node.StreamSecurity = Global.StreamSecurity;
-        node.SetProtocolExtra(new ProtocolExtraItem
-        {
-            SsrMethod = "aes-256-cfb",
-            SsrProtocol = "auth_aes128_md5",
-            SsrProtocolParam = "12345:abc",
-            SsrObfs = "tls1.2_ticket_auth",
-            SsrObfsParam = "cdn.example",
-        });
-
-        var outbound = GenerateProxyOutbound(node);
-
-        await outbound["type"]!.GetValue<string>().Should().BeEqualTo("shadowsocksr");
-        await outbound["method"]!.GetValue<string>().Should().BeEqualTo("aes-256-cfb");
-        await outbound["password"]!.GetValue<string>().Should().BeEqualTo("pass");
-        await outbound["protocol"]!.GetValue<string>().Should().BeEqualTo("auth_aes128_md5");
-        await outbound["protocol_param"]!.GetValue<string>().Should().BeEqualTo("12345:abc");
-        await outbound["obfs"]!.GetValue<string>().Should().BeEqualTo("tls1.2_ticket_auth");
-        await outbound["obfs_param"]!.GetValue<string>().Should().BeEqualTo("cdn.example");
-        await (outbound["tls"] == null).Should().BeTrue();
-    }
-
-    [Test]
     public async Task Generate_Dnstt_ShouldEmitSocksOutboundDetouringThroughTunnel()
     {
         var node = CreateNode(EConfigType.DNSTT);
@@ -1009,7 +983,6 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
     [Arguments(EConfigType.Mieru)]
     [Arguments(EConfigType.GooseRelay)]
     [Arguments(EConfigType.ShadowTLS)]
-    [Arguments(EConfigType.ShadowsocksR)]
     [Arguments(EConfigType.DNSTT)]
     [Arguments(EConfigType.MasterDNS)]
     [Arguments(EConfigType.Soar)]
@@ -1045,9 +1018,6 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
             ShadowTlsVersion = 3,
             ShadowTlsInnerMethod = "2022-blake3-aes-128-gcm",
             ShadowTlsInnerPassword = "inner-pass",
-            SsrMethod = "aes-256-cfb",
-            SsrProtocol = "origin",
-            SsrObfs = "plain",
             DnsResolvers = "8.8.8.8",
             MasterDnsEncryption = "xor",
             MasterDnsMode = "socks5",

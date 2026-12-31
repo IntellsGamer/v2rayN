@@ -1938,9 +1938,6 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuAddShadowTlsServer" xml:space="preserve">
     <value>Add [ShadowTLS]</value>
   </data>
-  <data name="menuAddShadowsocksRServer" xml:space="preserve">
-    <value>Add [ShadowsocksR]</value>
-  </data>
   <data name="menuAddDnsttServer" xml:space="preserve">
     <value>Add [DNSTT]</value>
   </data>
@@ -2033,21 +2030,6 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="TbShadowTlsInnerPassword" xml:space="preserve">
     <value>Inner Shadowsocks Password</value>
-  </data>
-  <data name="TbSsrMethod" xml:space="preserve">
-    <value>Method</value>
-  </data>
-  <data name="TbSsrProtocol" xml:space="preserve">
-    <value>Protocol</value>
-  </data>
-  <data name="TbSsrProtocolParam" xml:space="preserve">
-    <value>Protocol Param</value>
-  </data>
-  <data name="TbSsrObfs" xml:space="preserve">
-    <value>Obfs</value>
-  </data>
-  <data name="TbSsrObfsParam" xml:space="preserve">
-    <value>Obfs Param</value>
   </data>
   <data name="TbDnsResolvers" xml:space="preserve">
     <value>Resolvers (comma separated, auto = discovery)</value>

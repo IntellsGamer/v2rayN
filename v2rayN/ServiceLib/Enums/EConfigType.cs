@@ -25,7 +25,7 @@ public enum EConfigType
     Juicity = 21,
     GooseRelay = 22,
     ShadowTLS = 23,
-    ShadowsocksR = 24,
+    // 24 was ShadowsocksR; the core removed the protocol, value stays unused.
     DNSTT = 25,
     MasterDNS = 26,
     Soar = 27,

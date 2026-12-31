@@ -151,9 +151,6 @@ jobs:
           cat > check/shadowtls.json <<'EOF'
           {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"shadowsocks","tag":"proxy","server":"127.0.0.1","server_port":443,"method":"2022-blake3-aes-128-gcm","password":"MDEyMzQ1Njc4OWFiY2RlZg==","detour":"shadowtls-proxy"},{"type":"shadowtls","tag":"shadowtls-proxy","server":"127.0.0.1","server_port":443,"version":3,"password":"pass","tls":{"enabled":true,"server_name":"example.com","insecure":true,"utls":{"enabled":true,"fingerprint":"chrome"}}},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
           EOF
-          cat > check/shadowsocksr.json <<'EOF'
-          {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"shadowsocksr","tag":"proxy","server":"127.0.0.1","server_port":443,"method":"aes-256-cfb","password":"pass","protocol":"auth_aes128_md5","protocol_param":"12345:abc","obfs":"tls1.2_ticket_auth","obfs_param":"example.com"},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
-          EOF
           cat > check/dnstt.json <<'EOF'
           {"log":{"level":"warn"},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":2080}],"outbounds":[{"type":"socks","tag":"proxy","server":"127.0.0.1","server_port":1080,"version":"5","detour":"dnstt-proxy"},{"type":"dnstt","tag":"dnstt-proxy","domain":"t.example.com","pubkey":"0000000000000000000000000000000000000000000000000000000000000000","resolvers":["8.8.8.8"]},{"type":"direct","tag":"direct"}],"route":{"final":"proxy"}}
           EOF
@@ -309,7 +306,7 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Windows x64 package with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity, GooseRelay, ShadowTLS, ShadowsocksR, DNSTT, MasterDNS, Soar, Psiphon, Tor, WARP, AmneziaWG, OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale, Bond, Call). Same layout and naming as upstream; replace the program files and keep existing configs."
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Windows x64 package with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity, GooseRelay, ShadowTLS, DNSTT, MasterDNS, Soar, Psiphon, Tor, WARP, AmneziaWG, OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale, Bond, Call). Same layout and naming as upstream; replace the program files and keep existing configs."
           fi
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             v2rayN-windows-64.zip "sing-box-${SING_BOX_VERSION}-windows-amd64.zip"
@@ -426,6 +423,6 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Packages with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity, GooseRelay, ShadowTLS, ShadowsocksR, DNSTT, MasterDNS, Soar, Psiphon, Tor, WARP, AmneziaWG, OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale, Bond, Call). Same layout and naming as upstream; replace the program files and keep existing configs." || true
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Packages with the Hiddify sing-box core (extra protocols: Snell, Mieru, Sudoku, TrustTunnel, SSH, ShadowQUIC, Juicity, GooseRelay, ShadowTLS, DNSTT, MasterDNS, Soar, Psiphon, Tor, WARP, AmneziaWG, OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale, Bond, Call). Same layout and naming as upstream; replace the program files and keep existing configs." || true
           fi
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber "v2rayN-${PKG}.zip"

@@ -218,15 +218,6 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
                             this.Bind(ViewModel, vm => vm.ShadowTlsInnerPassword, v => v.txtShadowTlsInnerPassword23.Text).DisposeWith(currentTypeDisposables);
                             break;
 
-                        case EConfigType.ShadowsocksR:
-                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrMethod, v => v.cmbSsrMethod24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrProtocol, v => v.cmbSsrProtocol24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrProtocolParam, v => v.txtSsrProtocolParam24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrObfs, v => v.cmbSsrObfs24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrObfsParam, v => v.txtSsrObfsParam24.Text).DisposeWith(currentTypeDisposables);
-                            break;
-
                         case EConfigType.DNSTT:
                             this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId25.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.DnsResolvers, v => v.txtDnsResolvers25.Text).DisposeWith(currentTypeDisposables);
@@ -712,21 +703,6 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
 
                 cmbShadowTlsVersion23.ItemsSource = Global.ShadowTlsVersions.Select(v => v.ToString()).ToList();
                 cmbShadowTlsInnerMethod23.ItemsSource = Global.SsSecuritiesInSingbox;
-                break;
-
-            case EConfigType.ShadowsocksR:
-                gridShadowsocksR.IsVisible = true;
-                sepa2.IsVisible = false;
-                gridTransport.IsVisible = false;
-                gridTls.IsVisible = false;
-                gridTlsMore.IsVisible = false;
-                gridRealityMore.IsVisible = false;
-                cmbCoreType.IsEnabled = false;
-                gridFinalmask.IsVisible = false;
-
-                cmbSsrMethod24.ItemsSource = Global.SsrMethods;
-                cmbSsrProtocol24.ItemsSource = Global.SsrProtocols;
-                cmbSsrObfs24.ItemsSource = Global.SsrObfsModes;
                 break;
 
             case EConfigType.DNSTT:

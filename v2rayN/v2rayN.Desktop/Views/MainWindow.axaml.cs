@@ -63,7 +63,6 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
             this.BindCommand(ViewModel, vm => vm.AddJuicityServerCmd, v => v.menuAddJuicityServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddGooseRelayServerCmd, v => v.menuAddGooseRelayServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddShadowTlsServerCmd, v => v.menuAddShadowTlsServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddShadowsocksRServerCmd, v => v.menuAddShadowsocksRServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddDnsttServerCmd, v => v.menuAddDnsttServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddMasterDnsServerCmd, v => v.menuAddMasterDnsServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddSoarServerCmd, v => v.menuAddSoarServer).DisposeWith(disposables);

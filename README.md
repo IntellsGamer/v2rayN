@@ -36,7 +36,6 @@ config and profile storage. Extract a release over an existing v2rayN install
 | Juicity | `juicity://` | Congestion control, pinned certificate chain hash |
 | GooseRelay | `gooserelay://` | Google Apps Script relay, script keys, SNI list, optional Google front address |
 | ShadowTLS | `shadowtls://` | Version 1-3, handshake SNI/fingerprint, inner Shadowsocks method and password |
-| ShadowsocksR | `ssr://` | Method, protocol and obfs with their params, standard base64url link |
 | DNSTT | `dnstt://` / `dnst://` | DNS tunnel, server public key, resolver list, record type, uTLS fingerprint |
 | MasterDNS | `masterdns://` / `dnst://` | DNS tunnel, encryption method and key, resolver balancing, socks5/tcp mode |
 | Soar | `soar://` | DNS tunnel, server public key, resolver discovery, DNS-over-TCP mode |
@@ -59,9 +58,7 @@ is an inner `shadowsocks` outbound detouring through a `shadowtls`
 outbound. There is no standard ShadowTLS share link, so this client reads
 and writes `shadowtls://<shadowtls-password>@host:port?version=3&sni=example.com&inner-method=2022-blake3-aes-128-gcm&inner-password=<inner-password>#name`
 (on import, `method`/`ss-password` aliases and an `inner=<ss:// link>`
-parameter are also accepted). ShadowsocksR links use the standard
-`ssr://base64url(host:port:protocol:method:obfs:base64url(password)/?obfsparam=…&protoparam=…&remarks=…)`
-form.
+parameter are also accepted).
 
 DNSTT, MasterDNS and Soar are DNS tunnels: the profile address is the
 tunnel domain, and a comma-separated resolver list (or `auto` for resolver
@@ -170,7 +167,7 @@ proxy; choose a normal profile whenever one works.
 Every added protocol works everywhere the built-in ones do:
 
 - **Configuration menu**: Add Snell / Mieru / Sudoku / TrustTunnel / SSH /
-  ShadowQUIC / Juicity / GooseRelay / ShadowTLS / ShadowsocksR / DNSTT /
+  ShadowQUIC / Juicity / GooseRelay / ShadowTLS / DNSTT /
   MasterDNS / Soar / Psiphon / Tor / WARP / AmneziaWG / OpenVPN /
   OpenConnect / IKEv2 / SSTP / Tailscale / Bond / Call entries with
   full editor fields

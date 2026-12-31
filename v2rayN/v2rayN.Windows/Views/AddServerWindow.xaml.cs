@@ -217,15 +217,6 @@ public partial class AddServerWindow
                             this.Bind(ViewModel, vm => vm.ShadowTlsInnerPassword, v => v.txtShadowTlsInnerPassword23.Text).DisposeWith(currentTypeDisposables);
                             break;
 
-                        case EConfigType.ShadowsocksR:
-                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrMethod, v => v.cmbSsrMethod24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrProtocol, v => v.cmbSsrProtocol24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrProtocolParam, v => v.txtSsrProtocolParam24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrObfs, v => v.cmbSsrObfs24.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.SsrObfsParam, v => v.txtSsrObfsParam24.Text).DisposeWith(currentTypeDisposables);
-                            break;
-
                         case EConfigType.DNSTT:
                             this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId25.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.DnsResolvers, v => v.txtDnsResolvers25.Text).DisposeWith(currentTypeDisposables);
@@ -713,21 +704,6 @@ public partial class AddServerWindow
 
                 cmbShadowTlsVersion23.ItemsSource = Global.ShadowTlsVersions.Select(v => v.ToString()).ToList();
                 cmbShadowTlsInnerMethod23.ItemsSource = Global.SsSecuritiesInSingbox;
-                break;
-
-            case EConfigType.ShadowsocksR:
-                gridShadowsocksR.Visibility = Visibility.Visible;
-                sepa2.Visibility = Visibility.Collapsed;
-                gridTransport.Visibility = Visibility.Collapsed;
-                gridTls.Visibility = Visibility.Collapsed;
-                gridTlsMore.Visibility = Visibility.Collapsed;
-                gridRealityMore.Visibility = Visibility.Collapsed;
-                cmbCoreType.IsEnabled = false;
-                gridFinalmask.Visibility = Visibility.Collapsed;
-
-                cmbSsrMethod24.ItemsSource = Global.SsrMethods;
-                cmbSsrProtocol24.ItemsSource = Global.SsrProtocols;
-                cmbSsrObfs24.ItemsSource = Global.SsrObfsModes;
                 break;
 
             case EConfigType.DNSTT:

@@ -81,7 +81,6 @@ public static class ConfigDbHandler
             EConfigType.Juicity => await AddJuicityServer(item),
             EConfigType.GooseRelay => await AddGooseRelayServer(item),
             EConfigType.ShadowTLS => await AddShadowTlsServer(item),
-            EConfigType.ShadowsocksR => await AddShadowsocksRServer(item),
             EConfigType.DNSTT => await AddDnsttServer(item),
             EConfigType.MasterDNS => await AddMasterDnsServer(item),
             EConfigType.Soar => await AddSoarServer(item),
@@ -1113,42 +1112,6 @@ public static class ConfigDbHandler
         });
 
         if (profileItem.Password.IsNullOrEmpty() || innerPassword.IsNullOrEmpty())
-        {
-            return -1;
-        }
-        await AddServerCommon(profileItem, toFile);
-        return 0;
-    }
-
-    /// <summary>
-    /// Add or edit a ShadowsocksR server. Method, protocol and obfs values
-    /// are kept as given; only the defaults for empty protocol and obfs
-    /// are filled in.
-    /// </summary>
-    public static async Task<int> AddShadowsocksRServer(ProfileItem profileItem, bool toFile = true)
-    {
-        profileItem.ConfigType = EConfigType.ShadowsocksR;
-        profileItem.CoreType = ECoreType.sing_box;
-
-        profileItem.Address = profileItem.Address.TrimEx();
-        profileItem.Username = string.Empty;
-        profileItem.Password = profileItem.Password.TrimEx();
-        profileItem.Network = string.Empty;
-        profileItem.StreamSecurity = string.Empty;
-        profileItem.Sni = string.Empty;
-
-        var protocolExtra = profileItem.GetProtocolExtra();
-        var method = protocolExtra.SsrMethod?.TrimEx().NullIfEmpty();
-        profileItem.SetProtocolExtra(protocolExtra with
-        {
-            SsrMethod = method,
-            SsrProtocol = protocolExtra.SsrProtocol?.TrimEx().NullIfEmpty() ?? "origin",
-            SsrProtocolParam = protocolExtra.SsrProtocolParam?.TrimEx().NullIfEmpty(),
-            SsrObfs = protocolExtra.SsrObfs?.TrimEx().NullIfEmpty() ?? "plain",
-            SsrObfsParam = protocolExtra.SsrObfsParam?.TrimEx().NullIfEmpty(),
-        });
-
-        if (profileItem.Password.IsNullOrEmpty() || method.IsNullOrEmpty())
         {
             return -1;
         }
@@ -2472,7 +2435,6 @@ public static class ConfigDbHandler
                 EConfigType.Juicity => await AddJuicityServer(profileItem, false),
                 EConfigType.GooseRelay => await AddGooseRelayServer(profileItem, false),
                 EConfigType.ShadowTLS => await AddShadowTlsServer(profileItem, false),
-                EConfigType.ShadowsocksR => await AddShadowsocksRServer(profileItem, false),
                 EConfigType.DNSTT => await AddDnsttServer(profileItem, false),
                 EConfigType.MasterDNS => await AddMasterDnsServer(profileItem, false),
                 EConfigType.Soar => await AddSoarServer(profileItem, false),
@@ -2885,7 +2847,6 @@ public static class ConfigDbHandler
                     EConfigType.Juicity => await AddJuicityServer(profileItem, false),
                     EConfigType.GooseRelay => await AddGooseRelayServer(profileItem, false),
                     EConfigType.ShadowTLS => await AddShadowTlsServer(profileItem, false),
-                    EConfigType.ShadowsocksR => await AddShadowsocksRServer(profileItem, false),
                     EConfigType.DNSTT => await AddDnsttServer(profileItem, false),
                     EConfigType.MasterDNS => await AddMasterDnsServer(profileItem, false),
                     EConfigType.Soar => await AddSoarServer(profileItem, false),

@@ -200,14 +200,6 @@ public class ProfileItem
 
                 break;
 
-            case EConfigType.ShadowsocksR:
-                if (Password.IsNullOrEmpty() || GetProtocolExtra().SsrMethod.IsNullOrEmpty())
-                {
-                    return false;
-                }
-
-                break;
-
             case EConfigType.AmneziaWG:
                 // The password is the private key; the peer public key
                 // and the tunnel interface address are required too.

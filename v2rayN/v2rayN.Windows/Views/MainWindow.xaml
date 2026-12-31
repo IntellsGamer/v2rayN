@@ -174,10 +174,6 @@
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddShadowTlsServer}" />
                                 <MenuItem
-                                    x:Name="menuAddShadowsocksRServer"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuAddShadowsocksRServer}" />
-                                <MenuItem
                                     x:Name="menuAddDnsttServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddDnsttServer}" />

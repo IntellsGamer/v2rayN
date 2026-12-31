@@ -563,16 +563,6 @@ public partial class CoreConfigSingboxService
                         outbound.password = protocolExtra.ShadowTlsInnerPassword;
                         break;
                     }
-                case EConfigType.ShadowsocksR:
-                    {
-                        outbound.method = protocolExtra.SsrMethod.NullIfEmpty();
-                        outbound.password = _node.Password;
-                        outbound.protocol = protocolExtra.SsrProtocol.NullIfEmpty() ?? "origin";
-                        outbound.protocol_param = protocolExtra.SsrProtocolParam.NullIfEmpty();
-                        outbound.obfs = JsonValue.Create(protocolExtra.SsrObfs.NullIfEmpty() ?? "plain");
-                        outbound.obfs_param = protocolExtra.SsrObfsParam.NullIfEmpty();
-                        break;
-                    }
                 case EConfigType.DNSTT:
                 case EConfigType.MasterDNS when protocolExtra.MasterDnsMode == "tcp":
                     {
@@ -1400,7 +1390,7 @@ public partial class CoreConfigSingboxService
                 && _node.ConfigType is EConfigType.Shadowsocks or EConfigType.SOCKS or EConfigType.WireGuard
                 or EConfigType.Snell or EConfigType.Mieru or EConfigType.Sudoku
                 or EConfigType.SSH or EConfigType.ShadowQUIC or EConfigType.GooseRelay
-                or EConfigType.ShadowTLS or EConfigType.ShadowsocksR
+                or EConfigType.ShadowTLS
                 or EConfigType.DNSTT or EConfigType.MasterDNS or EConfigType.Soar
                 or EConfigType.Psiphon or EConfigType.Tor or EConfigType.WARP
                 or EConfigType.AmneziaWG or EConfigType.OpenVPN or EConfigType.OpenConnect

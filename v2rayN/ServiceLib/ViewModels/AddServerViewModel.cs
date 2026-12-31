@@ -154,21 +154,6 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial string ShadowTlsInnerPassword { get; set; }
 
     [Reactive]
-    public partial string SsrMethod { get; set; }
-
-    [Reactive]
-    public partial string SsrProtocol { get; set; }
-
-    [Reactive]
-    public partial string SsrProtocolParam { get; set; }
-
-    [Reactive]
-    public partial string SsrObfs { get; set; }
-
-    [Reactive]
-    public partial string SsrObfsParam { get; set; }
-
-    [Reactive]
     public partial string DnsResolvers { get; set; }
 
     [Reactive]
@@ -882,11 +867,6 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         ShadowTlsVersion = protocolExtra.ShadowTlsVersion?.ToString() ?? string.Empty;
         ShadowTlsInnerMethod = protocolExtra.ShadowTlsInnerMethod ?? string.Empty;
         ShadowTlsInnerPassword = protocolExtra.ShadowTlsInnerPassword ?? string.Empty;
-        SsrMethod = protocolExtra.SsrMethod ?? string.Empty;
-        SsrProtocol = protocolExtra.SsrProtocol ?? string.Empty;
-        SsrProtocolParam = protocolExtra.SsrProtocolParam ?? string.Empty;
-        SsrObfs = protocolExtra.SsrObfs ?? string.Empty;
-        SsrObfsParam = protocolExtra.SsrObfsParam ?? string.Empty;
         DnsResolvers = protocolExtra.DnsResolvers ?? string.Empty;
         DnsSmartPool = protocolExtra.DnsSmartPool != false;
         DnsSocksPassword = protocolExtra.DnsSocksPassword ?? string.Empty;
@@ -1206,11 +1186,6 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             ShadowTlsVersion = int.TryParse(ShadowTlsVersion, out var shadowTlsVersion) && shadowTlsVersion > 0 ? shadowTlsVersion : null,
             ShadowTlsInnerMethod = ShadowTlsInnerMethod.NullIfEmpty(),
             ShadowTlsInnerPassword = ShadowTlsInnerPassword.NullIfEmpty(),
-            SsrMethod = SsrMethod.NullIfEmpty(),
-            SsrProtocol = SsrProtocol.NullIfEmpty(),
-            SsrProtocolParam = SsrProtocolParam.NullIfEmpty(),
-            SsrObfs = SsrObfs.NullIfEmpty(),
-            SsrObfsParam = SsrObfsParam.NullIfEmpty(),
             DnsResolvers = DnsResolvers.NullIfEmpty(),
             DnsSmartPool = DnsSmartPool ? null : false,
             DnsSocksPassword = DnsSocksPassword.NullIfEmpty(),

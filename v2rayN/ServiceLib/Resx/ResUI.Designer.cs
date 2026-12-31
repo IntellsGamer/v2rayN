@@ -988,15 +988,6 @@ namespace ServiceLib.Resx {
         }
 
         /// <summary>
-        ///   Gets a localized string similar to Add [ShadowsocksR].
-        /// </summary>
-        public static string menuAddShadowsocksRServer {
-            get {
-                return ResourceManager.GetString("menuAddShadowsocksRServer", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Gets a localized string similar to Add [DNSTT].
         /// </summary>
         public static string menuAddDnsttServer {
@@ -1272,51 +1263,6 @@ namespace ServiceLib.Resx {
         public static string TbShadowTlsInnerPassword {
             get {
                 return ResourceManager.GetString("TbShadowTlsInnerPassword", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Gets a localized string similar to Method.
-        /// </summary>
-        public static string TbSsrMethod {
-            get {
-                return ResourceManager.GetString("TbSsrMethod", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Gets a localized string similar to Protocol.
-        /// </summary>
-        public static string TbSsrProtocol {
-            get {
-                return ResourceManager.GetString("TbSsrProtocol", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Gets a localized string similar to Protocol Param.
-        /// </summary>
-        public static string TbSsrProtocolParam {
-            get {
-                return ResourceManager.GetString("TbSsrProtocolParam", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Gets a localized string similar to Obfs.
-        /// </summary>
-        public static string TbSsrObfs {
-            get {
-                return ResourceManager.GetString("TbSsrObfs", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Gets a localized string similar to Obfs Param.
-        /// </summary>
-        public static string TbSsrObfsParam {
-            get {
-                return ResourceManager.GetString("TbSsrObfsParam", resourceCulture);
             }
         }
 
