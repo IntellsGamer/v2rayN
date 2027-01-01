@@ -245,8 +245,8 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
         node.StreamSecurity = Global.StreamSecurity;
         node.SetProtocolExtra(new ProtocolExtraItem
         {
-            GooseScriptKeys = "id1,id2",
-            GooseSni = "www.google.com,mail.google.com",
+            GooseScriptKeys = "id1\nid2; https://script.google.com/macros/s/id3/exec",
+            GooseSni = "www.google.com\nmail.google.com",
         });
 
         var outbound = GenerateProxyOutbound(node);
@@ -255,9 +255,10 @@ public class CoreConfigSingboxHiddifyOutboundTests : CoreConfigSingboxServiceTes
         await outbound["tunnel_key"]!.GetValue<string>().Should().BeEqualTo("tunnelkey");
         await outbound["google_host"]!.GetValue<string>().Should().BeEqualTo("216.239.38.120:443");
         var scriptKeys = (outbound["script_keys"] as JsonArray)!;
-        await scriptKeys.Count.Should().BeEqualTo(2);
+        await scriptKeys.Count.Should().BeEqualTo(3);
         await scriptKeys[0]!.GetValue<string>().Should().BeEqualTo("id1");
         await scriptKeys[1]!.GetValue<string>().Should().BeEqualTo("id2");
+        await scriptKeys[2]!.GetValue<string>().Should().BeEqualTo("id3");
         var sni = (outbound["sni"] as JsonArray)!;
         await sni[0]!.GetValue<string>().Should().BeEqualTo("www.google.com");
         await (outbound["server"] == null).Should().BeTrue();

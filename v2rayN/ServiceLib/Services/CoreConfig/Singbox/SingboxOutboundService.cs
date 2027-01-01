@@ -534,17 +534,13 @@ public partial class CoreConfigSingboxService
                         // optional Google front address goes in google_host.
                         outbound.server = null;
                         outbound.server_port = null;
-                        outbound.script_keys = Utils.String2List(protocolExtra.GooseScriptKeys)
-                            ?.Select(s => s.TrimEx()).Where(s => s.IsNotEmpty()).ToList()
-                            is { Count: > 0 } scriptKeys ? scriptKeys : null;
+                        outbound.script_keys = GooseList(protocolExtra.GooseScriptKeys);
                         outbound.tunnel_key = _node.Password;
                         // google_host is a host:port dial address.
                         outbound.google_host = _node.Address.IsNotEmpty()
                             ? $"{(Utils.IsIpv6(_node.Address) ? $"[{_node.Address}]" : _node.Address)}:{(_node.Port > 0 ? _node.Port : 443)}"
                             : null;
-                        outbound.sni = Utils.String2List(protocolExtra.GooseSni)
-                            ?.Select(s => s.TrimEx()).Where(s => s.IsNotEmpty()).ToList()
-                            is { Count: > 0 } sniList ? sniList : null;
+                        outbound.sni = GooseList(protocolExtra.GooseSni);
                         break;
                     }
                 case EConfigType.ShadowTLS:
@@ -1239,6 +1235,39 @@ public partial class CoreConfigSingboxService
             .Where(line => line.IsNotEmpty())
             .ToList();
         return lines.Count > 0 ? lines : null;
+    }
+
+    /// <summary>
+    /// GooseRelay list fields are multiline in the editor, so entries may
+    /// be separated by newlines, spaces, semicolons, or commas. Deployment
+    /// URLs reduce to their ID. The generic list splitter removes line
+    /// breaks, which would concatenate newline-separated entries.
+    /// </summary>
+    private static List<string>? GooseList(string? value)
+    {
+        if (value.IsNullOrEmpty())
+        {
+            return null;
+        }
+        var entries = Regex.Split(value, @"[,;\s]+")
+            .Select(entry => entry.Trim())
+            .Where(entry => entry.IsNotEmpty())
+            .Select(entry =>
+            {
+                var marker = "/macros/s/";
+                var start = entry.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+                if (start < 0)
+                {
+                    return entry;
+                }
+                var rest = entry[(start + marker.Length)..];
+                var end = rest.IndexOf('/');
+                return end >= 0 ? rest[..end] : rest;
+            })
+            .Where(entry => entry.IsNotEmpty())
+            .Distinct()
+            .ToList();
+        return entries.Count > 0 ? entries : null;
     }
 
     private static JsonObject? BuildOpenVpnControlWrap(ProtocolExtraItem extra)
