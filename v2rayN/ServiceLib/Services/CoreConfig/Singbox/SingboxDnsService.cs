@@ -43,7 +43,7 @@ public partial class CoreConfigSingboxService
             directDns.domain_resolver = Global.SingboxLocalDNSTag;
         }
 
-        var remoteDnsList = ParseDnsAddresses(simpleDnsItem.RemoteDNS, Global.DomainRemoteDNSAddress.First(), Global.ProxyTag);
+        var remoteDnsList = ParseDnsAddresses(simpleDnsItem.RemoteDNS, Global.DomainRemoteDNSAddress.First(), Global.ProxyTag, ProxyIsTcpOnly());
         for (var i = 0; i < remoteDnsList.Count; i++)
         {
             var remoteDns = remoteDnsList[i];
@@ -635,16 +635,44 @@ public partial class CoreConfigSingboxService
         };
     }
 
-    private static List<Server4Sbox> ParseDnsAddresses(string? addresses, string defaultAddress, string? detour = null)
+    // Types whose proxy outbound carries TCP only, so a UDP DNS server
+    // detoured through it can never exchange: every query fails and the
+    // client retries with backoff. Their plain remote DNS server is
+    // generated as TCP instead, which the outbound dials as a plain
+    // connection to the resolver.
+    private static readonly HashSet<EConfigType> TcpOnlyProxyTypes =
+    [
+        EConfigType.GooseRelay, EConfigType.Tor,
+        EConfigType.Soar, EConfigType.MasterDNS,
+    ];
+
+    private bool ProxyIsTcpOnly()
     {
-        var servers = (Utils.String2List(addresses) ?? [])
-            .Select(it => ParseDnsAddress(it, detour))
-            .Where(s => s != null)
-            .ToList();
-        return servers.Count > 0 ? servers : [ParseDnsAddress(defaultAddress, detour)!];
+        if (TcpOnlyProxyTypes.Contains(_node.ConfigType))
+        {
+            return true;
+        }
+        if (!_node.ConfigType.IsGroupType())
+        {
+            return false;
+        }
+        // A group may select a TCP-only member at any time; TCP DNS
+        // exchanges through every member, UDP DNS only through some.
+        return (Utils.String2List(_node.GetProtocolExtra().ChildItems) ?? [])
+            .Any(id => context.AllProxiesMap.TryGetValue(id, out var child)
+                && TcpOnlyProxyTypes.Contains(child.ConfigType));
     }
 
-    private static Server4Sbox? ParseDnsAddress(string address, string? detour = null)
+    private static List<Server4Sbox> ParseDnsAddresses(string? addresses, string defaultAddress, string? detour = null, bool tcpOnlyDetour = false)
+    {
+        var servers = (Utils.String2List(addresses) ?? [])
+            .Select(it => ParseDnsAddress(it, detour, tcpOnlyDetour))
+            .Where(s => s != null)
+            .ToList();
+        return servers.Count > 0 ? servers : [ParseDnsAddress(defaultAddress, detour, tcpOnlyDetour)!];
+    }
+
+    private static Server4Sbox? ParseDnsAddress(string address, string? detour = null, bool tcpOnlyDetour = false)
     {
         var addressFirst = Utils.String2List(address)?.FirstOrDefault()?.Trim();
         if (string.IsNullOrEmpty(addressFirst))
@@ -677,8 +705,9 @@ public partial class CoreConfigSingboxService
 
         if (scheme.IsNullOrEmpty())
         {
-            // udp dns
-            server.type = "udp";
+            // Plain resolver: UDP normally, TCP when the detour outbound
+            // carries TCP only.
+            server.type = tcpOnlyDetour && detour != null ? "tcp" : "udp";
         }
         else
         {
@@ -691,6 +720,10 @@ public partial class CoreConfigSingboxService
             else
             {
                 server.type = scheme.ToLowerInvariant();
+                if (server.type == "udp" && tcpOnlyDetour && detour != null)
+                {
+                    server.type = "tcp";
+                }
             }
         }
 

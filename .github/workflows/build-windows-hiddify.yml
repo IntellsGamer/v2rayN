@@ -14,7 +14,7 @@ permissions:
 
 env:
   # hiddify-sing-box (sing-box fork) source revision bundled as the sing-box core.
-  HIDDIFY_SING_BOX_REF: e068b20ba5f205609f4b4bb521c32d073b482098
+  HIDDIFY_SING_BOX_REF: cad2cd1d804849827b59ab8b406329ee9180c774
   SING_BOX_VERSION: 1.15.0
   # Upstream default tags (release/DEFAULT_BUILD_TAGS*) plus the extra protocol
   # tags. with_naive_outbound/with_purego keep the existing naive profiles working.
@@ -29,7 +29,7 @@ jobs:
       - name: Checkout hiddify-sing-box
         uses: actions/checkout@v7
         with:
-          repository: hiddify/hiddify-sing-box
+          repository: IntellsGamer/hiddify-sing-box
           ref: ${{ env.HIDDIFY_SING_BOX_REF }}
           submodules: recursive
           path: hiddify-sing-box

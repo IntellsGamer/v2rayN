@@ -24,6 +24,42 @@ public class CoreConfigSingboxDnsTests : CoreConfigSingboxServiceTestsBase
     }
 
     [Test]
+    [Arguments(EConfigType.GooseRelay)]
+    [Arguments(EConfigType.Tor)]
+    [Arguments(EConfigType.Soar)]
+    [Arguments(EConfigType.MasterDNS)]
+    public async Task GenerateClientConfigContent_TcpOnlyProxy_PlainRemoteDnsShouldBeTcp(EConfigType configType)
+    {
+        var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
+        config.SimpleDNSItem.RemoteDNS = "9.9.9.9";
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var node = new ProfileItem
+        {
+            IndexId = "n-tcp-only",
+            Remarks = configType.ToString(),
+            ConfigType = configType,
+            CoreType = ECoreType.sing_box,
+            Address = "216.239.38.120",
+            Port = 443,
+            Password = "0000000000000000000000000000000000000000000000000000000000000000",
+        };
+        node.SetProtocolExtra(new ProtocolExtraItem
+        {
+            GooseScriptKeys = "id1",
+        });
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
+
+        var result = new CoreConfigSingboxService(context).GenerateClientConfigContent();
+
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        var cfg = JsonUtils.Deserialize<SingboxConfig>(result.Data!.ToString())!;
+        var remoteServer = cfg.dns!.servers.First(s => s.tag.StartsWith(Global.SingboxRemoteDNSTagPrefix));
+        await remoteServer.type.Should().BeEqualTo("tcp");
+        await remoteServer.detour.Should().BeEqualTo(Global.ProxyTag);
+    }
+
+    [Test]
     public async Task GenerateClientConfigContent_DnsFallback_LastRuleDirect_ShouldUseDirectFinalDns()
     {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
